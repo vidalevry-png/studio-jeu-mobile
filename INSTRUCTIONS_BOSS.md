@@ -266,4 +266,19 @@ Ne modifie pas `index.html`. Débattez entre DA/UX et GD/Tech Lead pour proposer
 3. **Bonus temporaires nerveux :** proposer 3 bonus courts (durée en secondes, déclenchement, feedback HUD) qui créent des pics de risque/récompense.
 4. **Rythme & Mode Boss :** comment coupler `getPushInterval`, taux d'apparition des menaces/bonus et un **mode boss cyclique** (événement de secteur, pas une fin de campagne).
 5. **Découpage dev :** livrer un plan en 2 cycles max (socle mécaniques vs polish/juice) + 3 critères d'acceptation.
+## Mission Cycle #22 — Verrous en 2 Temps, Bonus de Purge & Malus de Rythme (SURGE)
+
+Repars de `index.html` (Cycle #21) en conservant 6×8, 8 directions, ray-casting, DA Néo-Brutalisme, `isAnimating` et reprise après pub.
+
+1. **Ouverture des verrous (2 temps) :**
+   - État initial : verrouillé (conserve sa couleur d'origine).
+   - Un SNAP 3+ adjacent ou un Vortex/explosion le fait passer en **fissuré** (badge/contour distinct).
+   - Un second impact/Vortex (ou validation dédiée) le **libère** en nœud normal supprimable.
+2. **Bonus actifs :**
+   - **Purge couleur** : détruit tous les nœuds d'une même couleur, déclenche la gravité et nettoie les labels/textes associés.
+   - **Clean complet** : purge globale de la grille avec feedback visuel fort et recul/reset temporaire de la poussée.
+3. **Malus dynamiques (avec timer nettoyable au restart/resume) :**
+   - **Gravité / réordonnancement** : applique une gravité/re-tassage qui bouscule l'ordre d'apparition sans laisser de nœuds fantômes.
+   - **Accélération temporaire** : fenêtre courte de poussée plus rapide avec signal HUD clair, puis retour au rythme normal.
+4. **Hygiène :** resynchroniser/détruire les textes Surcharge après `applyGravity()`, `shiftRowsUp()` et `resumeAfterAd()`.
 
