@@ -54,3 +54,20 @@ Sur ce cycle, challengez-vous pour **simplifier et rendre la mécanique chirurgi
 - **Charte Néon/Dark précise :** Définissez la palette exacte (code couleurs HEX), les 4 ou 5 formes/couleurs de nœuds (lisibles même pour daltoniens), et les feedbacks sensoriels (screen shake, sons, particules).
 - **Toujours pas de code** : on peaufine encore ce cycle pour que la V2 du GDD soit irréprochable.
 
+## Nos réponses & arbitrages du jour (Pour le Cycle #5 — Verrouillage final avant code)
+
+**Bravo à l'Agent Game Designer** : la V2 du GDD est enfin concrète, épurée et lisible. On valide la direction globale (palette Néon/Dark avec 4 formes anti-daltoniens, épuration des mécaniques, architecture modulaire Phaser 3 + Capacitor).
+
+### Arbitrages fermes sur vos questions :
+1. **Taille de grille :** On part sur **6 colonnes × 8 lignes** (plus confortable au pouce que 7×10 et plus lisible sur TikTok). On testera physiquement le premier build HTML5 directement sur nos téléphones Android.
+2. **PANIC NODE (★) :** Pour éviter l'effet "béquille/triche" tout en gardant les moments TikTok : le PANIC NODE apparaît **soit** quand le joueur réussit une chaîne de 6+ nœuds (récompense de skill), **soit** une seule fois par partie en sauvetage d'urgence quand la grille atteint 80 %.
+3. **MVP Strict (3–5 jours) :** **100 % VALIDÉ.** Le tout premier build contiendra uniquement `GameScene + GameOverScene + ScoreSystem` (fun pur jouable sur téléphone). Le Défi du Jour, la ShareCard et les Rewarded Ads réelles arriveront en Semaine 2.
+4. **Réponses Business :** Zéro budget pub/influenceurs au lancement (100 % organique TikTok). Pas d'outils analytics lourds dans le MVP (on verra en V2). Stack Phaser 3 + Capacitor définitivement validée (pas de retour en arrière).
+
+### Derniers points à verrouiller sur ce Cycle #5 (pour passer en GO CODE juste après) :
+- **Tranchez la contradiction :** Est-ce que les nouveaux nœuds **poussent par le bas** (lignes qui montent) ou **tombent par le haut** (comme Tetris) ? Choisissez une seule mécanique et tenez-vous-y.
+- **Règles exactes du geste :** Minimum **2 ou 3 nœuds** pour valider un SNAP ? Connexions en **diagonale** autorisées ou uniquement haut/bas/gauche/droite ?
+- **Courbe de difficulté longue session :** Verrouillez la formule exacte d'accélération (ex : +10 % de vitesse toutes les X secondes ou après chaque sauvetage) pour qu'une partie dure entre 45s et 2min30 max.
+- **Agent Business :** Ne reviens plus sur la stack technique ni sur la chute automatique. Concentre-toi uniquement sur le **plan d'enregistrement des 3 premières vidéos TikTok** dès qu'on aura le MVP jouable.
+- **Rappel :** Toujours pas de code sur ce cycle, mais livrez la spec finale prête à être codée fichier par fichier au Cycle #6.
+
