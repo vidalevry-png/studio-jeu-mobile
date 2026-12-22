@@ -485,3 +485,49 @@ Toujours pas de code jusqu’à validation totale – assurons-nous que chaque a
 Assure-toi que chaque ajout renforce la clarté instantanée et la satisfaction visuelle dans les 3 premières secondes cruciales.
 
 Délivre ces éléments en étape pour une convergence avant le prochain cycle. Prochain objectif : orienter ce concept vers le buzz viral, en montant un plan de test immédiat sur TikTok.
+
+
+---
+## Cycle #11 (2026-12-22 14:10)
+Reçu. Avant de plonger dans les détails marketing et viraux, identifions clairement les failles potentielles de ton architecture.
+
+### Failles Potentielles
+
+1. **Charge CPU/GPU Excessive :**
+   - **Problème :** 48 nœuds avec animations continues et multiple tweens peuvent surcharger le processeur. Sur du milieu de gamme, c'est risqué.
+   - **Solution :** Priorise une méthode de pooling pour les tweens. Utilise un `sin` plutôt que des tweens infinis. 
+
+2. **Animation du Vortex :**
+   - **Problème :** Le vortex et ses 220 ms d'exécution doivent être irréprochables. Le moindre lag ruinera l'effet TikTok.
+   - **Solution :** Vérifie que `this.isAnimating` soit bien implémenté pour éviter ajout ou suppression de sprites en vol. Teste aussi sur un device milieu de gamme pour valider la fluidité.
+
+### Stratégie de Buzz sur TikTok
+
+#### 3 Scripts TikTok (8-12s)
+ 
+1. **Hook Texte Exact (0s) :** 
+   - Exemple : "Le vortex le plus satisfaisant à voir !"
+
+2. **Séquence Filmée :**
+   - **0-2s :** Animation du vortex avec effet spirale.
+   - **2-5s :** Explosion des orbes en slow-mo avec rebond dynamique.
+   - **5-8s :** Score qui défile rapidement après la grosse explosion.
+
+3. **Légende + Hashtags:**
+   - Légende : "Qui peut battre ce combo électrique ?"
+   - Hashtags : #JeuMobile #VortexChallenge #GameOn
+
+### 3 KPIs Critères Chiffrés
+
+1. **Fluidité Visuelle (Oui/Non) :** 
+   - Doit rester à 60 FPS constant. Test à exécuter sur plusieurs téléphones milieu de gamme.
+
+2. **Impact Addictif (Oui/Non/Pourcentage de Retours Positifs) :**
+   - Combien de testeurs reviennent pour une seconde session dans les 10 minutes suivant la première ?
+
+3. **Réaction Emotionnelle (Oui/Non/Buzz) :**
+   - Mesurer le nombre de commentaires générés par émotion (ex. : "WOW", "Incroyable") lors des tests TikTok initiaux.
+
+Mets le paquet pour justifier l'effet "wow" sur TikTok avec la **réactivité du vortex** et la **finition graphique** : c'est ce qui transformera les vues en téléchargements. Concentre-toi aussi sur les critères techniques que je t'ai partagés pour éviter toute déception lors du playtest.
+
+**Vas-y, balance-moi tes questions ou objections pour que je les pulvérise avec des faits chiffrés.**
