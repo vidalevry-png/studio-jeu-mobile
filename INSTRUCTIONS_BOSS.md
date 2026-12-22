@@ -20,3 +20,21 @@ Créer un jeu mobile ultra-addictif conçu dès le départ pour buzzer sur TikTo
    - Challengez frontalement les failles de gameplay (est-ce vraiment fun après 5 minutes ?) et les failles marketing (est-ce vraiment viral en 3 secondes sur TikTok ?).
    - **Cap à tenir :** Au prochain cycle (Cycle #3, ce soir/demain), nous voudrons la **grosse maille complète** du concept gagnant.
    - Rappel : toujours **pas de code**.
+
+## Nos réponses & arbitrages du jour (Pour le Cycle #3 — V1 Grosse Maille)
+
+1. **Mécanique centrale :** **VALIDÉ pour le glissé de pouce (CHAIN PANIC : SNAP)**. Interdisez-vous toutefois de faire un simple clone de *Two Dots* : définissez concrètement ce qui crée la **tension ("PANIC")** visible dès la 1re seconde (danger qui monte, surcharge, compte à rebours visuel, etc.) pour que le stress soit compréhensible sans le son sur TikTok.
+2. **Vitesse vs Méta-progression :** Approche en **2 temps**. Pensez l'architecture pour inclure une couche hybrid-casual légère (défi quotidien + progression/paliers simples), mais découpez le plan pour pouvoir sortir et tester le **cœur jouable (MVP) en 3 à 5 jours** sur Android avant d'ajouter la méta.
+3. **Identité visuelle :** **Style Néon / Dark** validé (fond sombre, contrastes forts, explosions lumineuses propres en HTML5 Canvas sans graphiste).
+
+## Objectif de ce Cycle #3 : Poser une V1 concrète (pour itérer dessus ensuite)
+Nous ne sommes pas encore en validation finale : votre but sur ce cycle est de **sortir du flou** et de poser sur la table une **V1 grosse maille concrète** de *CHAIN PANIC : SNAP*, que nous allons démonter, challenger et affiner ensemble aux Cycles #4 et #5.
+
+Livrez cette V1 structurée en 4 blocs :
+- **Règles exactes du jeu (V1) :** Grille, types d'éléments, déclenchement de la réaction en chaîne, condition de défaite ("PANIC"), durée moyenne d'une partie, score et combos.
+- **Écrans & parcours joueur :** Les 3 ou 4 écrans clés (Accueil, Jeu, Game Over + Rewarded Ad, Défi du jour) et la boucle qui fait relancer une partie en 1 seconde.
+- **Pistes techniques Android (V1) :** Stack HTML5/JS recommandée (Canvas pur vs Phaser, etc.) et structure simple pour un export Android rapide.
+- **Angles Buzz TikTok (V1) :** 3 concepts précis de vidéos de 10 secondes basés sur ce gameplay, avec ce qu'on voit dans les 3 premières secondes.
+
+**Consigne de débat :** Continuez à vous challenger mutuellement sur cette V1 et pointez vous-mêmes les 2 ou 3 zones faibles ou risques majeurs à retravailler au Cycle #4. Toujours **pas de code**.
+
