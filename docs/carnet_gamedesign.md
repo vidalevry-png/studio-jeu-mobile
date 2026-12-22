@@ -5332,3 +5332,10 @@ class GameScene extends Phaser.Scene {
     SFX.pushRow(); vibrate(12);
 
     let filled=0
+
+
+---
+## Cycle #13 [DEV] (2026-12-22 14:28)
+🛑 `index.html` conservé intact (aucun bloc HTML complet exploitable).
+
+V1.2 : textures Canvas 2D procédurales (`textures.addCanvas`), orbes à double résolution avec `baseScale` stocké, aspiration Vortex spirale 220 ms protégée par `isAnimating` + garde-fou 600 ms, respiration `Math.sin` dans `update()`, vignette radiale Canvas, grille de fond réactive, score défilant interpolé, arcs électriques ~20 fps, `toClear.size` partout.
