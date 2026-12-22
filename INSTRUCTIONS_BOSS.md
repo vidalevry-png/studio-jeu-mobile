@@ -179,3 +179,17 @@ Ne code pas encore tout le fichier sur ce cycle (on veut d'abord verrouiller la 
   1. **3 scripts TikTok prêts à filmer** (enregistrement d'écran pur de notre V1.2, 8 à 12 secondes chacun) : hook texte exact à `t=0s`, séquence filmée seconde par seconde, légende + 5 hashtags.
   2. **3 critères chiffrés Oui/Non (KPIs de playtest V1.2)** pour décider si le jeu est assez beau/addictif pour passer au chantier suivant (Défi du Jour + empaquetage APK Android).
 
+## Arbitrages Cycle #11 & Mission Cycle #12 — LIVRER index.html V1.2 COMPLET SANS TRONCATURE
+
+**Priorité absolue :** Au Cycle #11, ta réponse a été coupée au milieu de `_onPointerMove` avant `</html>`, donc `studio.py` n'a probablement pas pu mettre à jour `index.html`.
+Pour que 100 % du budget de sortie aille au code : **zéro recherche web, zéro section débat longue, résumé de 3 lignes maximum**, puis uniquement le bloc ` ```html <!DOCTYPE html> ... </html> ``` ` complet.
+
+### Corrections OBLIGATOIRES sur ton code V1.2 :
+1. **Bug du double scale (`baseScale`) :** comme `makeOrbTexture` dessine à `size * 2` et que `.setDisplaySize(ds, ds)` fixe le scale de base à `ds / (size * 2)` (~0,5), stocke `this.orbBaseScale = ds / (sz * 2)` (et `img.setData('baseScale', ...)` si besoin). **Tous** les tweens et la respiration `Math.sin` doivent multiplier par `baseScale` — jamais `scaleX: 1` ou `1.22` en dur.
+2. **Vignette rouge visible :** dans `makeVignetteTexture`, calcule `const maxR = Math.hypot(W / 2, H / 2)`. Fais démarrer le dégradé transparent vers `W * 0.40` et monter l'opacité rouge jusqu'à `maxR`.
+3. **Halo non coupé sur les bords :** réduis `rad` dans `makeOrbTexture` à `s * 0.30` (et `outerR` dans `makePanicTexture` à `s * 0.30`) pour que le halo externe (`* 1.55`) retombe à opacité `0` avant le bord (`0.5 * s`). Utilise `Math.round(size)` dans `BootScene` et réutilise les 4 textures au lieu d'en créer 8.
+4. **Score défilant propre :** interpole `displayScore` vers `score` directement dans `update(time, delta)` (**aucun `setInterval`** qui risquerait de fuir au `restart()`).
+5. **Vortex 220 ms & intégrité `Map` :** verrou `this.isAnimating` bloquant les inputs et la poussée `pushElapsed` pendant l'aspiration en spirale, `applyGravity()` déclenché dans le `onComplete`, et nettoyage strict de `this.nodeImages` dans `shiftRowsUp()`, `applyGravity()` et `resumeAfterAd()` (zéro sprite orphelin). Respecte toutes les règles gameplay V1.1 déjà présentes dans le `index.html` injecté.
+
+### Consigne pour l'Agent Business :
+Ne réponds qu'en **8 lignes maximum** : fournis 2 vrais hooks TikTok concrets orientés action visuelle immédiate (0-2 s de gameplay pur sans phrase creuse), puis passe la main.
