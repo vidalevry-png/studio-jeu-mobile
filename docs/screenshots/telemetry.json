@@ -1,0 +1,11 @@
+{
+  "fps_estimate": 7,
+  "canvas": {
+    "width": 390,
+    "height": 706,
+    "internalW": 420,
+    "internalH": 760
+  },
+  "scene": "GameScene",
+  "error_count": 0
+}

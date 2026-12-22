@@ -5508,3 +5508,34 @@ Résumé technique (3 lignes) : Cycle #24 applique la spec chirurgicale DA Néo-
 
 ### Résumé Claude
 **Résumé technique :** Ajout des jauges visuelles dock (remplissage bas→haut + particule volante), secteurs SEC-01→SEC-05+ dans le HUD, `getPushInterval` revu avec plancher 3200ms et paliers secteurs, orbes auto-bonus comme nœuds spéciaux sur grille (`nodeBonus`), hook `?qa=1` injectant états représentatifs au démarrage. Reset propre garanti sur `restart()` et `resumeAfterAd()`. Corrections néo-brutalistes (bordures 3px, ombres 4px, bouton JOUER `#FF0040`).
+
+
+---
+## Cycle #27 [DEV] (2026-12-22 20:55)
+✅ `index.html` mis à jour automatiquement (syntaxe OK).
+
+### Spec GD (OpenAI)
+*(Modèle GD exécuté : `gpt-5.2` | effort=`high`)*
+*(Top modèles détectés sur la clé : `gpt-5.6-terra, gpt-5.6-sol, gpt-5.6-luna, gpt-5.5-pro-2026-04-23, gpt-5.5-pro, gpt-5.5-2026-04-23, gpt-5.5, gpt-5.4-pro-2026-03-05`)*
+*(Fallback : gpt-5.4 (RuntimeError: Réponse vide (status=incomplete)))*
+
+1) Charte Néo-Brutalisme fond #0E0E12: toutes cartes/boutons/panneaux = stroke 3px #F5F5F0 + ombre dure offset (5,5) couleur #00F0FF (CTA) ou #D4FF00 (HUD), alpha 1, zéro blur.  
+2) Interdits: glow flou/anneaux/gradients mous; remplacer tous “orbes” par jetons/tuiles nets (géométrie).  
+3) Jeton grille & écran titre: forme = carré arrondi (r=6) 48–52px; double lecture: liseré externe #F5F5F0 (3px) + inset sombre interne #0B0B0E (2px).  
+4) Anti-daltoniens: ajouter pictogramme plein centré par couleur (C1 triangle, C2 carré, C3 losange, C4 cercle) en #0E0E12 sur aplat clair.  
+5) Ombres tuiles: offset (4,4) en #000000 mais SUR CADRE clair uniquement; sinon shadow colorée (cyan #00F0FF).  
+6) Grille: poser un “plateau” clair (panel) derrière la grille: fill #14141A, stroke #F5F5F0 (3px), shadow (5,5) #D4FF00.  
+7) Verrou rendu: intact = fill #6688FF + pictogramme “⛓” noir; fissuré = fill #FF9900 + “⚠”; stroke externe toujours #F5F5F0.  
+8) Auto-bonus rendu: ×2 = fill #FFFFFF + label “×2” noir; ⚡ = fill #00F0FF + “⚡” noir; 💥 = fill #FF2DAA + “💥” noir; même stroke/ombre que jetons.  
+9) Écran titre: interdire chevauchement orbes avec zone protégée = union de 2 rectangles (panel SURGE + bouton ▶ JOUER) + marge 16px; spawn & trajectoires doivent éviter cette zone (re-roll position) + profondeur: orbes z < panels.  
+10) Bouton ▶ JOUER: panel fill #FF2DAA, stroke #F5F5F0 (3px), shadow (5,5) #00F0FF; texte noir #0E0E12 en gras; aucun élément flottant au-dessus.  
+11) Dock bonus (3 slots): chaque slot affiche obligatoirement (a) icône, (b) barre de jauge horizontale (0..1) visible, (c) mini-label charge:  
+12) PURGE: “COMBO a/4  |  xN” ; FREIN: “VORTEX a/2  |  xN” ; CLEAN: “VERROU a/4  |  xN”. N=stacks 0..3.  
+13) États lisibles: READY si N≥1 (tag “PRÊT ×N” en noir sur pastille #C8FF00 stroke #F5F5F0). À 0: tag “0” gris #7A7A86.  
+14) HUD secteur: badge “SEC-02” dans header, panel stroke #F5F5F0 + shadow #D4FF00; conserver OVERDRIVE bar mais ajouter graduations 0/50/100.  
+15) Hook QA obligatoire: dans BootScene.create() set `window.__SURGE_SCENE__='BootScene'`; si `?qa=1` => `scene.start('GameScene')` immédiat (sinon flux normal). Dans GameScene.create() set `window.__SURGE_SCENE__='GameScene'`.  
+16) Démo QA (deterministe): HUD en SEC-02, score=2000, grille 6×8 remplie avec: 1 verrou intact (crans=2), 1 verrou fissuré (crans=1, orange), 1 nœud OVERDRIVE visible, 1 auto-bonus “×2”; dock: 1 slot à 50% (ex: COMBO 2/4), 1 slot PRÊT ×1 (ex: FREIN x1), 1 slot vide.  
+17) Cas limites à sécuriser: (i) QA: ne pas double-start scene (guard bool), (ii) QA: init complète des timers/`isAnimating=false` avant rendu grille, (iii) reprise post-pub: retrait -3 lignes ne doit jamais underflow (0..8) ni casser verrous/bonus existants.
+
+### Résumé Claude
+**Résumé technique (3 lignes) :** Remplacement complet des orbes flous par des jetons/tuiles Néo-Brutalistes nets (stroke `#F5F5F0` 3px + ombre dure colorée offset 5px), implémentation du hook `?qa=1` infaillible avec guard bool, dock redessiné avec icône + jauge segmentée + mini-label charge lisible en 1 seconde, et protection zone titre/bouton contre chevauchement des jetons flottants.

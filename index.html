@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SURGE — V2.2</title>
+<title>SURGE — V2.3</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    background: #0A0B10;
+    background: #0E0E12;
     width: 100%; height: 100%;
     overflow: hidden;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -29,17 +29,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
 <script>
 // ============================================================================
-// SURGE — V2.2  Cycle #26
-// Jauges dock visibles, secteurs SEC-01→SEC-05+, orbes auto-bonus sur grille,
-// hook ?qa=1, DA Néo-Brutalisme renforcé, reset propre garanti.
+// SURGE — V2.3  Cycle #27
+// Néo-Brutalisme fond sombre, hook ?qa=1 infaillible, dock jauges lisibles,
+// jetons nets anti-daltoniens, protection zone titre, secteurs équilibrés.
 // ============================================================================
 
 const IS_QA = window.location.search.includes('qa=1');
+let _qaSceneStarted = false; // guard bool anti-double-start
 
 // ── PALETTE ──────────────────────────────────────────────────
 const PAL = {
-  BG:           0x0A0B10,
-  GRID_BG:      0x0D0E1A,
+  BG:           0x0E0E12,
+  GRID_BG:      0x14141A,
   GRID_LINE:    0x1E2040,
   CARD:         0x14152A,
   ACCENT_LIME:  0xC8FF00,
@@ -50,8 +51,9 @@ const PAL = {
   OVERCHARGE:   0xFF6600,
   LOCKED:       0x6688FF,
   LOCKED_CRACK: 0xFF9900,
-  OVERDRIVE:    0x00F5FF,
+  OVERDRIVE:    0x00F0FF,
   WHITE:        0xFFFFFF,
+  CREAM:        0xF5F5F0,
   SHADOW:       0x000000,
   BONUS_PURGE:  0xFF2DAA,
   BONUS_CLEAN:  0xC8FF00,
@@ -59,14 +61,16 @@ const PAL = {
   SURVOLAGE:    0xFFAA00,
   SCORE2X:      0x00E676,
   ONDE_CHOC:    0x2979FF,
+  CYAN_HARD:    0x00F0FF,
+  LIME_HARD:    0xD4FF00,
 };
 
 // ── SECTEURS DE DIFFICULTÉ ───────────────────────────────────
 const SECTORS = [
-  { id: 'SEC-01', minScore: 0,    maxScore: 1500,  label: 'SEC-01' },
-  { id: 'SEC-02', minScore: 1500, maxScore: 3500,  label: 'SEC-02' },
-  { id: 'SEC-03', minScore: 3500, maxScore: 6500,  label: 'SEC-03' },
-  { id: 'SEC-04', minScore: 6500, maxScore: 11000, label: 'SEC-04' },
+  { id: 'SEC-01', minScore: 0,     maxScore: 1500,  label: 'SEC-01' },
+  { id: 'SEC-02', minScore: 1500,  maxScore: 3500,  label: 'SEC-02' },
+  { id: 'SEC-03', minScore: 3500,  maxScore: 6500,  label: 'SEC-03' },
+  { id: 'SEC-04', minScore: 6500,  maxScore: 11000, label: 'SEC-04' },
   { id: 'SEC-05', minScore: 11000, maxScore: Infinity, label: 'SEC-05+' },
 ];
 function getSector(score) {
@@ -107,34 +111,32 @@ const CONFIG = {
   SURVOLAGE_DURATION:    5000,
   SCORE2X_DURATION:      6000,
 
-  // Seuils jauge dock (affichés)
-  PURGE_CHARGE_PER: 4,   // combos pour +1 charge purge
-  FREIN_CHARGE_PER: 2,   // vortex pour +1 charge frein
-  // Clean : par verrou libéré/fissuré
+  PURGE_CHARGE_PER: 4,
+  FREIN_CHARGE_PER: 2,
 
-  // Nœuds spéciaux auto-bonus sur grille
-  BONUS_NODE_SCORE2X:    'score2x',
-  BONUS_NODE_SURVOLAGE:  'survolage',
-  BONUS_NODE_ONDE:       'onde',
+  BONUS_NODE_SCORE2X:   'score2x',
+  BONUS_NODE_SURVOLAGE: 'survolage',
+  BONUS_NODE_ONDE:      'onde',
 
+  // Couleurs des nœuds : aplats francs, forme géométrique anti-daltoniens
+  // shape: triangle=C1(cyan), square=C2(magenta), diamond=C3(vert), circle=C4(orange)
   NODES: [
-    { color: 0x00E5FF, hex: '#00E5FF', shape: 'circle',   accentHex: '#00E5FF' },
-    { color: 0xFF2DAA, hex: '#FF2DAA', shape: 'diamond',  accentHex: '#FF2DAA' },
-    { color: 0x00E676, hex: '#00E676', shape: 'square',   accentHex: '#00E676' },
-    { color: 0xFFAA00, hex: '#FFAA00', shape: 'triangle', accentHex: '#FFAA00' }
+    { color: 0x00E5FF, hex: '#00E5FF', shape: 'triangle', label: 'C1' },
+    { color: 0xFF2DAA, hex: '#FF2DAA', shape: 'square',   label: 'C2' },
+    { color: 0x00E676, hex: '#00E676', shape: 'diamond',  label: 'C3' },
+    { color: 0xFFAA00, hex: '#FFAA00', shape: 'circle',   label: 'C4' }
   ],
 
-  // getPushInterval avec plancher humain 3200ms hors malus
+  // Courbe de difficulté — plancher 3200ms hors malus, respiration post-Vortex
   getPushInterval(score, overdrivePenalty, accelMalusActive, freinActive) {
     let base;
     const sec = getSector(score);
-    if      (sec.id === 'SEC-01') base = 5000;
-    else if (sec.id === 'SEC-02') base = 4000;
+    if      (sec.id === 'SEC-01') base = 5200;
+    else if (sec.id === 'SEC-02') base = 4200;
     else if (sec.id === 'SEC-03') base = 3200;
-    else if (sec.id === 'SEC-04') base = 2600;
-    else                          base = 1900;
+    else if (sec.id === 'SEC-04') base = 2700;
+    else                          base = 2000;
 
-    // Plancher humain 3200ms sauf si malus actif
     const floor = accelMalusActive ? 800 : 3200;
     let interval = Math.max(floor, base - overdrivePenalty);
     if (accelMalusActive) interval = Math.max(800, Math.floor(interval * (1 - CONFIG.ACCEL_MALUS_FACTOR)));
@@ -273,86 +275,157 @@ function findInteriorNodes(grid, loopNodes) {
   return interior;
 }
 
+// ── HELPERS CANVAS NEO-BRUTALISME ────────────────────────────
+// Dessine un rectangle avec stroke #F5F5F0 (3px) + ombre dure colorée offset(5,5)
+function nbRect(g, x, y, w, h, fillColor, shadowColor, r2) {
+  // Ombre dure colorée (offset 5,5)
+  g.fillStyle(shadowColor, 1.0);
+  if (r2) g.fillRoundedRect(x + 5, y + 5, w, h, r2);
+  else     g.fillRect(x + 5, y + 5, w, h);
+  // Aplat
+  g.fillStyle(fillColor, 1.0);
+  if (r2) g.fillRoundedRect(x, y, w, h, r2);
+  else     g.fillRect(x, y, w, h);
+  // Stroke #F5F5F0 3px
+  g.lineStyle(3, PAL.CREAM, 1.0);
+  if (r2) g.strokeRoundedRect(x, y, w, h, r2);
+  else     g.strokeRect(x, y, w, h);
+}
+
 // ============================================================================
-// BOOT SCENE — DA Néo-Brutalisme
+// BOOT SCENE — DA Néo-Brutalisme fond sombre
 // ============================================================================
 class BootScene extends Phaser.Scene {
   constructor() { super({ key: 'BootScene' }); }
 
   create() {
-    const W = this.scale.width, H = this.scale.height;
-    this.add.rectangle(0, 0, W, H, PAL.BG).setOrigin(0);
+    // ── Hook QA ──
+    window.__SURGE_SCENE__ = 'BootScene';
+    if (IS_QA && !_qaSceneStarted) {
+      _qaSceneStarted = true;
+      this.scene.start('GameScene');
+      return;
+    }
 
-    // Titre avec ombre dure
+    const W = this.scale.width, H = this.scale.height;
+
+    // Fond quasi-noir
+    this.add.rectangle(0, 0, W, H, PAL.BG, 1).setOrigin(0);
+
+    // ── Zone protégée : union panel SURGE + bouton JOUER + marge 16px ──
     const tbW = Math.floor(W * 0.78), tbH = Math.floor(H * 0.18);
-    const tbX = (W - tbW) / 2, tbY = H * 0.33;
-    this.add.rectangle(tbX + 4, tbY + 4, tbW, tbH, PAL.SHADOW, 1).setOrigin(0);
-    const card = this.add.rectangle(tbX, tbY, tbW, tbH, PAL.ACCENT_LIME, 1).setOrigin(0);
-    // Bordure noire 3px
-    this.add.rectangle(tbX, tbY, tbW, tbH, 0, 0)
-      .setOrigin(0).setStrokeStyle(3, PAL.SHADOW, 1.0);
+    const tbX = (W - tbW) / 2, tbY = H * 0.30;
+    const btnW = Math.floor(W * 0.68), btnH = 76;
+    const btnX = (W - btnW) / 2, btnY = H * 0.70;
+    const MARGIN = 16;
+    const protectedZones = [
+      { x1: tbX - MARGIN, y1: tbY - MARGIN, x2: tbX + tbW + MARGIN, y2: tbY + tbH + MARGIN },
+      { x1: btnX - MARGIN, y1: btnY - MARGIN, x2: btnX + btnW + MARGIN, y2: btnY + btnH + MARGIN },
+    ];
+
+    // ── Jetons flottants Néo-Brutalistes (remplacent les orbes flous) ──
+    // Positionnés hors zones protégées, z < panels
+    this._floatTokens = [];
+    const tokenDefs = [
+      { x: W * 0.10, y: H * 0.78, size: 38, col: 0x00E5FF, shape: 'triangle', speed: 0.9 },
+      { x: W * 0.88, y: H * 0.60, size: 32, col: 0xFF2DAA, shape: 'square',   speed: 1.1 },
+      { x: W * 0.14, y: H * 0.17, size: 28, col: 0x00E676, shape: 'diamond',  speed: 0.7 },
+      { x: W * 0.84, y: H * 0.86, size: 34, col: 0xFFAA00, shape: 'circle',   speed: 1.3 },
+      { x: W * 0.92, y: H * 0.22, size: 24, col: PAL.ACCENT_LIME, shape: 'triangle', speed: 0.8 },
+      { x: W * 0.06, y: H * 0.52, size: 30, col: 0xFF4D6D, shape: 'square',   speed: 1.0 },
+    ];
+    // Vérification anti-chevauchement : re-roll si collision zone protégée
+    function isInProtected(tx, ty, sz) {
+      for (const z of protectedZones) {
+        if (tx + sz > z.x1 && tx - sz < z.x2 && ty + sz > z.y1 && ty - sz < z.y2) return true;
+      }
+      return false;
+    }
+    for (const td of tokenDefs) {
+      let fx = td.x, fy = td.y, tries = 0;
+      while (isInProtected(fx, fy, td.size + 10) && tries < 20) {
+        fx = Phaser.Math.Between(td.size + 10, W - td.size - 10);
+        fy = Phaser.Math.Between(td.size + 10, H - td.size - 10);
+        tries++;
+      }
+      this._floatTokens.push({ ...td, x: fx, y: fy, baseY: fy, t: Math.random() * Math.PI * 2 });
+    }
+
+    this.tokenGfx = this.add.graphics().setDepth(0); // z < panels (depth 1+)
+
+    // ── Panel SURGE ──
+    // Ombre dure cyan #00F0FF (CTA)
+    const panelGfx = this.add.graphics().setDepth(1);
+    panelGfx.fillStyle(PAL.CYAN_HARD, 1.0);
+    panelGfx.fillRoundedRect(tbX + 5, tbY + 5, tbW, tbH, 8);
+    panelGfx.fillStyle(PAL.ACCENT_LIME, 1.0);
+    panelGfx.fillRoundedRect(tbX, tbY, tbW, tbH, 8);
+    panelGfx.lineStyle(3, PAL.CREAM, 1.0);
+    panelGfx.strokeRoundedRect(tbX, tbY, tbW, tbH, 8);
 
     this.add.text(W / 2, tbY + tbH / 2, 'SURGE', {
       fontFamily: '"Segoe UI", system-ui, sans-serif',
       fontStyle: 'bold',
       fontSize: Math.floor(W * 0.17) + 'px',
-      color: '#0A0B10'
+      color: '#0E0E12'
     }).setOrigin(0.5).setDepth(2);
 
-    this.add.text(W / 2, tbY + tbH + 20, 'BOUCLE  ·  VORTEX  ·  ⚡  ·  OVERDRIVE', {
+    this.add.text(W / 2, tbY + tbH + 22, 'BOUCLE  ·  VORTEX  ·  ⚡  ·  OVERDRIVE', {
       fontFamily: '"Segoe UI", system-ui, sans-serif',
       fontSize: Math.floor(W * 0.030) + 'px',
-      color: '#C8FF00'
-    }).setOrigin(0.5);
+      color: '#D4FF00',
+      stroke: '#0E0E12',
+      strokeThickness: 3
+    }).setOrigin(0.5).setDepth(2);
 
-    // Badge QA
     if (IS_QA) {
-      this.add.text(W / 2, tbY + tbH + 46, '🔧 MODE QA ACTIF', {
+      this.add.text(W / 2, tbY + tbH + 50, '🔧 MODE QA', {
         fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
         fontSize: Math.floor(W * 0.028) + 'px', color: '#FF1744',
-        backgroundColor: '#0A0B10', padding: { x: 8, y: 4 }
-      }).setOrigin(0.5);
+        backgroundColor: '#0E0E12', padding: { x: 8, y: 4 }
+      }).setOrigin(0.5).setDepth(2);
     }
 
-    // Orbes flottants
-    this._floatOrbs = [];
-    const orbDefs = [
-      { x: W * 0.12, y: H * 0.72, r: 22, col: 0x00E5FF, speed: 0.9 },
-      { x: W * 0.88, y: H * 0.65, r: 16, col: 0xFF2DAA, speed: 1.1 },
-      { x: W * 0.20, y: H * 0.26, r: 14, col: 0x00E676, speed: 0.7 },
-      { x: W * 0.82, y: H * 0.82, r: 18, col: 0xFFAA00, speed: 1.3 },
-      { x: W * 0.50, y: H * 0.86, r: 12, col: PAL.ACCENT_LIME, speed: 0.8 },
-    ];
-    this.orbGfx = this.add.graphics().setDepth(0);
-    orbDefs.forEach(o => this._floatOrbs.push({ ...o, baseY: o.y, t: Math.random() * Math.PI * 2 }));
+    // ── Bouton ▶ JOUER — #FF2DAA, stroke #F5F5F0 3px, ombre #00F0FF ──
+    const btnGfx = this.add.graphics().setDepth(2);
+    // Ombre dure cyan
+    btnGfx.fillStyle(PAL.CYAN_HARD, 1.0);
+    btnGfx.fillRoundedRect(btnX + 5, btnY + 5, btnW, btnH, 10);
+    // Aplat
+    btnGfx.fillStyle(0xFF2DAA, 1.0);
+    btnGfx.fillRoundedRect(btnX, btnY, btnW, btnH, 10);
+    // Stroke cream
+    btnGfx.lineStyle(3, PAL.CREAM, 1.0);
+    btnGfx.strokeRoundedRect(btnX, btnY, btnW, btnH, 10);
 
-    // Bouton JOUER — #FF0040 fond, blanc texte, bordure noire 3px, ombre 4px
-    const btnW = Math.floor(W * 0.68), btnH = 76;
-    const btnX = (W - btnW) / 2, btnY = H * 0.72;
-    this.add.rectangle(btnX + 4, btnY + 4, btnW, btnH, PAL.SHADOW, 1).setOrigin(0);
-    const btnBg = this.add.rectangle(btnX, btnY, btnW, btnH, 0xFF0040, 1)
-      .setOrigin(0).setInteractive({ useHandCursor: true });
-    this.add.rectangle(btnX, btnY, btnW, btnH, 0, 0)
-      .setOrigin(0).setStrokeStyle(3, PAL.SHADOW, 1.0);
-    const btnTxt = this.add.text(btnX + btnW / 2, btnY + btnH / 2, '▶  JOUER', {
+    // Zone interactive au-dessus
+    const btnHit = this.add.rectangle(btnX, btnY, btnW, btnH, 0x000000, 0)
+      .setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(3);
+
+    this.add.text(btnX + btnW / 2, btnY + btnH / 2, '▶  JOUER', {
       fontFamily: '"Segoe UI", system-ui, sans-serif',
       fontStyle: 'bold',
       fontSize: Math.floor(W * 0.072) + 'px',
-      color: '#FFFFFF',
-      stroke: '#000000',
-      strokeThickness: 4
-    }).setOrigin(0.5).setDepth(2);
+      color: '#0E0E12'
+    }).setOrigin(0.5).setDepth(4);
 
+    // Pulsation bouton
     this.tweens.add({
-      targets: [btnBg, btnTxt],
+      targets: btnGfx,
       scaleX: 1.03, scaleY: 1.03,
       duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
     });
-    btnBg.on('pointerdown', () => { this.tweens.killAll(); this.scene.start('GameScene'); });
 
+    btnHit.on('pointerdown', () => {
+      SFX.init();
+      this.tweens.killAll();
+      this.scene.start('GameScene');
+    });
+
+    // Pulsation léger du panel SURGE
     this.tweens.add({
-      targets: card,
-      scaleX: 1.015, scaleY: 1.015,
+      targets: panelGfx,
+      scaleX: 1.012, scaleY: 1.012,
       duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
     });
 
@@ -360,19 +433,69 @@ class BootScene extends Phaser.Scene {
   }
 
   update(time, delta) {
-    if (!this.orbGfx) return;
+    if (!this.tokenGfx || !this._floatTokens) return;
     this._t += delta / 1000;
-    const g = this.orbGfx;
+    const g = this.tokenGfx;
     g.clear();
-    for (const o of this._floatOrbs) {
-      const dy    = Math.sin(this._t * o.speed + o.t) * 10;
-      const alpha = 0.55 + 0.20 * Math.sin(this._t * o.speed * 1.4 + o.t);
-      g.fillStyle(o.col, alpha * 0.4);
-      g.fillCircle(o.x, o.baseY + dy, o.r * 1.6);
-      g.fillStyle(o.col, alpha);
-      g.fillCircle(o.x, o.baseY + dy, o.r * 0.75);
-      g.fillStyle(PAL.WHITE, alpha * 0.5);
-      g.fillCircle(o.x - o.r * 0.22, o.baseY + dy - o.r * 0.26, o.r * 0.22);
+
+    for (const tk of this._floatTokens) {
+      const dy = Math.sin(this._t * tk.speed + tk.t) * 10;
+      const cx = tk.x, cy = tk.baseY + dy;
+      const sz = tk.size;
+
+      // Ombre dure noire offset(4,4)
+      g.fillStyle(PAL.SHADOW, 0.80);
+      this._drawTokenShape(g, tk.shape, cx + 4, cy + 4, sz * 0.5);
+
+      // Aplat franc
+      g.fillStyle(tk.col, 0.90);
+      this._drawTokenShape(g, tk.shape, cx, cy, sz * 0.5);
+
+      // Liseré externe cream 3px
+      g.lineStyle(3, PAL.CREAM, 0.85);
+      this._strokeTokenShape(g, tk.shape, cx, cy, sz * 0.5);
+
+      // Inset sombre interne 2px
+      g.lineStyle(2, 0x0B0B0E, 0.70);
+      this._strokeTokenShape(g, tk.shape, cx, cy, sz * 0.38);
+    }
+  }
+
+  _drawTokenShape(g, shape, cx, cy, r) {
+    if (shape === 'circle') {
+      g.fillCircle(cx, cy, r);
+    } else if (shape === 'square') {
+      g.fillRoundedRect(cx - r, cy - r, r * 2, r * 2, 4);
+    } else if (shape === 'triangle') {
+      g.fillTriangle(cx, cy - r, cx + r * 0.87, cy + r * 0.5, cx - r * 0.87, cy + r * 0.5);
+    } else if (shape === 'diamond') {
+      g.fillPoints([
+        { x: cx, y: cy - r },
+        { x: cx + r, y: cy },
+        { x: cx, y: cy + r },
+        { x: cx - r, y: cy }
+      ], true);
+    }
+  }
+
+  _strokeTokenShape(g, shape, cx, cy, r) {
+    if (shape === 'circle') {
+      g.strokeCircle(cx, cy, r);
+    } else if (shape === 'square') {
+      g.strokeRoundedRect(cx - r, cy - r, r * 2, r * 2, 4);
+    } else if (shape === 'triangle') {
+      g.strokePoints([
+        { x: cx, y: cy - r },
+        { x: cx + r * 0.87, y: cy + r * 0.5 },
+        { x: cx - r * 0.87, y: cy + r * 0.5 }
+      ], true);
+    } else if (shape === 'diamond') {
+      g.strokePoints([
+        { x: cx, y: cy - r },
+        { x: cx + r, y: cy },
+        { x: cx, y: cy + r },
+        { x: cx - r, y: cy }
+      ], true);
     }
   }
 }
@@ -384,11 +507,14 @@ class GameScene extends Phaser.Scene {
   constructor() { super({ key: 'GameScene' }); }
 
   create() {
+    // ── Hook QA ──
+    window.__SURGE_SCENE__ = 'GameScene';
+
     this.W = this.scale.width;
     this.H = this.scale.height;
 
     this.headerH   = Math.floor(this.H * 0.14);
-    this.dockH     = 72;   // un peu plus haut pour les jauges
+    this.dockH     = 86; // espace pour jauge + labels
     this.footerH   = Math.floor(this.H * 0.09) + this.dockH;
     const availH   = this.H - this.headerH - this.footerH;
     const availW   = this.W * 0.94;
@@ -421,10 +547,9 @@ class GameScene extends Phaser.Scene {
     this.overdriveUsed = 0;
     this.maxClearedRun = 0;
 
-    // Compteurs jauge dock
-    this._combosForPurge   = 0;  // combos enchaînés accumulés → jauge purge
-    this._vortexForFrein   = 0;  // vortex effectués → jauge frein
-    this._locksHitForClean = 0;  // verrous touchés → jauge clean
+    this._combosForPurge   = 0;
+    this._vortexForFrein   = 0;
+    this._locksHitForClean = 0;
 
     this.chain = [];
     this.chainColor = null;
@@ -458,12 +583,10 @@ class GameScene extends Phaser.Scene {
     this.accelMalusTimer = 0;
     this.accelMalusActive = false;
 
-    // ── Bonus Actifs (stacks) ──
     this.bonusStacks = { purge: 0, clean: 0, frein: 0 };
     this.freinActive = false;
     this.freinTimer  = 0;
 
-    // ── Bonus Auto timers ──
     this.survoltageActive = false;
     this.survoltageTimer  = 0;
     this.score2xActive    = false;
@@ -472,8 +595,6 @@ class GameScene extends Phaser.Scene {
     this.particles = [];
     this.arcs = [];
     this._overchargeTexts = new Map();
-
-    // Particules volantes vers dock
     this._dockParticles = [];
 
     // ── Couches graphiques ──
@@ -489,7 +610,8 @@ class GameScene extends Phaser.Scene {
     this.initStartingGrid();
     this.pickNewObjective();
 
-    // ── Hook QA ──
+    // ── Hook QA : init complète avant rendu ──
+    this.isAnimating = false;
     if (IS_QA) this._applyQAState();
 
     this.ghostActive = false;
@@ -501,37 +623,46 @@ class GameScene extends Phaser.Scene {
     this.input.on('pointerupoutside', this.onPointerUp,   this);
   }
 
-  // ── HOOK QA ──────────────────────────────────────────────
+  // ── HOOK QA : grille démo déterministe ───────────────────
   _applyQAState() {
-    // Score SEC-02
     this.score = 2000;
     this.displayScore = 2000;
     this.activeColorCount = 4;
-    this.currentSector = SECTORS[1];
+    this.currentSector = SECTORS[1]; // SEC-02
 
-    // 1 verrou intact en (0,5)
+    // Verrou intact en (0,5) — crans=2
     if (this.grid[5][0]) {
       this.grid[5][0].isLocked    = true;
       this.grid[5][0].lockedCrans = 2;
     }
-    // 1 verrou fissuré en (1,5)
+    // Verrou fissuré en (1,5) — crans=1
     if (this.grid[5][1]) {
       this.grid[5][1].isLocked    = true;
       this.grid[5][1].lockedCrans = 1;
     }
-    // 1 orbe auto-bonus ×2 en (3,5)
+    // Nœud OVERDRIVE en (2,4)
+    if (this.grid[4][2]) {
+      this.grid[4][2].isOvercharge  = true;
+      this.grid[4][2].overchargeCount = 2;
+    }
+    // Auto-bonus ×2 en (3,5)
     if (this.grid[5][3]) {
       this.grid[5][3].isBonusNode = true;
       this.grid[5][3].bonusType   = CONFIG.BONUS_NODE_SCORE2X;
     }
-    // Bouton purge à 50% (2/4 combos)
+    // Dock : COMBO 2/4 (purge), FREIN ×1 prêt, CLEAN vide
     this._combosForPurge = 2;
-    // Bouton frein rempli ×1
     this.bonusStacks.frein = 1;
+    this.bonusStacks.clean = 0;
+    this.bonusStacks.purge = 0;
 
+    this.overdriveGauge = 0;
+    this.isAnimating    = false;
+
+    this._syncAllOverchargeTexts();
     this._updateDockHUD();
     this.updateHUD();
-    this.spawnFloatingText(this.W / 2, this.gridY + 40, '🔧 QA MODE', '#FF1744');
+    this.spawnFloatingText(this.W / 2, this.gridY + 40, '🔧 QA MODE — SEC-02', '#FF1744');
   }
 
   cellCenter(c, r) {
@@ -550,27 +681,27 @@ class GameScene extends Phaser.Scene {
     return { col: c, row: r };
   }
 
-  // ── BACKGROUND — Néo-Brutalisme ──────────────────────────
+  // ── BACKGROUND — Plateau Néo-Brutalisme ──────────────────
   drawStaticBackground() {
     const g = this.bgGfx;
     g.clear();
     g.fillStyle(PAL.BG, 1);
     g.fillRect(0, 0, this.W, this.H);
 
-    g.fillStyle(PAL.SHADOW, 0.90);
-    g.fillRoundedRect(this.gridX + 4, this.gridY + 4, this.gridW, this.gridH, 8);
-
+    // Plateau derrière la grille : fill #14141A, stroke #F5F5F0 3px, shadow(5,5) #D4FF00
+    g.fillStyle(PAL.LIME_HARD, 1.0);
+    g.fillRoundedRect(this.gridX + 5, this.gridY + 5, this.gridW, this.gridH, 8);
     g.fillStyle(PAL.GRID_BG, 1);
     g.fillRoundedRect(this.gridX, this.gridY, this.gridW, this.gridH, 8);
-
-    // Bordure grille 3px
-    g.lineStyle(3, PAL.ACCENT_LIME, 1.0);
+    g.lineStyle(3, PAL.CREAM, 1.0);
     g.strokeRoundedRect(this.gridX, this.gridY, this.gridW, this.gridH, 8);
 
+    // Zone danger (top row) — fond teinté
     g.fillStyle(0x1E0A14, 0.72);
     g.fillRect(this.gridX + 2, this.gridY + 2, this.gridW - 4, this.cellSize - 2);
 
-    g.lineStyle(1, PAL.GRID_LINE, 0.70);
+    // Lignes de grille légères
+    g.lineStyle(1, PAL.GRID_LINE, 0.55);
     for (let c = 1; c < CONFIG.COLS; c++) {
       const x = this.gridX + c * this.cellSize;
       g.lineBetween(x, this.gridY, x, this.gridY + this.gridH);
@@ -585,11 +716,11 @@ class GameScene extends Phaser.Scene {
   createHUD() {
     const W = this.W, hH = this.headerH;
 
-    // Score shadow offset 4px (zéro flou)
-    this.scoreShadow = this.add.text(this.gridX + 4, hH * 0.08 + 4, '0', {
+    // Score avec ombre dure lime
+    this.scoreShadow = this.add.text(this.gridX + 5, hH * 0.08 + 5, '0', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
-      fontSize: Math.floor(W * 0.090) + 'px', color: '#000000'
-    }).setAlpha(0.85);
+      fontSize: Math.floor(W * 0.090) + 'px', color: '#D4FF00'
+    }).setAlpha(1.0);
     this.scoreText = this.add.text(this.gridX, hH * 0.08, '0', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.090) + 'px', color: '#C8FF00'
@@ -600,17 +731,19 @@ class GameScene extends Phaser.Scene {
       fontSize: Math.floor(W * 0.032) + 'px', color: '#3A4060'
     });
 
-    // Label secteur — HUD visible
+    // Badge Secteur — panel stroke #F5F5F0 + shadow #D4FF00
+    this.sectorBadgeGfx = this.add.graphics().setDepth(10);
     this.sectorText = this.add.text(this.gridX + this.gridW, hH * 0.08, 'SEC-01', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
-      fontSize: Math.floor(W * 0.040) + 'px', color: '#C8FF00',
-      stroke: '#000000', strokeThickness: 4
-    }).setOrigin(1, 0).setDepth(10);
+      fontSize: Math.floor(W * 0.040) + 'px', color: '#0E0E12',
+      padding: { x: 8, y: 4 }
+    }).setOrigin(1, 0).setDepth(11);
+    this._drawSectorBadge();
 
-    this.comboShadow = this.add.text(this.gridX + this.gridW + 4, hH * 0.54 + 4, '', {
+    this.comboShadow = this.add.text(this.gridX + this.gridW + 5, hH * 0.54 + 5, '', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
-      fontSize: Math.floor(W * 0.055) + 'px', color: '#000000'
-    }).setOrigin(1, 0).setAlpha(0.85);
+      fontSize: Math.floor(W * 0.055) + 'px', color: '#D4FF00'
+    }).setOrigin(1, 0).setAlpha(1.0);
     this.comboText = this.add.text(this.gridX + this.gridW, hH * 0.54, '', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.055) + 'px', color: '#FFD600'
@@ -623,28 +756,40 @@ class GameScene extends Phaser.Scene {
     this._comboBarX = this.gridX + this.gridW - barW;
     this._comboBarY = hH * 0.90;
 
-    // Jauge Overdrive
-    const odY = this.gridY + this.gridH + 20;
-    this.add.rectangle(this.gridX + 4, odY + 4, this.gridW, 10, PAL.SHADOW, 1).setOrigin(0, 0.5);
-    this.odBarBg   = this.add.rectangle(this.gridX, odY, this.gridW, 10, PAL.GRID_LINE, 1).setOrigin(0, 0.5);
-    this.odBarFill = this.add.rectangle(this.gridX, odY, 2, 10, PAL.OVERDRIVE, 1).setOrigin(0, 0.5);
-    this.add.rectangle(this.gridX, odY, this.gridW, 10, 0, 0)
-      .setOrigin(0, 0.5).setStrokeStyle(1.5, PAL.OVERDRIVE, 0.35);
-
-    this.odLabel = this.add.text(this.gridX, odY - 16, 'OVERDRIVE', {
+    // ── Jauge Overdrive avec graduations 0/50/100 ──
+    const odY = this.gridY + this.gridH + 22;
+    // Ombre dure
+    this.add.rectangle(this.gridX + 4, odY + 4, this.gridW, 12, PAL.LIME_HARD, 1).setOrigin(0, 0.5);
+    this.odBarBg   = this.add.rectangle(this.gridX, odY, this.gridW, 12, PAL.GRID_LINE, 1).setOrigin(0, 0.5);
+    this.odBarFill = this.add.rectangle(this.gridX, odY, 2, 12, PAL.OVERDRIVE, 1).setOrigin(0, 0.5);
+    // Stroke cream
+    this.add.rectangle(this.gridX, odY, this.gridW, 12, 0, 0)
+      .setOrigin(0, 0.5).setStrokeStyle(2, PAL.CREAM, 0.60);
+    // Graduations 0/50/100
+    const odGradGfx = this.add.graphics().setDepth(2);
+    odGradGfx.lineStyle(1, PAL.CREAM, 0.45);
+    odGradGfx.lineBetween(this.gridX + this.gridW * 0.5, odY - 7, this.gridX + this.gridW * 0.5, odY + 7);
+    // Label
+    this.odLabel = this.add.text(this.gridX, odY - 18, 'OVERDRIVE', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
-      fontSize: Math.floor(W * 0.025) + 'px', color: '#00F5FF'
-    }).setAlpha(0.55);
+      fontSize: Math.floor(W * 0.025) + 'px', color: '#00F0FF',
+      stroke: '#0E0E12', strokeThickness: 3
+    }).setAlpha(0.75);
 
+    // Bouton SURGE ⚡
     const btnW2 = Math.floor(this.gridW * 0.35), btnH2 = 24;
     const btnX2 = this.gridX + this.gridW - btnW2;
-    this.add.rectangle(btnX2 + 4, odY - btnH2 / 2 + 4, btnW2, btnH2, PAL.SHADOW, 1).setOrigin(0);
+    const odBtnGfx = this.add.graphics().setDepth(2);
+    odBtnGfx.fillStyle(PAL.CYAN_HARD, 1.0);
+    odBtnGfx.fillRoundedRect(btnX2 + 3, odY - btnH2 / 2 + 3, btnW2, btnH2, 4);
+    this.odBtnBg = odBtnGfx;
     this.odBtn = this.add.rectangle(btnX2, odY - btnH2 / 2, btnW2, btnH2, PAL.ACCENT_COR, 0.15)
-      .setOrigin(0).setInteractive({ useHandCursor: true });
+      .setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(3);
     this.odBtnTxt = this.add.text(btnX2 + btnW2 / 2, odY, 'SURGE ⚡', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
-      fontSize: Math.floor(W * 0.024) + 'px', color: '#FF4D6D'
-    }).setOrigin(0.5).setAlpha(0.42);
+      fontSize: Math.floor(W * 0.024) + 'px', color: '#FF4D6D',
+      stroke: '#0E0E12', strokeThickness: 3
+    }).setOrigin(0.5).setAlpha(0.42).setDepth(4);
     this.odBtn.on('pointerdown', () => {
       if (!this.odTooltipShown) { this.odTooltipShown = true; this._showOdTooltip(); }
       this.triggerOverdrive();
@@ -652,9 +797,11 @@ class GameScene extends Phaser.Scene {
 
     // Barre de poussée
     const pbY = this.gridY + this.gridH + 8;
-    this.add.rectangle(this.gridX + 4, pbY + 4, this.gridW, 6, PAL.SHADOW, 1).setOrigin(0, 0.5);
+    this.add.rectangle(this.gridX + 3, pbY + 3, this.gridW, 6, PAL.LIME_HARD, 1).setOrigin(0, 0.5);
     this.pushBarBg   = this.add.rectangle(this.gridX, pbY, this.gridW, 6, PAL.GRID_LINE, 1).setOrigin(0, 0.5);
     this.pushBarFill = this.add.rectangle(this.gridX, pbY, 0, 6, PAL.ACCENT_COB, 1).setOrigin(0, 0.5);
+    this.add.rectangle(this.gridX, pbY, this.gridW, 6, 0, 0)
+      .setOrigin(0, 0.5).setStrokeStyle(1.5, PAL.CREAM, 0.40);
 
     // Label zone danger
     this.dangerLabel = this.add.text(
@@ -662,7 +809,8 @@ class GameScene extends Phaser.Scene {
       this.gridY + this.cellSize * 0.5,
       '⚡ ZONE DE SURTENSION ⚡', {
         fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
-        fontSize: Math.floor(W * 0.030) + 'px', color: '#FF1744'
+        fontSize: Math.floor(W * 0.030) + 'px', color: '#FF1744',
+        stroke: '#0E0E12', strokeThickness: 4
       }
     ).setOrigin(0.5).setAlpha(0.65).setDepth(10);
 
@@ -670,7 +818,7 @@ class GameScene extends Phaser.Scene {
     this.bannerText = this.add.text(W / 2, this.gridY + this.gridH * 0.40, '', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.078) + 'px', color: '#FFD600',
-      stroke: '#0A0B10', strokeThickness: 10, align: 'center'
+      stroke: '#0E0E12', strokeThickness: 10, align: 'center'
     }).setOrigin(0.5).setDepth(22).setAlpha(0);
 
     // Objectif
@@ -683,24 +831,24 @@ class GameScene extends Phaser.Scene {
     this.lockedInfoText = this.add.text(W / 2, this.gridY + this.gridH * 0.28, '', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.036) + 'px', color: '#8888FF',
-      stroke: '#0A0B10', strokeThickness: 6, align: 'center',
-      backgroundColor: '#0A0B10F0', padding: { x: 14, y: 8 }
+      stroke: '#0E0E12', strokeThickness: 6, align: 'center',
+      backgroundColor: '#0E0E12F0', padding: { x: 14, y: 8 }
     }).setOrigin(0.5).setDepth(24).setAlpha(0);
 
-    // Label malus accélération
+    // Label malus
     this.accelLabel = this.add.text(W / 2, this.gridY + this.gridH * 0.14, '', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.034) + 'px', color: '#FF6600',
-      stroke: '#0A0B10', strokeThickness: 6, align: 'center',
-      backgroundColor: '#0A0B10E8', padding: { x: 12, y: 6 }
+      stroke: '#0E0E12', strokeThickness: 6, align: 'center',
+      backgroundColor: '#0E0E12E8', padding: { x: 12, y: 6 }
     }).setOrigin(0.5).setDepth(24).setAlpha(0);
 
     // Label auto-bonus
     this.autoBonusLabel = this.add.text(W / 2, this.gridY + this.gridH * 0.07, '', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.040) + 'px', color: '#FFAA00',
-      stroke: '#0A0B10', strokeThickness: 6, align: 'center',
-      backgroundColor: '#0A0B10F0', padding: { x: 14, y: 8 }
+      stroke: '#0E0E12', strokeThickness: 6, align: 'center',
+      backgroundColor: '#0E0E12F0', padding: { x: 14, y: 8 }
     }).setOrigin(0.5).setDepth(25).setAlpha(0);
 
     this._makeVignetteTexture();
@@ -709,6 +857,25 @@ class GameScene extends Phaser.Scene {
 
     this._gridPulse = 0;
     this._gridPulseGfx = this.add.graphics().setDepth(1);
+  }
+
+  _drawSectorBadge() {
+    const g = this.sectorBadgeGfx;
+    g.clear();
+    const txt  = this.sectorText;
+    const bW   = 90, bH = 32;
+    const bX   = this.gridX + this.gridW - bW;
+    const bY   = Math.floor(this.headerH * 0.08) - 4;
+    // Shadow lime
+    g.fillStyle(PAL.LIME_HARD, 1.0);
+    g.fillRoundedRect(bX + 4, bY + 4, bW, bH, 5);
+    // Aplat
+    g.fillStyle(PAL.ACCENT_LIME, 1.0);
+    g.fillRoundedRect(bX, bY, bW, bH, 5);
+    // Stroke cream
+    g.lineStyle(3, PAL.CREAM, 1.0);
+    g.strokeRoundedRect(bX, bY, bW, bH, 5);
+    txt.setPosition(this.gridX + this.gridW - bW / 2, bY + bH / 2).setOrigin(0.5);
   }
 
   _makeVignetteTexture() {
@@ -732,155 +899,209 @@ class GameScene extends Phaser.Scene {
   _showOdTooltip() {
     this.lockedInfoText
       .setText('⚡ OVERDRIVE : gèle la poussée 3.5s\n(jauge pleine = 100)')
-      .setColor('#00F5FF').setAlpha(1);
+      .setColor('#00F0FF').setAlpha(1);
     this.tweens.killTweensOf(this.lockedInfoText);
     this.tweens.add({ targets: this.lockedInfoText, alpha: 0, duration: 400, delay: 2200 });
   }
 
-  // ── DOCK BONUS ACTIFS — jauges visuelles ─────────────────
+  // ── DOCK BONUS ACTIFS — jauges lisibles en 1 seconde ─────
   createBonusDock() {
-    const dockY = this.gridY + this.gridH + 42;
-    const slotW = Math.floor(this.gridW / 3) - 6;
-    const slotH = this.dockH - 10;
+    const dockY  = this.gridY + this.gridH + 46;
+    const slotW  = Math.floor(this.gridW / 3) - 5;
+    const slotH  = this.dockH - 8;
+
     const slotDefs = [
       {
-        key: 'purge', label: '🎨 PURGE',  color: PAL.BONUS_PURGE,  hexCol: '#FF2DAA',
+        key: 'purge', icon: '🎨', label: 'PURGE',
+        color: PAL.BONUS_PURGE, hexCol: '#FF2DAA',
+        shadowCol: PAL.CYAN_HARD,
         maxCharge: CONFIG.PURGE_CHARGE_PER,
-        hint: `+1/×${CONFIG.PURGE_CHARGE_PER} combos`
+        chargeLabel: (a, m) => `COMBO ${a}/${m}`,
+        readyLabel:  (n)    => `PRÊT ×${n}`,
       },
       {
-        key: 'frein', label: '❄ FREIN',   color: PAL.BONUS_FREIN,  hexCol: '#00E5FF',
+        key: 'frein', icon: '❄', label: 'FREIN',
+        color: PAL.BONUS_FREIN, hexCol: '#00E5FF',
+        shadowCol: PAL.LIME_HARD,
         maxCharge: CONFIG.FREIN_CHARGE_PER,
-        hint: `+1/×${CONFIG.FREIN_CHARGE_PER} vortex`
+        chargeLabel: (a, m) => `VORTEX ${a}/${m}`,
+        readyLabel:  (n)    => `PRÊT ×${n}`,
       },
       {
-        key: 'clean', label: '✨ CLEAN',  color: PAL.BONUS_CLEAN,  hexCol: '#C8FF00',
+        key: 'clean', icon: '✨', label: 'CLEAN',
+        color: PAL.BONUS_CLEAN, hexCol: '#C8FF00',
+        shadowCol: PAL.CYAN_HARD,
         maxCharge: 3,
-        hint: '+1/verrou libéré'
+        chargeLabel: (a, m) => `VERROU ${a}/${m}`,
+        readyLabel:  (n)    => `PRÊT ×${n}`,
       },
     ];
 
     this._dockSlots = {};
 
     slotDefs.forEach((def, i) => {
-      const sx = this.gridX + i * (slotW + 6);
+      const sx = this.gridX + i * (slotW + 5);
       const sy = dockY;
 
-      // Ombre dure 4px
-      this.add.rectangle(sx + 4, sy + 4, slotW, slotH, PAL.SHADOW, 1).setOrigin(0).setDepth(13);
+      // Dessin Néo-Brutaliste du slot (Graphics statique)
+      const slotBgGfx = this.add.graphics().setDepth(13);
+      // Ombre dure colorée offset(5,5)
+      slotBgGfx.fillStyle(def.shadowCol, 1.0);
+      slotBgGfx.fillRoundedRect(sx + 5, sy + 5, slotW, slotH, 6);
+      // Aplat fond sombre
+      slotBgGfx.fillStyle(PAL.GRID_BG, 1.0);
+      slotBgGfx.fillRoundedRect(sx, sy, slotW, slotH, 6);
+      // Stroke cream
+      slotBgGfx.lineStyle(3, PAL.CREAM, 1.0);
+      slotBgGfx.strokeRoundedRect(sx, sy, slotW, slotH, 6);
 
-      const bg = this.add.rectangle(sx, sy, slotW, slotH, PAL.GRID_BG, 1)
-        .setOrigin(0).setDepth(13);
-      // Bordure 3px noire
-      this.add.rectangle(sx, sy, slotW, slotH, 0, 0)
-        .setOrigin(0).setStrokeStyle(3, def.color, 1.0).setDepth(14);
+      // Zone interactive
+      const hitZone = this.add.rectangle(sx, sy, slotW, slotH, 0, 0)
+        .setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(14);
+      hitZone.on('pointerdown', () => this._activateBonus(def.key));
 
-      const lbl = this.add.text(sx + slotW / 2, sy + slotH * 0.26, def.label, {
+      // ── Icône + label ──
+      const iconTxt = this.add.text(sx + 7, sy + 6, def.icon + ' ' + def.label, {
         fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
-        fontSize: Math.floor(this.W * 0.026) + 'px', color: def.hexCol,
-        stroke: '#000000', strokeThickness: 3
-      }).setOrigin(0.5).setDepth(15);
+        fontSize: Math.floor(this.W * 0.024) + 'px', color: def.hexCol,
+        stroke: '#0E0E12', strokeThickness: 3
+      }).setDepth(15);
 
-      // Jauge de charge visuelle (bas → haut, 4 crans)
-      const gaugeX = sx + 4;
+      // ── Jauge de charge horizontale segmentée ──
+      const gaugeX = sx + 5;
       const gaugeY = sy + slotH * 0.50;
-      const gaugeW = slotW - 8;
-      const gaugeH = 10;
+      const gaugeW = slotW - 10;
+      const gaugeH = 11;
+      const gaugeFillGfx = this.add.graphics().setDepth(15);
 
       // Fond jauge
       const gaugeBgGfx = this.add.graphics().setDepth(14);
-      gaugeBgGfx.fillStyle(0x1A1B2E, 1);
+      // Shadow fond jauge
+      gaugeBgGfx.fillStyle(PAL.SHADOW, 0.80);
+      gaugeBgGfx.fillRoundedRect(gaugeX + 2, gaugeY + 2, gaugeW, gaugeH, 3);
+      // Fond
+      gaugeBgGfx.fillStyle(0x0A0A14, 1.0);
       gaugeBgGfx.fillRoundedRect(gaugeX, gaugeY, gaugeW, gaugeH, 3);
-      gaugeBgGfx.lineStyle(1.5, def.color, 0.45);
+      // Stroke cream
+      gaugeBgGfx.lineStyle(2, PAL.CREAM, 0.55);
       gaugeBgGfx.strokeRoundedRect(gaugeX, gaugeY, gaugeW, gaugeH, 3);
 
-      // Remplissage jauge dynamique
-      const gaugeFillGfx = this.add.graphics().setDepth(15);
+      // ── Mini-label charge (ex: COMBO 2/4) ──
+      const chargeTxt = this.add.text(sx + slotW / 2, gaugeY - 1, def.chargeLabel(0, def.maxCharge), {
+        fontFamily: '"Segoe UI", system-ui, sans-serif',
+        fontSize: Math.floor(this.W * 0.021) + 'px', color: '#7A7A86',
+        stroke: '#0E0E12', strokeThickness: 2
+      }).setOrigin(0.5, 1).setDepth(15);
 
-      const cntTxt = this.add.text(sx + slotW / 2, sy + slotH * 0.80, '×0', {
+      // ── Badge PRÊT / count ──
+      const readyBadgeGfx = this.add.graphics().setDepth(15);
+      const readyTxt = this.add.text(sx + slotW / 2, sy + slotH * 0.82, '×0', {
         fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
-        fontSize: Math.floor(this.W * 0.030) + 'px', color: '#FFFFFF',
-        stroke: '#000000', strokeThickness: 4
-      }).setOrigin(0.5).setDepth(15);
-
-      bg.setInteractive({ useHandCursor: true });
-      bg.on('pointerdown', () => this._activateBonus(def.key));
+        fontSize: Math.floor(this.W * 0.028) + 'px', color: '#7A7A86',
+        stroke: '#0E0E12', strokeThickness: 3
+      }).setOrigin(0.5).setDepth(16);
 
       this._dockSlots[def.key] = {
-        bg, lbl, cntTxt, def,
+        def, iconTxt, gaugeFillGfx, chargeTxt, readyBadgeGfx, readyTxt,
         gaugeX, gaugeY, gaugeW, gaugeH,
-        gaugeFillGfx
+        sx, sy, slotW, slotH
       };
     });
 
     // Timer Frein thermique
     this.freinTimerText = this.add.text(
       this.gridX + this.gridW / 2,
-      this.gridY + this.gridH * 0.21,
-      '', {
+      this.gridY + this.gridH * 0.21, '', {
         fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
         fontSize: Math.floor(this.W * 0.038) + 'px', color: '#00E5FF',
-        stroke: '#000000', strokeThickness: 5, align: 'center',
-        backgroundColor: '#0A0B10F0', padding: { x: 12, y: 6 }
+        stroke: '#0E0E12', strokeThickness: 5, align: 'center',
+        backgroundColor: '#0E0E12F0', padding: { x: 12, y: 6 }
       }
     ).setOrigin(0.5).setDepth(25).setAlpha(0);
 
     this._updateDockHUD();
   }
 
-  // Retourne la progression en cours pour la jauge d'un slot (0..1 fraction)
   _getChargeProgress(key) {
-    if (key === 'purge') {
-      return Math.min(this._combosForPurge / CONFIG.PURGE_CHARGE_PER, 1);
-    } else if (key === 'frein') {
-      return Math.min(this._vortexForFrein / CONFIG.FREIN_CHARGE_PER, 1);
-    } else if (key === 'clean') {
-      return Math.min(this._locksHitForClean / 3, 1);
-    }
+    if (key === 'purge') return Math.min(this._combosForPurge / CONFIG.PURGE_CHARGE_PER, 1);
+    if (key === 'frein') return Math.min(this._vortexForFrein / CONFIG.FREIN_CHARGE_PER, 1);
+    if (key === 'clean') return Math.min(this._locksHitForClean / 3, 1);
+    return 0;
+  }
+
+  _getChargeRaw(key) {
+    if (key === 'purge') return this._combosForPurge;
+    if (key === 'frein') return this._vortexForFrein;
+    if (key === 'clean') return this._locksHitForClean;
     return 0;
   }
 
   _updateDockHUD() {
     if (!this._dockSlots) return;
+
     for (const [key, slot] of Object.entries(this._dockSlots)) {
-      const count    = this.bonusStacks[key] || 0;
+      const def    = slot.def;
+      const count  = this.bonusStacks[key] || 0;
       const hasStack = count > 0;
+      const rawCharge = this._getChargeRaw(key);
+      const prog   = this._getChargeProgress(key);
       const isFreinOn = key === 'frein' && this.freinActive;
 
-      slot.cntTxt.setText(`×${count}`);
-      slot.bg.setFillStyle(hasStack ? slot.def.color : PAL.GRID_BG, hasStack ? 0.18 : 1);
-      slot.lbl.setAlpha(hasStack ? 1.0 : 0.38);
-      slot.cntTxt.setAlpha(hasStack ? 1.0 : 0.38);
+      // ── Mini-label charge : "COMBO 2/4" ──
+      const chargeStr = def.chargeLabel(rawCharge, def.maxCharge);
+      slot.chargeTxt.setText(chargeStr);
+      slot.chargeTxt.setColor(prog >= 1 ? def.hexCol : '#7A7A86');
 
-      if (isFreinOn) {
-        slot.lbl.setColor('#00FFFF');
-        slot.cntTxt.setColor('#00FFFF');
-      } else {
-        slot.lbl.setColor(slot.def.hexCol);
-        slot.cntTxt.setColor('#FFFFFF');
-      }
-
-      // Dessin jauge de charge (remplissage bas→haut physiquement)
+      // ── Remplissage jauge segmenté ──
       const fg = slot.gaugeFillGfx;
       fg.clear();
-      const prog = this._getChargeProgress(key);
       if (prog > 0) {
         const fillW = Math.floor(slot.gaugeW * prog);
-        // Fond noir (ombre)
-        fg.fillStyle(PAL.SHADOW, 0.5);
-        fg.fillRoundedRect(slot.gaugeX + 2, slot.gaugeY + 2, fillW, slot.gaugeH, 3);
-        // Remplissage coloré
-        fg.fillStyle(slot.def.color, 0.90);
+        // Aplat coloré
+        fg.fillStyle(def.color, 0.90);
         fg.fillRoundedRect(slot.gaugeX, slot.gaugeY, fillW, slot.gaugeH, 3);
+        // Reflet top
+        fg.fillStyle(PAL.WHITE, 0.20);
+        fg.fillRect(slot.gaugeX + 1, slot.gaugeY + 1, fillW - 2, 3);
       }
-      // Crans de séparation visuels
-      const maxCran = key === 'purge' ? CONFIG.PURGE_CHARGE_PER
-                    : key === 'frein' ? CONFIG.FREIN_CHARGE_PER : 3;
-      fg.lineStyle(1, PAL.SHADOW, 0.55);
-      for (let ci = 1; ci < maxCran; ci++) {
-        const cx = slot.gaugeX + Math.floor(slot.gaugeW * ci / maxCran);
-        fg.lineBetween(cx, slot.gaugeY, cx, slot.gaugeY + slot.gaugeH);
+      // Séparateurs de crans
+      fg.lineStyle(1.5, PAL.SHADOW, 0.70);
+      for (let ci = 1; ci < def.maxCharge; ci++) {
+        const sepX = slot.gaugeX + Math.floor(slot.gaugeW * ci / def.maxCharge);
+        fg.lineBetween(sepX, slot.gaugeY, sepX, slot.gaugeY + slot.gaugeH);
       }
+
+      // ── Badge PRÊT ×N ou "0" gris ──
+      const rbg = slot.readyBadgeGfx;
+      rbg.clear();
+      if (hasStack) {
+        // Pastille #C8FF00 avec stroke cream
+        const badgeW = 72, badgeH = 22;
+        const bx = slot.sx + slot.slotW / 2 - badgeW / 2;
+        const by = slot.sy + slot.slotH * 0.72;
+        // Shadow
+        rbg.fillStyle(PAL.LIME_HARD, 1.0);
+        rbg.fillRoundedRect(bx + 3, by + 3, badgeW, badgeH, 5);
+        // Aplat
+        rbg.fillStyle(PAL.ACCENT_LIME, 1.0);
+        rbg.fillRoundedRect(bx, by, badgeW, badgeH, 5);
+        // Stroke cream
+        rbg.lineStyle(2, PAL.CREAM, 1.0);
+        rbg.strokeRoundedRect(bx, by, badgeW, badgeH, 5);
+        // Texte
+        slot.readyTxt.setText(def.readyLabel(count));
+        slot.readyTxt.setColor('#0E0E12');
+        slot.readyTxt.setY(by + badgeH / 2);
+        slot.readyTxt.setAlpha(isFreinOn ? 1.0 : 1.0);
+      } else {
+        slot.readyTxt.setText('0');
+        slot.readyTxt.setColor('#7A7A86');
+        slot.readyTxt.setY(slot.sy + slot.slotH * 0.82);
+        slot.readyTxt.setAlpha(0.55);
+      }
+
+      // Icône : couleur active ou gris
+      slot.iconTxt.setColor(isFreinOn ? '#00FFFF' : (hasStack ? def.hexCol : '#3A4060'));
     }
   }
 
@@ -928,7 +1149,6 @@ class GameScene extends Phaser.Scene {
     this._updateDockHUD();
   }
 
-  // ── PARTICULE VOLANTE VERS DOCK ───────────────────────────
   _spawnDockParticle(fromX, fromY, key) {
     const slot = this._dockSlots ? this._dockSlots[key] : null;
     if (!slot) return;
@@ -943,7 +1163,6 @@ class GameScene extends Phaser.Scene {
     });
   }
 
-  // ── GAINS DE BONUS ACTIFS ─────────────────────────────────
   _grantBonus(key, reason, fromX, fromY) {
     if (this.bonusStacks[key] >= CONFIG.BONUS_MAX_STACK) return;
     this.bonusStacks[key]++;
@@ -951,7 +1170,6 @@ class GameScene extends Phaser.Scene {
     const labels = { purge: '🎨 PURGE +1', clean: '✨ CLEAN +1', frein: '❄ FREIN +1' };
     this.spawnFloatingText(this.W / 2, this.gridY + this.gridH * 0.42,
       labels[key] + (reason ? `\n${reason}` : ''), '#FFFFFF');
-    // Particule lumineuse vers le bouton dock
     if (fromX !== undefined && fromY !== undefined) {
       this._spawnDockParticle(fromX, fromY, key);
     } else {
@@ -960,9 +1178,7 @@ class GameScene extends Phaser.Scene {
     this._updateDockHUD();
   }
 
-  // ── MISE À JOUR JAUGES DOCK (compteurs internes) ──────────
   _tickComboCharge() {
-    // Appelé à chaque combo enchaîné (depuis resolveChain)
     this._combosForPurge++;
     if (this._combosForPurge >= CONFIG.PURGE_CHARGE_PER) {
       this._combosForPurge = 0;
@@ -972,7 +1188,6 @@ class GameScene extends Phaser.Scene {
   }
 
   _tickVortexCharge(cx, cy) {
-    // Appelé à chaque vortex (loop)
     this._vortexForFrein++;
     if (this._vortexForFrein >= CONFIG.FREIN_CHARGE_PER) {
       this._vortexForFrein = 0;
@@ -982,7 +1197,6 @@ class GameScene extends Phaser.Scene {
   }
 
   _tickLockHitCharge(nx, ny) {
-    // Appelé à chaque verrou fissuré ou libéré
     this._locksHitForClean++;
     if (this._locksHitForClean >= 3) {
       this._locksHitForClean = 0;
@@ -991,12 +1205,8 @@ class GameScene extends Phaser.Scene {
     this._updateDockHUD();
   }
 
-  // ── AUTO-BONUS : SURVOLTAGE ───────────────────────────────
   _triggerSurvoltage() {
-    if (this.survoltageActive) {
-      this.survoltageTimer = CONFIG.SURVOLAGE_DURATION;
-      return;
-    }
+    if (this.survoltageActive) { this.survoltageTimer = CONFIG.SURVOLAGE_DURATION; return; }
     this.survoltageActive = true;
     this.survoltageTimer  = CONFIG.SURVOLAGE_DURATION;
     SFX.survoltage(); vibrate([30, 15, 50, 15, 70]);
@@ -1005,12 +1215,8 @@ class GameScene extends Phaser.Scene {
     this._showAutoBonusLabel('⚡ SURVOLTAGE ×2  5s', '#FFAA00');
   }
 
-  // ── AUTO-BONUS : SCORE ×2 ─────────────────────────────────
   _triggerScore2x() {
-    if (this.score2xActive) {
-      this.score2xTimer = CONFIG.SCORE2X_DURATION;
-      return;
-    }
+    if (this.score2xActive) { this.score2xTimer = CONFIG.SCORE2X_DURATION; return; }
     this.score2xActive = true;
     this.score2xTimer  = CONFIG.SCORE2X_DURATION;
     SFX.score2x(); vibrate([20, 10, 20, 10, 40]);
@@ -1019,7 +1225,6 @@ class GameScene extends Phaser.Scene {
     this._showAutoBonusLabel('💚 SCORE ×2  6s', '#00E676');
   }
 
-  // ── AUTO-BONUS : ONDE DE CHOC ─────────────────────────────
   _triggerOndeChoc(panicNode) {
     SFX.ondeChoc(); vibrate([40, 20, 60]);
     this.cameras.main.flash(120, 100, 200, 255, false);
@@ -1062,17 +1267,15 @@ class GameScene extends Phaser.Scene {
   _showAutoBonusLabel(txt, color) {
     this.autoBonusLabel.setText(txt).setColor(color).setAlpha(1);
     this.tweens.killTweensOf(this.autoBonusLabel);
-    this.tweens.add({ targets: this.autoBonusLabel, alpha: 0, duration: 400,
-      delay: Math.max(CONFIG.SURVOLAGE_DURATION, CONFIG.SCORE2X_DURATION) - 500 });
+    this.tweens.add({
+      targets: this.autoBonusLabel, alpha: 0, duration: 400,
+      delay: Math.max(CONFIG.SURVOLAGE_DURATION, CONFIG.SCORE2X_DURATION) - 500
+    });
   }
 
-  // ── ORBES AUTO-BONUS SPÉCIAUX SUR LA GRILLE ──────────────
-  // Appelé lors de la pose d'une nouvelle ligne en SEC-02+
   _trySpawnBonusNodeInRow() {
     const sec = getSector(this.score);
-    if (sec.id === 'SEC-01') return; // pas de bonus en S1
-
-    // Probabilités par secteur
+    if (sec.id === 'SEC-01') return null;
     const rolls = {
       'SEC-02': { score2x: 0.04, survolage: 0.04, onde: 0.03 },
       'SEC-03': { score2x: 0.05, survolage: 0.06, onde: 0.04 },
@@ -1081,27 +1284,21 @@ class GameScene extends Phaser.Scene {
     };
     const r = rolls[sec.id] || rolls['SEC-02'];
     const rnd = Math.random();
-    let bonusType = null;
-    if (rnd < r.score2x)                              bonusType = CONFIG.BONUS_NODE_SCORE2X;
-    else if (rnd < r.score2x + r.survolage)           bonusType = CONFIG.BONUS_NODE_SURVOLAGE;
-    else if (rnd < r.score2x + r.survolage + r.onde)  bonusType = CONFIG.BONUS_NODE_ONDE;
-    return bonusType; // null si pas de bonus cette ligne
+    if (rnd < r.score2x)                              return CONFIG.BONUS_NODE_SCORE2X;
+    if (rnd < r.score2x + r.survolage)               return CONFIG.BONUS_NODE_SURVOLAGE;
+    if (rnd < r.score2x + r.survolage + r.onde)      return CONFIG.BONUS_NODE_ONDE;
+    return null;
   }
 
   _activateBonusNode(node) {
     if (!node.isBonusNode) return;
     SFX.bonusNodeSnap(); vibrate([20, 10, 40]);
     this.cameras.main.flash(100, 200, 255, 100, false);
-    if (node.bonusType === CONFIG.BONUS_NODE_SCORE2X) {
-      this._triggerScore2x();
-    } else if (node.bonusType === CONFIG.BONUS_NODE_SURVOLAGE) {
-      this._triggerSurvoltage();
-    } else if (node.bonusType === CONFIG.BONUS_NODE_ONDE) {
-      this._triggerOndeChoc(node);
-    }
+    if (node.bonusType === CONFIG.BONUS_NODE_SCORE2X)   this._triggerScore2x();
+    else if (node.bonusType === CONFIG.BONUS_NODE_SURVOLAGE) this._triggerSurvoltage();
+    else if (node.bonusType === CONFIG.BONUS_NODE_ONDE)  this._triggerOndeChoc(node);
   }
 
-  // ── MICRO-OBJECTIF ───────────────────────────────────────
   pickNewObjective() {
     this.currentObjective = pickObjective(Math.random());
     this.objectiveDone = false;
@@ -1124,7 +1321,6 @@ class GameScene extends Phaser.Scene {
     }
   }
 
-  // ── GRILLE DE DÉPART ─────────────────────────────────────
   makeNode(col, row, type, isPanic, isOvercharge, isLocked) {
     const pos = this.cellCenter(col, row);
     return {
@@ -1155,7 +1351,6 @@ class GameScene extends Phaser.Scene {
     }
   }
 
-  // ── TUTORIEL DOIGT FANTÔME ───────────────────────────────
   startGhostTutorial() {
     this.ghostActive = true;
     const p1 = this.cellCenter(2, 4), p2 = this.cellCenter(3, 5);
@@ -1167,7 +1362,7 @@ class GameScene extends Phaser.Scene {
       'DIAGONALES AUTORISÉES !\nFERME LE LOSANGE CYAN ⚡', {
         fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
         fontSize: Math.floor(this.W * 0.034) + 'px', color: '#FFFFFF',
-        align: 'center', backgroundColor: '#0A0B10F0', padding: { x: 10, y: 6 }
+        align: 'center', backgroundColor: '#0E0E12F0', padding: { x: 10, y: 6 }
       }).setOrigin(0.5).setDepth(26);
     this.ghostTween = this.tweens.chain({
       targets: [this.ghostDot, this.ghostRing], loop: -1,
@@ -1191,7 +1386,6 @@ class GameScene extends Phaser.Scene {
     if (this.ghostHint) this.ghostHint.destroy();
   }
 
-  // ── INPUT ────────────────────────────────────────────────
   onPointerDown(pointer) {
     if (this.isGameOver || this.isAnimating) return;
     SFX.init();
@@ -1247,7 +1441,6 @@ class GameScene extends Phaser.Scene {
     if (!isAdjacent8(last, node)) return;
     if (node.isLocked) return;
 
-    // Les nœuds bonus sont compatibles avec toute couleur
     const matches = node.isPanic || node.isBonusNode || this.chainColor === null
       || node.type === this.chainColor;
     if (!matches) return;
@@ -1291,14 +1484,12 @@ class GameScene extends Phaser.Scene {
     this.chain = []; this.chainColor = null; this.isLoopClosed = false;
   }
 
-  // ── RÉSOLUTION SNAP / VORTEX ─────────────────────────────
   resolveChain(isLoop) {
     this.firstSnapDone = true;
     const chainNodes = [...this.chain];
     const toClear    = new Set(chainNodes);
     let suckedCount  = 0;
 
-    // Activer nœuds bonus dans la chaîne
     for (const n of chainNodes) {
       if (n.isBonusNode) this._activateBonusNode(n);
     }
@@ -1389,7 +1580,6 @@ class GameScene extends Phaser.Scene {
     if (isLoop) { this.loopStreak++; this.loopsClosedRun++; }
     if (chainNodes.length > this.longestChain) this.longestChain = chainNodes.length;
 
-    // Mise à jour jauges dock
     if (this.combo >= 2) this._tickComboCharge();
     if (isLoop) this._tickVortexCharge(cx, cy);
 
@@ -1412,13 +1602,12 @@ class GameScene extends Phaser.Scene {
       localStorage.setItem('surge_best', String(this.bestScore));
     }
 
-    // Changement de secteur
     const newSector = getSector(this.score);
     if (newSector.id !== this.currentSector.id) {
       this.currentSector = newSector;
       this.showBanner(`🌐 ${newSector.label}\n+DIFFICULTÉ`, '#C8FF00');
       this.sectorText.setText(newSector.label);
-      // Respiration post-secteur : recule le timer de poussée
+      this._drawSectorBadge();
       this.pushElapsed = Math.max(0, this.pushElapsed - 1500);
       if (this.activeColorCount === 3 && this.score >= CONFIG.FOURTH_COLOR_SCORE) {
         this.activeColorCount = 4;
@@ -1430,7 +1619,7 @@ class GameScene extends Phaser.Scene {
       this.pushElapsed = Math.max(0, this.pushElapsed - 2200);
     }
 
-    // ── Aspiration Vortex (220ms) ──
+    // ── Aspiration Vortex ──
     if (isLoop) {
       this.isAnimating = true;
       this._clearAnimGuard();
@@ -1490,7 +1679,6 @@ class GameScene extends Phaser.Scene {
     }
   }
 
-  // ── LOGIQUE VERROU 2 TEMPS ───────────────────────────────
   _hitLockedNode(node, toClear) {
     if (!node.isLocked) return;
     node.lockedCrans -= CONFIG.VORTEX_LOCKED_CRANS;
@@ -1538,7 +1726,6 @@ class GameScene extends Phaser.Scene {
     this.updateHUD();
   }
 
-  // ── GRAVITÉ ──────────────────────────────────────────────
   applyGravity() {
     for (let c = 0; c < CONFIG.COLS; c++) {
       let writeRow = CONFIG.ROWS - 1;
@@ -1562,7 +1749,6 @@ class GameScene extends Phaser.Scene {
 
   _triggerGridPulse() { this._gridPulse = 1.0; }
 
-  // ── TEXTES SURCHARGE ─────────────────────────────────────
   _syncOverchargeText(node) {
     if (!node.isOvercharge) return;
     let txt = this._overchargeTexts.get(node);
@@ -1572,7 +1758,7 @@ class GameScene extends Phaser.Scene {
         String(node.overchargeCount), {
           fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
           fontSize: Math.floor(this.W * 0.038) + 'px',
-          color: '#FF6600', stroke: '#0A0B10', strokeThickness: 5
+          color: '#FF6600', stroke: '#0E0E12', strokeThickness: 5
         }
       ).setOrigin(0.5).setDepth(17);
       this._overchargeTexts.set(node, txt);
@@ -1600,7 +1786,6 @@ class GameScene extends Phaser.Scene {
     }
   }
 
-  // ── PANIC STAR ───────────────────────────────────────────
   spawnPanicStar() {
     if (this.pushCountSinceLastPanic < CONFIG.PANIC_NODE_MIN_PUSH_WINDOW) return;
     for (let r = 0; r < CONFIG.ROWS; r++)
@@ -1625,7 +1810,6 @@ class GameScene extends Phaser.Scene {
     this._grantBonus('frein', 'PANIC NODE!', pick.x, pick.y);
   }
 
-  // ── OVERDRIVE ────────────────────────────────────────────
   triggerOverdrive() {
     if (this.overdriveGauge < CONFIG.OVERDRIVE_MAX || this.overdriveActive || this.isGameOver) return;
     this.overdriveGauge = 0;
@@ -1634,17 +1818,14 @@ class GameScene extends Phaser.Scene {
     this.overdriveUsed++;
     SFX.overdriveTrigger(); vibrate([40, 15, 40, 15, 70]);
     this.cameras.main.flash(200, 0, 245, 255, false);
-    this.showBanner('⚡ OVERDRIVE !\nPoussée gelée 3.5s', '#00F5FF');
-    // Gain Clean tous les 2 overdrives
+    this.showBanner('⚡ OVERDRIVE !\nPoussée gelée 3.5s', '#00F0FF');
     if (this.overdriveUsed % 2 === 0)
       this._grantBonus('clean', '2 Overdrives!', this.W / 2, this.gridY + this.gridH * 0.5);
   }
 
-  // ── BONUS : PURGE COULEUR ─────────────────────────────────
   triggerPurgeColor(targetType) {
     if (this.isGameOver || this.isAnimating) return;
     if (targetType < 0 || targetType >= CONFIG.NODES.length) return;
-
     const toPurge = [];
     for (let r = 0; r < CONFIG.ROWS; r++)
       for (let c = 0; c < CONFIG.COLS; c++) {
@@ -1655,7 +1836,6 @@ class GameScene extends Phaser.Scene {
       this.spawnFloatingText(this.W / 2, this.gridY + this.gridH / 2, 'AUCUN NŒUD !', '#FF4D6D');
       return;
     }
-
     SFX.purgeColor(); vibrate([30, 15, 50]);
     const col = CONFIG.NODES[targetType].color;
     let pts = 0;
@@ -1680,7 +1860,6 @@ class GameScene extends Phaser.Scene {
     }
   }
 
-  // ── BONUS : CLEAN COMPLET ─────────────────────────────────
   triggerCleanAll() {
     if (this.isGameOver || this.isAnimating) return;
     this.bonusStacks.clean = Math.max(0, this.bonusStacks.clean - 1);
@@ -1713,7 +1892,6 @@ class GameScene extends Phaser.Scene {
     this._updateDockHUD();
   }
 
-  // ── MALUS : ACCÉLÉRATION TEMPORAIRE ──────────────────────
   triggerAccelMalus() {
     if (this.isGameOver) return;
     this.accelMalusActive = true;
@@ -1725,7 +1903,6 @@ class GameScene extends Phaser.Scene {
     this.cameras.main.flash(100, 255, 100, 0, false);
   }
 
-  // ── MALUS : GRAVITÉ/RÉORDONNANCEMENT ─────────────────────
   triggerGravityMalus() {
     if (this.isGameOver || this.isAnimating) return;
     const tempCol = [];
@@ -1748,7 +1925,6 @@ class GameScene extends Phaser.Scene {
     vibrate([20, 15, 20]);
   }
 
-  // ── GÉNÉRATION INTELLIGENTE ──────────────────────────────
   generateSmartRow() {
     const rowTypes = [];
     const prevRow  = this.grid[CONFIG.ROWS - 1];
@@ -1789,7 +1965,6 @@ class GameScene extends Phaser.Scene {
     return 'normal';
   }
 
-  // ── POUSSÉE PAR LE BAS ───────────────────────────────────
   pushNewRow() {
     for (let c = 0; c < CONFIG.COLS; c++) {
       if (this.grid[0][c] !== null || this.grid[1][c] !== null) {
@@ -1826,7 +2001,6 @@ class GameScene extends Phaser.Scene {
       this.triggerAccelMalus();
     }
 
-    // Réordonnancement en SEC-04+
     const sec = getSector(this.score);
     if ((sec.id === 'SEC-04' || sec.id === 'SEC-05+') && Math.random() < 0.08) {
       this.triggerGravityMalus();
@@ -1851,7 +2025,6 @@ class GameScene extends Phaser.Scene {
         }
       }
 
-    // Colonne aléatoire pour l'orbe bonus
     const bonusCol = bonusType ? Phaser.Math.Between(0, CONFIG.COLS - 1) : -1;
 
     for (let c = 0; c < CONFIG.COLS; c++) {
@@ -1859,7 +2032,6 @@ class GameScene extends Phaser.Scene {
       const node = this.makeNode(c, CONFIG.ROWS - 1, newRowTypes[c], false,
         special === 'overcharge', special === 'locked');
       if (node.isOvercharge) node.overchargeCount = Phaser.Math.Between(2, 4);
-      // Orbe auto-bonus : ne s'applique pas sur un nœud verrouillé
       if (c === bonusCol && special === 'normal') {
         node.isBonusNode = true;
         node.bonusType   = bonusType;
@@ -1873,7 +2045,6 @@ class GameScene extends Phaser.Scene {
     this.time.delayedCall(200, () => this._syncAllOverchargeTexts());
   }
 
-  // ── GAME OVER ────────────────────────────────────────────
   triggerGameOver() {
     this.isGameOver = true;
     this.isDragging = false;
@@ -1887,88 +2058,104 @@ class GameScene extends Phaser.Scene {
   showGameOverOverlay() {
     const W = this.W, H = this.H;
     this.overlayGroup = this.add.container(0, 0).setDepth(50);
-    const bg = this.add.rectangle(0, 0, W, H, PAL.BG, 0.94).setOrigin(0).setInteractive();
+    const bg = this.add.rectangle(0, 0, W, H, PAL.BG, 0.95).setOrigin(0).setInteractive();
 
+    // Panel Game Over — Néo-Brutalisme : stroke #F5F5F0, ombre #00F0FF
     const tbW = Math.floor(W * 0.80), tbH = Math.floor(H * 0.11);
     const tbX = (W - tbW) / 2, tbY = H * 0.18;
-    const tbShad = this.add.rectangle(tbX + 4, tbY + 4, tbW, tbH, PAL.SHADOW, 1).setOrigin(0);
-    const tbCard = this.add.rectangle(tbX, tbY, tbW, tbH, PAL.ACCENT_COR, 1).setOrigin(0);
-    // Bordure 3px
-    this.add.rectangle(tbX, tbY, tbW, tbH, 0, 0)
-      .setOrigin(0).setStrokeStyle(3, PAL.SHADOW, 1.0);
-    const title  = this.add.text(W / 2, tbY + tbH / 2, 'SURTENSION !', {
+    const goGfx = this.add.graphics().setDepth(51);
+    goGfx.fillStyle(PAL.CYAN_HARD, 1.0);
+    goGfx.fillRoundedRect(tbX + 5, tbY + 5, tbW, tbH, 8);
+    goGfx.fillStyle(PAL.ACCENT_COR, 1.0);
+    goGfx.fillRoundedRect(tbX, tbY, tbW, tbH, 8);
+    goGfx.lineStyle(3, PAL.CREAM, 1.0);
+    goGfx.strokeRoundedRect(tbX, tbY, tbW, tbH, 8);
+
+    const title = this.add.text(W / 2, tbY + tbH / 2, 'SURTENSION !', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.095) + 'px', color: '#FFFFFF',
-      stroke: '#000000', strokeThickness: 4
-    }).setOrigin(0.5);
+      stroke: '#0E0E12', strokeThickness: 4
+    }).setOrigin(0.5).setDepth(52);
 
     const scoreLbl = this.add.text(W / 2, H * 0.36, `${this.score}`, {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.14) + 'px', color: '#C8FF00',
-      stroke: '#000000', strokeThickness: 4
-    }).setOrigin(0.5);
+      stroke: '#0E0E12', strokeThickness: 4
+    }).setOrigin(0.5).setDepth(52);
 
     const subLbl = this.add.text(W / 2, H * 0.46,
       `RECORD : ${this.bestScore}  •  BOUCLES : ${this.loopsClosedRun}`, {
         fontFamily: '"Segoe UI", system-ui, sans-serif',
         fontSize: Math.floor(W * 0.034) + 'px', color: '#8899BB'
-      }).setOrigin(0.5);
+      }).setOrigin(0.5).setDepth(52);
 
     const statsLbl = this.add.text(W / 2, H * 0.52,
-      `VERROUS : ${this.locksDestroyed}  •  OVERDRIVE : ${this.overdriveUsed}×  •  ${this.currentSector.label}`, {
+      `VERROUS : ${this.locksDestroyed}  •  OD : ${this.overdriveUsed}×  •  ${this.currentSector.label}`, {
         fontFamily: '"Segoe UI", system-ui, sans-serif',
         fontSize: Math.floor(W * 0.028) + 'px', color: '#3A4060'
-      }).setOrigin(0.5);
+      }).setOrigin(0.5).setDepth(52);
 
-    this.overlayGroup.add([bg, tbShad, tbCard, title, scoreLbl, subLbl, statsLbl]);
-    // Ajouter la bordure également au container
-    // (déjà dessinée au-dessus via this.add, mais appartient à this.scene, pas au container — OK)
+    this.overlayGroup.add([bg, goGfx, title, scoreLbl, subLbl, statsLbl]);
 
     if (!this.continueUsed) {
       const adY = H * 0.63;
       const adBW = Math.floor(W * 0.76), adBH = 60;
       const adBX = (W - adBW) / 2;
-      const adShad = this.add.rectangle(adBX + 4, adY - adBH / 2 + 4, adBW, adBH, PAL.SHADOW, 1).setOrigin(0);
-      const adBg   = this.add.rectangle(adBX, adY - adBH / 2, adBW, adBH, PAL.GOLD, 1)
-        .setOrigin(0).setInteractive({ useHandCursor: true });
-      this.add.rectangle(adBX, adY - adBH / 2, adBW, adBH, 0, 0)
-        .setOrigin(0).setStrokeStyle(3, PAL.SHADOW, 1.0);
-      const adTxt  = this.add.text(W / 2, adY, '📺 +1 CHANCE (−3 LIGNES)', {
+      const adGfx = this.add.graphics().setDepth(51);
+      // Shadow lime
+      adGfx.fillStyle(PAL.LIME_HARD, 1.0);
+      adGfx.fillRoundedRect(adBX + 5, adY - adBH / 2 + 5, adBW, adBH, 8);
+      // Aplat or
+      adGfx.fillStyle(PAL.GOLD, 1.0);
+      adGfx.fillRoundedRect(adBX, adY - adBH / 2, adBW, adBH, 8);
+      // Stroke cream
+      adGfx.lineStyle(3, PAL.CREAM, 1.0);
+      adGfx.strokeRoundedRect(adBX, adY - adBH / 2, adBW, adBH, 8);
+
+      const adHit = this.add.rectangle(adBX, adY - adBH / 2, adBW, adBH, 0, 0)
+        .setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(53);
+      const adTxt = this.add.text(W / 2, adY, '📺 +1 CHANCE (−3 LIGNES)', {
         fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
-        fontSize: Math.floor(W * 0.042) + 'px', color: '#0A0B10',
-        stroke: '#000000', strokeThickness: 3
-      }).setOrigin(0.5);
-      adBg.on('pointerdown', () => this.playSimulatedAd());
-      this.overlayGroup.add([adShad, adBg, adTxt]);
+        fontSize: Math.floor(W * 0.042) + 'px', color: '#0E0E12'
+      }).setOrigin(0.5).setDepth(53);
+      adHit.on('pointerdown', () => this.playSimulatedAd());
+      this.overlayGroup.add([adGfx, adHit, adTxt]);
     }
 
     const replayY = this.continueUsed ? H * 0.65 : H * 0.76;
     const rpBW = Math.floor(W * 0.76), rpBH = 64;
     const rpBX = (W - rpBW) / 2;
-    const rpShad = this.add.rectangle(rpBX + 4, replayY - rpBH / 2 + 4, rpBW, rpBH, PAL.SHADOW, 1).setOrigin(0);
-    const rpBg   = this.add.rectangle(rpBX, replayY - rpBH / 2, rpBW, rpBH, PAL.ACCENT_LIME, 1)
-      .setOrigin(0).setInteractive({ useHandCursor: true });
-    this.add.rectangle(rpBX, replayY - rpBH / 2, rpBW, rpBH, 0, 0)
-      .setOrigin(0).setStrokeStyle(3, PAL.SHADOW, 1.0);
-    const rpTxt  = this.add.text(W / 2, replayY, '↩ REJOUER', {
+    const rpGfx = this.add.graphics().setDepth(51);
+    // Shadow cyan
+    rpGfx.fillStyle(PAL.CYAN_HARD, 1.0);
+    rpGfx.fillRoundedRect(rpBX + 5, replayY - rpBH / 2 + 5, rpBW, rpBH, 10);
+    // Aplat lime
+    rpGfx.fillStyle(PAL.ACCENT_LIME, 1.0);
+    rpGfx.fillRoundedRect(rpBX, replayY - rpBH / 2, rpBW, rpBH, 10);
+    // Stroke cream
+    rpGfx.lineStyle(3, PAL.CREAM, 1.0);
+    rpGfx.strokeRoundedRect(rpBX, replayY - rpBH / 2, rpBW, rpBH, 10);
+
+    const rpHit = this.add.rectangle(rpBX, replayY - rpBH / 2, rpBW, rpBH, 0, 0)
+      .setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(53);
+    const rpTxt = this.add.text(W / 2, replayY, '↩ REJOUER', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
-      fontSize: Math.floor(W * 0.054) + 'px', color: '#0A0B10',
-      stroke: '#000000', strokeThickness: 3
-    }).setOrigin(0.5);
-    rpBg.on('pointerdown', () => this.scene.restart());
-    this.overlayGroup.add([rpShad, rpBg, rpTxt]);
+      fontSize: Math.floor(W * 0.054) + 'px', color: '#0E0E12'
+    }).setOrigin(0.5).setDepth(53);
+    rpHit.on('pointerdown', () => { _qaSceneStarted = false; this.scene.restart(); });
+    this.overlayGroup.add([rpGfx, rpHit, rpTxt]);
   }
 
   playSimulatedAd() {
     this.overlayGroup.destroy();
     const W = this.W, H = this.H;
     const adBox = this.add.container(0, 0).setDepth(60);
-    const bg  = this.add.rectangle(0, 0, W, H, 0x050508, 0.97).setOrigin(0).setInteractive();
+    const bg = this.add.rectangle(0, 0, W, H, 0x050508, 0.97).setOrigin(0).setInteractive();
     const lbl = this.add.text(W / 2, H * 0.45,
       '⚡ PUB SIMULÉE (5s) ⚡\nNettoyage de 3 lignes...', {
         fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
         fontSize: Math.floor(W * 0.048) + 'px', color: '#FFD600', align: 'center',
-        stroke: '#000000', strokeThickness: 4
+        stroke: '#0E0E12', strokeThickness: 4
       }).setOrigin(0.5);
     adBox.add([bg, lbl]);
     let sec = 5;
@@ -1991,29 +2178,24 @@ class GameScene extends Phaser.Scene {
     this.overdrivePenaltyMs = 0;
     this.accelMalusActive   = false;
     this.accelMalusTimer    = 0;
-
-    // Reset bonus timers
     this.freinActive        = false;
     this.freinTimer         = 0;
     this.survoltageActive   = false;
     this.survoltageTimer    = 0;
     this.score2xActive      = false;
     this.score2xTimer       = 0;
-
-    // Reset jauges dock
     this._combosForPurge    = 0;
     this._vortexForFrein    = 0;
     this._locksHitForClean  = 0;
 
-    // Reset textes HUD
     if (this.freinTimerText)  this.freinTimerText.setAlpha(0).setText('');
     if (this.autoBonusLabel)  this.autoBonusLabel.setAlpha(0).setText('');
     if (this.accelLabel)      this.accelLabel.setAlpha(0).setText('');
 
-    // Nettoyage textes Surcharge
     for (const [, txt] of this._overchargeTexts) txt.destroy();
     this._overchargeTexts.clear();
 
+    // -3 lignes : on retire les lignes les plus hautes occupées (clamp 0..8)
     let clearedRows = 0;
     for (let r = 0; r < CONFIG.ROWS && clearedRows < 3; r++) {
       let hadNode = false;
@@ -2068,7 +2250,7 @@ class GameScene extends Phaser.Scene {
     const t = this.add.text(x, y, text, {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(this.W * 0.042) + 'px', color,
-      stroke: '#0A0B10', strokeThickness: 5
+      stroke: '#0E0E12', strokeThickness: 5
     }).setOrigin(0.5).setDepth(19);
     this.tweens.add({
       targets: t, y: y - 46, alpha: 0, duration: 620, ease: 'Cubic.easeOut',
@@ -2082,6 +2264,7 @@ class GameScene extends Phaser.Scene {
     const sec = getSector(this.score);
     if (sec.id !== this.currentSector.id) {
       this.currentSector = sec;
+      this._drawSectorBadge();
     }
     this.sectorText.setText(this.currentSector.label);
 
@@ -2129,7 +2312,7 @@ class GameScene extends Phaser.Scene {
       this.overdrivePenaltyMs = Math.max(0, this.overdrivePenaltyMs - delta);
     }
 
-    // Frein thermique timer
+    // Frein thermique
     if (this.freinActive) {
       this.freinTimer -= delta;
       if (this.freinTimer <= 0) {
@@ -2144,7 +2327,7 @@ class GameScene extends Phaser.Scene {
       }
     }
 
-    // Survoltage timer
+    // Survoltage
     if (this.survoltageActive) {
       this.survoltageTimer -= delta;
       if (this.survoltageTimer <= 0) {
@@ -2158,7 +2341,7 @@ class GameScene extends Phaser.Scene {
       }
     }
 
-    // Score ×2 timer
+    // Score ×2
     if (this.score2xActive) {
       this.score2xTimer -= delta;
       if (this.score2xTimer <= 0) {
@@ -2172,7 +2355,6 @@ class GameScene extends Phaser.Scene {
       }
     }
 
-    // Label auto-bonus en cours
     if (this.survoltageActive || this.score2xActive) {
       let txt = '';
       if (this.survoltageActive) txt += `⚡ SURV. ${(this.survoltageTimer/1000).toFixed(1)}s  `;
@@ -2233,7 +2415,7 @@ class GameScene extends Phaser.Scene {
       if (this.nearMissTimer <= 0) this.nearMissNode = null;
     }
 
-    // Shake Verrou refusé
+    // Shake Verrou
     if (this.lockedShakeTimer > 0) {
       this.lockedShakeTimer -= delta;
       this.lockedShakePhase += delta * 0.055;
@@ -2282,7 +2464,6 @@ class GameScene extends Phaser.Scene {
     }
   }
 
-  // ── PREVIEW BOUCLE ───────────────────────────────────────
   _renderLoopPreview() {
     const g = this.loopPreviewGfx;
     g.clear();
@@ -2308,7 +2489,7 @@ class GameScene extends Phaser.Scene {
     }
   }
 
-  // ── RENDU GRILLE ─────────────────────────────────────────
+  // ── RENDU GRILLE — Néo-Brutalisme ────────────────────────
   renderGrid(time) {
     const g = this.nodeGfx;
     g.clear();
@@ -2372,6 +2553,7 @@ class GameScene extends Phaser.Scene {
 
         if (isStartHint) {
           const pulse = bs * (1.38 + 0.16 * Math.sin(time * 0.015));
+          // Halo or pulsant
           g.fillStyle(PAL.SHADOW, 0.45);
           g.fillCircle(nx + 4, ny + 4, this.nodeR * pulse);
           g.fillStyle(PAL.GOLD, canCloseLoop ? 0.38 : 0.18);
@@ -2379,22 +2561,24 @@ class GameScene extends Phaser.Scene {
           g.lineStyle(canCloseLoop ? 4.5 : 2.5, PAL.GOLD, canCloseLoop ? 1.0 : 0.65);
           g.strokeCircle(nx, ny, this.nodeR * pulse);
         } else {
-          g.fillStyle(PAL.SHADOW, 0.55);
-          g.fillCircle(nx + 3, ny + 3, radius * 1.3);
-          g.fillStyle(baseColor, selected ? 0.35 : 0.14);
-          g.fillCircle(nx, ny, radius * 1.3);
+          // Ombre dure offset(4,4) couleur noire
+          g.fillStyle(PAL.SHADOW, 0.70);
+          g.fillRoundedRect(nx - radius + 4, ny - radius + 4, radius * 2, radius * 2, 6);
+          // Halo couleur tamisé
+          g.fillStyle(baseColor, selected ? 0.30 : 0.10);
+          g.fillRoundedRect(nx - radius * 1.3, ny - radius * 1.3, radius * 2.6, radius * 2.6, 8);
         }
 
         if (node.isPanic) {
           this.drawStar(g, nx, ny, 5, radius * 1.05, radius * 0.50, PAL.GOLD);
         } else if (node.isBonusNode) {
-          this.drawBonusOrb(g, node, nx, ny, radius, baseColor, selected, time);
+          this.drawBonusToken(g, node, nx, ny, radius, baseColor, selected, time);
         } else if (node.isLocked) {
           this.drawLocked(g, node, nx, ny, radius, selected);
         } else if (node.isOvercharge) {
           this.drawOvercharge(g, node, nx, ny, radius, selected, time);
         } else {
-          this.drawShape(g, CONFIG.NODES[node.type].shape, nx, ny, radius, baseColor, selected);
+          this.drawTile(g, CONFIG.NODES[node.type].shape, nx, ny, radius, baseColor, selected);
         }
       }
     }
@@ -2406,110 +2590,133 @@ class GameScene extends Phaser.Scene {
     this._renderLoopPreview();
   }
 
-  // ── DESSIN ORBE AUTO-BONUS ────────────────────────────────
-  drawBonusOrb(g, node, x, y, r, color, selected, time) {
-    const pulse = 0.88 + 0.12 * Math.sin(time * 0.006 + node.col);
-    // Halo pulsant
-    g.fillStyle(color, 0.18 * pulse);
-    g.fillCircle(x, y, r * 1.6 * pulse);
-    // Anneau externe
-    g.lineStyle(3, color, 0.80);
-    g.strokeCircle(x, y, r * 1.25 * pulse);
-    // Corps
-    g.fillStyle(PAL.SHADOW, 0.70);
-    g.fillCircle(x + 2, y + 2, r * 0.78);
+  // ── JETON NEO-BRUTALISTE principal — tuile carrée arrondie r=6 ──
+  // Double lecture : liseré externe #F5F5F0 (3px) + inset sombre interne (2px)
+  // Pictogramme anti-daltonien centré (forme unique par couleur)
+  drawTile(g, shape, x, y, r, color, selected) {
+    const tileHalf = r * 1.0; // demi-taille tuile carrée
+    const tr = 6;             // border-radius
+
+    // 1. Ombre dure noire offset(4,4)
+    g.fillStyle(PAL.SHADOW, 0.80);
+    g.fillRoundedRect(x - tileHalf + 4, y - tileHalf + 4, tileHalf * 2, tileHalf * 2, tr);
+
+    // 2. Aplat franc couleur
     g.fillStyle(color, selected ? 1.0 : 0.95);
-    g.fillCircle(x, y, r * 0.78);
-    g.lineStyle(3, PAL.SHADOW, 0.80);
-    g.strokeCircle(x, y, r * 0.78);
-    // Icône badge texte (dessin simplifié)
-    // ×2 : deux tirets horizontaux ; ⚡ : éclair ; 💥 : onde circulaire
-    if (node.bonusType === CONFIG.BONUS_NODE_SCORE2X) {
-      g.fillStyle(PAL.SHADOW, 0.80);
-      g.fillRect(x - r * 0.30 + 2, y - r * 0.14 + 2, r * 0.60, r * 0.14);
-      g.fillRect(x - r * 0.30 + 2, y + r * 0.08 + 2, r * 0.60, r * 0.14);
-      g.fillStyle(PAL.WHITE, 0.95);
-      g.fillRect(x - r * 0.30, y - r * 0.14, r * 0.60, r * 0.14);
-      g.fillRect(x - r * 0.30, y + r * 0.08, r * 0.60, r * 0.14);
-    } else if (node.bonusType === CONFIG.BONUS_NODE_SURVOLAGE) {
-      const bSize = r * 0.32;
-      g.fillStyle(PAL.WHITE, 0.95);
-      g.fillTriangle(x - bSize * 0.3, y - bSize * 1.1, x + bSize * 0.6, y - bSize * 0.1, x - bSize * 0.1, y - bSize * 0.1);
-      g.fillTriangle(x + bSize * 0.1, y + bSize * 1.1, x - bSize * 0.6, y + bSize * 0.1, x + bSize * 0.1, y + bSize * 0.1);
-    } else if (node.bonusType === CONFIG.BONUS_NODE_ONDE) {
-      g.lineStyle(2.5, PAL.WHITE, 0.90);
-      g.strokeCircle(x, y, r * 0.38);
-      g.lineStyle(1.5, PAL.WHITE, 0.55);
-      g.strokeCircle(x, y, r * 0.60);
-    }
-    // Bordure 3px noire Néo-Brutalisme
-    g.lineStyle(3, PAL.SHADOW, 0.65);
-    g.strokeCircle(x, y, r * 0.78);
-  }
+    g.fillRoundedRect(x - tileHalf, y - tileHalf, tileHalf * 2, tileHalf * 2, tr);
 
-  // ── DESSIN FORMES — Néo-Brutalisme aplats francs ─────────
-  drawShape(g, shape, x, y, r, color, selected) {
-    g.fillStyle(PAL.SHADOW, 0.70);
-    if (shape === 'circle') {
-      g.fillCircle(x + 3, y + 3, r * 0.88);
-    } else if (shape === 'square') {
-      const s = r * 1.52;
-      g.fillRoundedRect(x - s / 2 + 3, y - s / 2 + 3, s, s, 5);
-    } else if (shape === 'triangle') {
+    // 3. Liseré externe cream 3px
+    g.lineStyle(3, PAL.CREAM, 1.0);
+    g.strokeRoundedRect(x - tileHalf, y - tileHalf, tileHalf * 2, tileHalf * 2, tr);
+
+    // 4. Inset sombre interne 2px (#0B0B0E)
+    g.lineStyle(2, 0x0B0B0E, 0.65);
+    g.strokeRoundedRect(x - tileHalf + 4, y - tileHalf + 4, tileHalf * 2 - 8, tileHalf * 2 - 8, Math.max(2, tr - 3));
+
+    // 5. Pictogramme anti-daltonien plein centré (#0E0E12 sur aplat clair)
+    const picColor = 0x0E0E12;
+    const picR = r * 0.44;
+    g.fillStyle(picColor, 0.90);
+
+    if (shape === 'triangle') {
+      // C1 : triangle plein
       g.fillTriangle(
-        x + 3,            y - r * 0.95 + 3,
-        x + r * 0.9 + 3,  y + r * 0.76 + 3,
-        x - r * 0.9 + 3,  y + r * 0.76 + 3
+        x,            y - picR * 1.0,
+        x + picR * 0.86, y + picR * 0.5,
+        x - picR * 0.86, y + picR * 0.5
       );
+    } else if (shape === 'square') {
+      // C2 : carré plein
+      const sq = picR * 0.9;
+      g.fillRect(x - sq, y - sq, sq * 2, sq * 2);
     } else if (shape === 'diamond') {
+      // C3 : losange plein
       g.fillPoints([
-        { x: x + 3,            y: y - r * 0.98 + 3 },
-        { x: x + r * 0.98 + 3, y: y + 3            },
-        { x: x + 3,            y: y + r * 0.98 + 3 },
-        { x: x - r * 0.98 + 3, y: y + 3            }
+        { x: x,        y: y - picR },
+        { x: x + picR, y: y },
+        { x: x,        y: y + picR },
+        { x: x - picR, y: y }
       ], true);
+    } else if (shape === 'circle') {
+      // C4 : cercle plein
+      g.fillCircle(x, y, picR * 0.82);
     }
 
-    g.fillStyle(color, selected ? 1 : 0.95);
-    g.lineStyle(3, PAL.SHADOW, selected ? 1.0 : 0.80);
+    // 6. Reflet subtil top-left (blanc translucide)
+    g.fillStyle(PAL.WHITE, selected ? 0.25 : 0.14);
+    g.fillRoundedRect(x - tileHalf + 4, y - tileHalf + 4, tileHalf * 0.9, tileHalf * 0.38, 2);
+  }
 
-    if (shape === 'circle') {
-      g.fillCircle(x, y, r * 0.88);
-      g.strokeCircle(x, y, r * 0.88);
-      g.fillStyle(PAL.WHITE, 0.28);
-      g.fillCircle(x - r * 0.26, y - r * 0.28, r * 0.26);
-    } else if (shape === 'square') {
-      const s = r * 1.52;
-      g.fillRoundedRect(x - s / 2, y - s / 2, s, s, 5);
-      g.strokeRoundedRect(x - s / 2, y - s / 2, s, s, 5);
-      g.fillStyle(PAL.WHITE, 0.20);
-      g.fillRect(x - s * 0.30, y - s * 0.30, s * 0.26, s * 0.14);
-    } else if (shape === 'triangle') {
-      const pts = [
-        { x: x,           y: y - r * 0.95 },
-        { x: x + r * 0.9, y: y + r * 0.76 },
-        { x: x - r * 0.9, y: y + r * 0.76 }
-      ];
-      g.fillPoints(pts, true); g.strokePoints(pts, true);
-    } else if (shape === 'diamond') {
-      const pts = [
-        { x: x,            y: y - r * 0.98 },
-        { x: x + r * 0.98, y: y            },
-        { x: x,            y: y + r * 0.98 },
-        { x: x - r * 0.98, y: y            }
-      ];
-      g.fillPoints(pts, true); g.strokePoints(pts, true);
+  // ── JETON AUTO-BONUS ─────────────────────────────────────
+  // Aplat clair + pictogramme noir + stroke cream + ombre colorée
+  drawBonusToken(g, node, x, y, r, color, selected, time) {
+    const tileHalf = r * 1.0;
+    const tr = 6;
+    const pulse = 0.94 + 0.06 * Math.sin(time * 0.006 + node.col);
+    const th = tileHalf * pulse;
+
+    // Ombre dure cyan
+    g.fillStyle(PAL.CYAN_HARD, 1.0);
+    g.fillRoundedRect(x - th + 5, y - th + 5, th * 2, th * 2, tr);
+    // Aplat blanc/clair
+    g.fillStyle(PAL.WHITE, 0.95);
+    g.fillRoundedRect(x - th, y - th, th * 2, th * 2, tr);
+    // Stroke cream
+    g.lineStyle(3, PAL.CREAM, 1.0);
+    g.strokeRoundedRect(x - th, y - th, th * 2, th * 2, tr);
+    // Inset sombre interne
+    g.lineStyle(2, 0x0B0B0E, 0.50);
+    g.strokeRoundedRect(x - th + 4, y - th + 4, th * 2 - 8, th * 2 - 8, Math.max(2, tr - 3));
+
+    // Pictogramme centré noir
+    const pc = 0x0E0E12;
+    g.fillStyle(pc, 0.90);
+    const picR = r * 0.38;
+
+    if (node.bonusType === CONFIG.BONUS_NODE_SCORE2X) {
+      // ×2 : deux barres horizontales grasses
+      const bH = picR * 0.30, bW = picR * 1.2;
+      g.fillRect(x - bW, y - picR * 0.50, bW * 2, bH);
+      g.fillRect(x - bW, y + picR * 0.14, bW * 2, bH);
+      // Petit "2" via forme géométrique : non (texte non autorisé dans Graphics)
+      // On utilise une double barre distinctive
+    } else if (node.bonusType === CONFIG.BONUS_NODE_SURVOLAGE) {
+      // ⚡ : deux triangles opposés (éclair)
+      const bS = picR * 0.80;
+      g.fillTriangle(
+        x - bS * 0.3, y - bS * 1.1,
+        x + bS * 0.6, y - bS * 0.0,
+        x - bS * 0.1, y - bS * 0.0
+      );
+      g.fillTriangle(
+        x + bS * 0.3, y + bS * 1.1,
+        x - bS * 0.6, y + bS * 0.0,
+        x + bS * 0.1, y + bS * 0.0
+      );
+    } else if (node.bonusType === CONFIG.BONUS_NODE_ONDE) {
+      // 💥 : cercle central + 4 petits losanges cardinaux
+      g.fillCircle(x, y, picR * 0.38);
+      const offset = picR * 0.74;
+      const lR = picR * 0.22;
+      for (const [ox, oy] of [[0,-offset],[0,offset],[-offset,0],[offset,0]]) {
+        g.fillPoints([
+          {x:x+ox, y:y+oy-lR}, {x:x+ox+lR, y:y+oy},
+          {x:x+ox, y:y+oy+lR}, {x:x+ox-lR, y:y+oy}
+        ], true);
+      }
     }
   }
 
+  // ── ÉTOILE PANIC ─────────────────────────────────────────
   drawStar(g, cx, cy, spikes, outerR, innerR, color) {
+    // Ombre
     g.fillStyle(PAL.SHADOW, 0.70);
     const pts0 = [];
     let rot0 = -Math.PI / 2;
     const step = Math.PI / spikes;
     for (let i = 0; i < spikes * 2; i++) {
       const rad = i % 2 === 0 ? outerR : innerR;
-      pts0.push({ x: cx + Math.cos(rot0) * rad + 3, y: cy + Math.sin(rot0) * rad + 3 });
+      pts0.push({ x: cx + Math.cos(rot0) * rad + 4, y: cy + Math.sin(rot0) * rad + 4 });
       rot0 += step;
     }
     g.fillPoints(pts0, true);
@@ -2522,19 +2729,23 @@ class GameScene extends Phaser.Scene {
       rot += step;
     }
     g.fillStyle(color, 1);
-    g.lineStyle(3, PAL.SHADOW, 0.90);
+    g.lineStyle(3, PAL.CREAM, 1.0); // Stroke cream Néo-Brutalisme
     g.fillPoints(pts, true);
     g.strokePoints(pts, true);
   }
 
+  // ── JETON SURCHARGE ──────────────────────────────────────
   drawOvercharge(g, node, x, y, r, selected, time) {
-    this.drawShape(g, CONFIG.NODES[node.type].shape, x, y, r, CONFIG.NODES[node.type].color, selected);
+    // Tuile de base avec couleur du nœud
+    this.drawTile(g, CONFIG.NODES[node.type].shape, x, y, r, CONFIG.NODES[node.type].color, selected);
+    // Halo clignotant orange/rouge
     const flicker = 0.72 + 0.28 * Math.abs(Math.sin(time * 0.008));
     const isLow   = node.overchargeCount <= 1;
     g.lineStyle(4, isLow ? PAL.DANGER : PAL.OVERCHARGE, flicker);
-    g.strokeCircle(x, y, r * 1.28);
-    g.fillStyle(isLow ? PAL.DANGER : PAL.OVERCHARGE, 0.95);
+    g.strokeRoundedRect(x - r * 1.15, y - r * 1.15, r * 2.3, r * 2.3, 7);
+    // Pictogramme éclair orange au coin
     const bSize = r * 0.28;
+    g.fillStyle(isLow ? PAL.DANGER : PAL.OVERCHARGE, 0.95);
     g.fillTriangle(
       x - bSize * 0.3, y - bSize * 1.1,
       x + bSize * 0.6, y - bSize * 0.1,
@@ -2547,36 +2758,51 @@ class GameScene extends Phaser.Scene {
     );
   }
 
+  // ── JETON VERROU ─────────────────────────────────────────
+  // intact = fill #6688FF + cadenas + stroke cream
+  // fissuré = fill #FF9900 + ⚠ + stroke cream
   drawLocked(g, node, x, y, r, selected) {
-    this.drawShape(g, CONFIG.NODES[node.type].shape, x, y, r, CONFIG.NODES[node.type].color, selected);
-
     const isCracked = node.lockedCrans <= 1;
-    const lkColor   = isCracked ? PAL.LOCKED_CRACK : PAL.LOCKED;
+    const fillCol   = isCracked ? PAL.LOCKED_CRACK : PAL.LOCKED;
+    const tileHalf  = r * 1.0;
+    const tr = 6;
 
-    g.fillStyle(PAL.SHADOW, 0.75);
-    g.fillRoundedRect(x - r * 0.44 + 3, y - r * 0.14 + 3, r * 0.88, r * 0.68, 5);
-    g.fillStyle(isCracked ? 0x1A0A00 : 0x0A0A1A, 0.88);
-    g.fillRoundedRect(x - r * 0.44, y - r * 0.14, r * 0.88, r * 0.68, 5);
-    g.lineStyle(3, lkColor, 1.0);
-    g.strokeRoundedRect(x - r * 0.44, y - r * 0.14, r * 0.88, r * 0.68, 5);
+    // 1. Ombre dure noire
+    g.fillStyle(PAL.SHADOW, 0.80);
+    g.fillRoundedRect(x - tileHalf + 4, y - tileHalf + 4, tileHalf * 2, tileHalf * 2, tr);
+    // 2. Aplat couleur verrou
+    g.fillStyle(fillCol, selected ? 1.0 : 0.92);
+    g.fillRoundedRect(x - tileHalf, y - tileHalf, tileHalf * 2, tileHalf * 2, tr);
+    // 3. Stroke cream externe 3px
+    g.lineStyle(3, PAL.CREAM, 1.0);
+    g.strokeRoundedRect(x - tileHalf, y - tileHalf, tileHalf * 2, tileHalf * 2, tr);
+    // 4. Inset sombre interne 2px
+    g.lineStyle(2, 0x0B0B0E, 0.55);
+    g.strokeRoundedRect(x - tileHalf + 4, y - tileHalf + 4, tileHalf * 2 - 8, tileHalf * 2 - 8, Math.max(2, tr - 3));
 
-    g.lineStyle(3, lkColor, 1.0);
+    // 5. Pictogramme cadenas noir centré
+    const lkPic = 0x0E0E12;
+    const lW = r * 0.44, lH = r * 0.34;
+    // Corps cadenas
+    g.fillStyle(lkPic, 0.90);
+    g.fillRoundedRect(x - lW, y, lW * 2, lH * 2.0, 3);
+    // Arceau cadenas
+    g.lineStyle(r * 0.14, lkPic, 0.90);
     g.beginPath();
-    g.arc(x, y - r * 0.14, r * 0.30, Math.PI, 0, false);
+    g.arc(x, y, lW * 0.78, Math.PI, 0, false);
     g.strokePath();
+    // Trou serrure
+    g.fillStyle(fillCol, 0.85);
+    g.fillCircle(x, y + lH * 0.80, r * 0.11);
 
-    g.fillStyle(lkColor, 0.95);
-    g.fillCircle(x, y + r * 0.14, r * 0.13);
-
+    // 6. Si fissuré : fissure diagonale + ring orange
     if (isCracked) {
-      g.lineStyle(2.5, PAL.LOCKED_CRACK, 1.0);
-      g.lineBetween(x - r * 0.22, y - r * 0.32, x + r * 0.12, y + r * 0.22);
-      g.lineBetween(x + r * 0.06, y - r * 0.30, x - r * 0.12, y + r * 0.20);
-      g.lineStyle(2, PAL.LOCKED_CRACK, 0.60);
-      g.strokeCircle(x, y, r * 1.22);
-    } else {
-      g.lineStyle(2.5, lkColor, 0.55);
-      g.lineBetween(x - r * 0.20, y + r * 0.44, x + r * 0.20, y + r * 0.44);
+      g.lineStyle(2.5, PAL.LOCKED_CRACK, 0.90);
+      g.lineBetween(x - r * 0.52, y - r * 0.52, x + r * 0.52, y + r * 0.52);
+      g.lineBetween(x + r * 0.30, y - r * 0.52, x - r * 0.30, y + r * 0.52);
+      // Ring pulsant orange (strokeRoundedRect)
+      g.lineStyle(2.5, PAL.LOCKED_CRACK, 0.65);
+      g.strokeRoundedRect(x - tileHalf - 4, y - tileHalf - 4, tileHalf * 2 + 8, tileHalf * 2 + 8, tr + 3);
     }
   }
 
@@ -2617,7 +2843,6 @@ class GameScene extends Phaser.Scene {
     const g = this.fxGfx;
     g.clear();
 
-    // Particules normales
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.life -= dt;
@@ -2634,7 +2859,6 @@ class GameScene extends Phaser.Scene {
       g.fillCircle(p.x, p.y, p.r * alpha);
     }
 
-    // Arcs électriques
     for (let i = this.arcs.length - 1; i >= 0; i--) {
       const a = this.arcs[i];
       a.life -= dt;
@@ -2645,7 +2869,6 @@ class GameScene extends Phaser.Scene {
       g.strokeCircle(a.x, a.y, rad);
     }
 
-    // Particules dock (vole vers bouton)
     for (let i = this._dockParticles.length - 1; i >= 0; i--) {
       const p = this._dockParticles[i];
       p.life -= dt;
@@ -2655,13 +2878,10 @@ class GameScene extends Phaser.Scene {
       p.y += (p.ty - p.y) * dt * 6;
       const alpha = Math.max(0, p.life / p.maxLife);
       const radius = p.r * (1 - prog * 0.5);
-      // Halo
       g.fillStyle(p.color, alpha * 0.35);
       g.fillCircle(p.x, p.y, radius * 2.2);
-      // Corps
       g.fillStyle(p.color, alpha);
       g.fillCircle(p.x, p.y, radius);
-      // Trainée
       g.lineStyle(2, p.color, alpha * 0.55);
       g.lineBetween(p.x, p.y, p.x + (p.x - p.tx) * 0.08, p.y + (p.y - p.ty) * 0.08);
     }
@@ -2672,7 +2892,7 @@ class GameScene extends Phaser.Scene {
 new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game-container',
-  backgroundColor: '#0A0B10',
+  backgroundColor: '#0E0E12',
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
