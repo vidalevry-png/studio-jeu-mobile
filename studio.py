@@ -21,7 +21,7 @@ MAX_FIX_ATTEMPTS = 1    # Plafond coût API : max 1 correction par cycle
 
 # Claude — Développeur principal
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-6")
-CLAUDE_MAX_TOKENS = 32000
+CLAUDE_MAX_TOKENS = 64000
 CLAUDE_THINKING_DEV = 0         # Zéro thinking en dev = 100 % du budget pour le code
 CLAUDE_THINKING_FIX = 0         # Passe corrective ciblée : encore plus de marge
 CLAUDE_THINKING_LAUNCH = 4000
