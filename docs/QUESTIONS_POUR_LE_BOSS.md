@@ -1,331 +1,295 @@
-# Questions des Agents pour les Fondateurs — Cycle #4 (2026-12-22 12:36)
+# Questions des Agents pour les Fondateurs — Cycle #5 (2026-12-22 12:52)
 
 Copiez-collez ce fichier dans ChatGPT ou Gemini pour préparer vos réponses à mettre dans `INSTRUCTIONS_BOSS.md`.
 
-## Retour complet du Cycle #4
+## Retour complet du Cycle #5
 
 
 ---
-## Cycle #4 (2026-12-22 12:36)
+## Cycle #5 (2026-12-22 12:52)
 
 ### Agent Business & Viralité
-# Réponse : Cycle #4
+### Analyse Critique et Recommandations
 
-## 1. Mes recherches & réflexions
+**Failles à Adresser :**
 
-En observant les jeux qui réussissent à buzzer sur TikTok, plusieurs éléments se dégagent :
-- **Simplicité et clarté visuelle** : Les jeux qui captent l'attention rapidement ont des mécaniques de base immédiatement compréhensibles.
-- **Moments palpitants** : Un moment de tension suivi d’une résolution spectaculaire est crucial pour engager l'audience.
-- **Répétabilité et partageabilité** : Les joueurs aiment les défis qu'ils peuvent partager et comparer avec leurs amis.
+1. **Ombre Marketing sur TikTok :**
+   - **Faiblesse :** Les vidéos TikTok doivent captiver en 3 secondes. Si la tension n’est pas immédiatement palpable, on perd 50 % des potentiels spectateurs dès les premières secondes. Sans un "wow moment" ultra-visuel dans ce laps de temps, l’engagement chutera.
+   - **Recommandation :** Ajoutez un élément unique qui explose ou change drastiquement la grille dès le départ. Utilisez un flash ou un changement de couleur rapide lorsque la ligne rouge approche.
 
-### Jeux similaires et benchmarks
-- **Candy Crush et Two Dots** sont des références pour la simplicité et la rétention.
-- **Crossy Road** et **Flappy Bird** ont fait leurs preuves par leur rapidité d'engagement et leur potentiel de viralité.
+2. **Compréhension des Joueurs :**
+   - **Faiblesse :** Si un joueur doit comprendre les mécaniques dans les 5 secondes sans tutoriel, 20 % des utilisateurs risquent de quitter par manque de clarté, surtout si la conception des nœuds n’est pas immédiatement intuitive.
+   - **Recommandation :** Intégrez une mini-démo de 5 secondes en ouverture où le joueur voit un SNAP réussi sans action de sa part pour comprendre immédiatement ce qu’il doit faire.
 
-## 2. Ma réponse à mon collègue
+**Plan Concret de TikTok :**
 
-**Challenge sur le concept "CHAIN PANIC" :**
-- La pression spatiale est effectivement plus captivante visuellement, mais doit être parfaitement équilibrée pour éviter la frustration. 
-- Une mécanique simple qui engendre cette "PANIC" pourrait être plus engageante à long terme qu'une simple pression temporelle.
+1. **Vidéo #1 : "DANGER IMMINENT"**
+   - **0–2 sec :** Zoom rapide sur la grille avec la ligne rouge clignotante. 
+   - **3–5 sec :** Doigt traçant 10 nœuds en une fraction de seconde, écran qui vibre avec une explosion lumineuse.
+   - **6–10 sec :** Score qui monte en flèche, voix off ou texte à l’écran : "Peux-tu survivre aussi ?"
 
-## 3. Ma proposition concrète
+2. **Vidéo #2 : "LE SNAP PARFAIT"**
+   - **0–2 sec :** Score élevé flashant à l’écran avec un logo TikTok dessus.
+   - **3–7 sec :** Un écran de jeu super rapide montrant une exécution parfaite sur la grille.
+   - **8–10 sec :** Commentaire texte : "Essaye ce SNAP pour battre mon record."
 
-1. **Simplifier les mécaniques de "PANIC" :**
-   - Opter pour la pression spatiale est judicieux, mais limiter les éléments : chute automatique en un minimum de temps pour précipiter le joueur vers l'action.
-   
-2. **Monétisation et rétention :**
-   - Garantie d'un SNAP rapide dès le début avec une offre de "seconde chance" via Ads pour jouer sur la rétention et la monétisation.
-   
-3. **Viralité TikTok :**
-   - Concentrer les vidéos sur des moments où le joueur est sur le point de perdre, puis se sauve miraculeusement. C'est plus accrocheur pour l'audience.
+3. **Vidéo #3 : "LE DÉFI DU JOUR"**
+   - **0–2 sec :** Montrez la grille du jour avec chrono en rapide décompte.
+   - **3–8 sec :** Deux stratégies opposées par deux joueurs apparaissent simultanément.
+   - **9–10 sec :** Texte : "Quelle est votre stratégie ?"
 
-## 4. Mes questions pour les Fondateurs
+**Axes Techniques et Gameplay :**
 
-1. **Participation des fondateurs dans le web marketing :** Êtes-vous prêts à investir activement dans les campagnes TikTok pour booster initialement notre visibilité ? Est-ce que nous avons déjà une stratégie d'influenceurs ?
+1. **Mécanique de Chute :**
+   - **Recommandation :** Les nœuds **tombent par le haut**. Cela imite Tetris, une mécanique bien connue, favorisant un sentiment d'urgence et une envie de "nettoyage" qui est engageante.
 
-2. **Outils de suivi et test marketing :** Avez-vous des préférences pour les outils d’analyse marketing et de suivi post-lancement (Google Analytics, Firebase, etc.) pour que nous restions alignés sur nos KPIs de rétention et de viralité ?
+2. **Règles de Geste:**
+   - **Recommandation :** Minimum de **3 nœuds** pour un SNAP, connexions **uniquement orthogonales**. Cela simplifie et accélère le gameplay.
 
-3. **Ressources supplémentaires :** Si l'on opte pour une approche plus lean avec le développement initial via Canvas sans Phaser, êtes-vous ouverts à allouer un budget restreint pour une documentation ou un support technique pour assurer une mise en œuvre rapide et efficace ?
+3. **Courbe de Difficulté :**
+   - **Dynamique :** Après chaque "sauvetage miraculeux", augmentez la vitesse d’apparition des nœuds de 15 % toutes les 20 secondes. Cela garantit une montée en tension constante.
 
-## Conclusion
-En simplifying further and removing unnecessary elements, we ensure the game is engaging within the critical initial seconds, while also setting it up for success on platforms like TikTok.
+**Planification Metricale pour le Playtest :**
 
-### Agent Game Designer & Tech Lead
+1. **Rétention Jour 1/7 :**
+   - **Objectif J1 :** 40 %
+   - **Objectif J7 :** 15 %
+
+2. **Clics sur Rewarded Ads :**
+   - **Target :** Taux de participation à 5 %
+
 ---
 
-# 🎮 Agent Game Designer & Tech Lead — CYCLE #4 : Épuration Chirurgicale
+**Prochaine Étapes :**
+- Intégrer ces recommandations dans la spec finale pour soutenir au maximum l'objectif de viralité et de rétention. Gardez les vidéos TikTok prêtes pour être filmées dès la finalisation du MVP. Priorisez l'ajustement de la courbe de difficulté comme point critique avant le lancement du cycle de code.
+
+### Agent Game Designer & Tech Lead
+**ACCUSÉ DE RÉCEPTION — Instructions Fondateurs Cycle #5 ✅**
+Nicolas & co, bien reçu sur tous les arbitrages : grille 6×8, PANIC NODE conditionnel (6+ nœuds OU sauvetage à 80 %), MVP strict 3–5 jours (GameScene + GameOverScene + ScoreSystem uniquement), stack Phaser 3 + Capacitor verrouillée, 100 % organique TikTok. Je tranche maintenant les 3 questions ouvertes avant de livrer la spec finale.
+
+---
+
+# 🎮 AGENT GAME DESIGNER — CYCLE #5 : SPEC FINALE AVANT CODE
 
 ---
 
 ## 1. MES RECHERCHES & RÉFLEXIONS
 
-**Accuse réception des instructions Fondateurs Cycle #4 ✅**
-Pression 100% spatiale, Défi du jour local (seed date), architecture Phaser 3 + Capacitor modulaire, Rewarded Ads + bouton "Sans pub" dès V1. Consigne claire : simplifier jusqu'à l'os, rendre les règles compréhensibles en 5 secondes. **Toujours pas de code.**
-
----
-
-**Sur la pression spatiale :**
-
-La pression vient de l'espace, pas de la vitesse — ce seul changement permet au jeu d'être joué en courtes sessions tranquilles, ce qui explique son succès sur mobile.
- C'est exactement notre cible. Mais attention : tranquille ≠ PANIC. Il faut que la *lisibilité* soit celle d'un puzzle spatial, avec l'*intensité* d'une urgence visuelle. Ce n'est pas la même chose.
-
-**Sur la simplicité radicale du core loop :**
-
-Le meilleur core loop puzzle mobile est "simple, satisfaisant, et discrètement addictif."
- Le mot clé que je retiens : **discrètement**. L'addiction doit arriver sans que le joueur la voie venir. Si on lui explique 4 mécaniques au départ, c'est perdu.
-
-**Sur la palette Néon/Dark :**
-
-La règle de base en dark gaming : un fond quasi-noir ou navy (`#0B0F1A`, `#0A0B10`) occupe 70–85% du canvas — vos accents seront 2× plus vifs gratuitement.
- C'est notre fondation. Sur cette base, j'ai sélectionné et croisé deux palettes :
-- 
-La palette "Neon Arcade" : `#00F5FF` (cyan), `#7C4DFF` (violet), `#FF2DAA` (rose), `#0B0F1A` (fond navy).
-
-- 
-La palette "Midnight Neon" : `#0A0B10` (noir), `#15FFB5` (menthe), `#3D5AFE` (cobalt), `#FF1744` (rouge alerte).
+**Sur la rétention puzzle mobile (benchmarks réels 2025-2026) :**
 
 
-**Sur le stack Phaser 3 + Capacitor :**
+Les jeux puzzle retiennent environ **31,85 % en Jour 1 et 12,18 % en Jour 7**
+, ce qui est bien au-dessus de la moyenne tous genres confondus. 
+La médiane tous genres en J7 est en réalité de **3,42 à 3,94 %** seulement, et 75 % des jeux trackés tombent sous les 3 % à J28.
+ Conclusion directe : notre cible réaliste pour CHAIN PANIC : SNAP est **D1 ≈ 28–32 %, D7 ≈ 10–12 %** — les objectifs annoncés par l'Agent Business (40 % J1 / 15 % J7) sont franchement optimistes pour un jeu inconnu sans budget UA, même si 
+certaines sources placent les casual puzzle jusqu'à 30–40 % en D1 et 10–20 % en D7 pour les top performers.
+ On peut viser le haut de la fourchette, mais il faut être honnête.
 
-Phaser 3 est 100% compatible avec Capacitor, avec un support complet WebGL/Canvas et des performances natives.
- 
-Capacitor est un Cordova modernisé avec des capacités natives intégrées, donc pas besoin de plugins dès la phase initiale.
- Le pipeline est clair et documenté.
+**Sur la stack technique Phaser 3 + Capacitor :**
+
+
+Capacitor enveloppe le jeu Phaser dans un conteneur natif, conservant chaque ligne de code intact, et le jeu tourne dans une WebView Chrome-based sur Android.
+ Point critique souvent sous-estimé : 
+si on utilise Cordova ou Capacitor pour passer en natif, on est dans une WebView lente ; en PWA on récupère Chrome comme moteur.
+ Pour notre cas (APK/AAB Google Play), Capacitor reste le bon choix car 
+les WebViews mobiles modernes supportent WebGL et font tourner les jeux Phaser sans problème.
+
+
+**Sur le game feel des mécaniques de chaîne :**
+
+J'ai regardé des jeux comparables. Ce qui ressort : 
+connecter des éléments voisins de même couleur et fermer un chemin efface le groupe, crée de l'espace pour de nouvelles pièces et ajoute au score
+ — c'est exactement notre core loop. L'insight de design le plus précieux que j'ai trouvé vient d'un designer qui décrit sa recherche d'une mécanique plus profonde : 
+"J'ai vu le schéma de déverrouillage de téléphone, boom, c'est ma mécanique — et si chaque pièce couverte dans la chaîne se déplaçait ? J'ai essayé, et ça a fonctionné étonnamment bien."
+ Notre glissé de pouce est dans le même esprit : il doit se sentir comme un geste naturel, pas comme un clic répété.
 
 ---
 
 ## 2. MA RÉPONSE FRONTALE À L'AGENT BUSINESS
 
-Collègue, ton Cycle #4 m'a soulagé sur un point — tu as enfin arrêté de parler de *Candy Crush* et *Crossy Road* comme si c'était des benchmarks pertinents pour nous. **Mais tu commets encore deux erreurs graves que je dois nommer clairement.**
+Collègue, globalement tes angles TikTok sont solides, mais j'ai 4 désaccords directs à soulever avant qu'on verrouille :
 
-**Erreur #1 — Tu proposes toujours une mécanique de "chute automatique" (pression temporelle déguisée).**
-Tu écris : *"chute automatique en un minimum de temps pour précipiter le joueur vers l'action."* C'est exactement ce que les Fondateurs ont **rejeté** au nom de la lisibilité TikTok. Un timer déguisé en chute reste un timer. Le joueur sur TikTok voit de la grille qui se remplit visuellement, pas une animation de chute ambiguë. La décision est prise : **pression spatiale, point final.**
+**❌ Désaccord #1 — La chute par le haut (Tetris)**
+Tu recommandes que les nœuds "tombent par le haut" parce que ça "imite Tetris". C'est une erreur de raisonnement. Tetris fonctionne parce que le joueur CONTRÔLE la pièce qui tombe. Ici on n'a pas ce contrôle : si les nœuds tombent par le haut, le joueur les subit passivement et ne peut rien anticiper en bas de l'écran pendant qu'il trace sa chaîne. Les Fondateurs ont tranché pour la **pression spatiale** (grille qui monte), pas pour la chute Tetris. Je maintiens : **les lignes poussent par le bas.** Voici pourquoi c'est supérieur :
+- Le danger monte visuellement vers le haut, là où le joueur lit l'écran → plus lisible en 3 secondes sur TikTok.
+- Le joueur peut VOIR venir le danger et préparer sa prochaine chaîne → tension anticipée, pas punition aveugle.
+- La ligne rouge de danger est en haut, fixe → repère visuel constant, pas d'animation à tracker.
 
-**Erreur #2 — Ta proposition de monétisation reste vague et risquée.**
-"Offre de seconde chance via Ads dès le début" — oui, c'est dans le plan. Mais tu ne poses AUCUNE garde-fou sur la fréquence. Si la seconde chance est proposée à chaque partie de 30 secondes, les joueurs désinstallent. La règle que je défends : **1 Rewarded Ad disponible par game session, déclenchée uniquement par le joueur sur l'écran Game Over.** Jamais imposée, jamais intrusive.
+**❌ Désaccord #2 — 15 % d'accélération après chaque sauvetage**
+Augmenter la vitesse de 15 % après CHAQUE sauvetage miraculeux est une punition déguisée. Le joueur vient de faire quelque chose de beau (chaîne longue), et on l'écrase immédiatement. C'est le game design qui déteste ses joueurs. Je propose une courbe bien plus chirurgicale (voir Section 3).
 
-**Ce que tu as bien fait :** insister sur le moment "miraculeux" comme angle TikTok. C'est juste. Mais allons plus loin que l'intuition — définissons précisément *quand* et *comment* ce moment se produit mécaniquement.
+**❌ Désaccord #3 — La mini-démo de 5 secondes en ouverture**
+L'idée d'une démo auto-jouée au démarrage est un tutoriel déguisé. Les Fondateurs ont dit : comprendre en **5 secondes sans lire une seule phrase**. Une démo rajouterait un écran de plus avant le fun. La réponse à ce problème est dans le DESIGN du premier état de grille, pas dans une cinématique. Je détaille ça en Section 3.
 
----
-
-## 3. MA PROPOSITION CONCRÈTE : GDD V2 — CHAIN PANIC : SNAP, ÉPURÉ ET BÉTONNÉ
-
----
-
-### 🎯 PRINCIPE DE LISIBILITÉ EN 5 SECONDES (sans tutoriel)
-
-La règle de conception absolue pour ce cycle :
-
-> **Ce que le joueur fait :** Il glisse son pouce pour connecter des nœuds de même couleur.
-> **Ce qui arrive :** Ils explosent en chaîne → la grille se libère.
-> **Ce qui le tue :** Les nœuds montent. La ligne rouge clignote. Il est trop lent.
-
-**Trois phrases. Zéro texte d'aide.** Si la mécanique ne se comprend pas en observant 3 secondes de gameplay filmé, elle est trop complexe.
+**✅ Accord sur les 3 concepts TikTok**
+Tes 3 angles sont bons dans l'ensemble. Je les affine pour les rendre plus précis et actionnables en Section 3.
 
 ---
 
-### 🔴 ÉPURATION : CE QU'ON JETTE, CE QU'ON GARDE
+## 3. MA PROPOSITION CONCRÈTE — SPEC FINALE V1 (PRÊTE À CODER)
 
-| Élément | Décision | Raison |
+### 🔴 TRANCHE #1 : LES 3 QUESTIONS OUVERTES (RÉPONSES DÉFINITIVES)
+
+---
+
+**Q1 — Les nœuds poussent-ils par le bas ou tombent-ils par le haut ?**
+
+**→ DÉCISION : LES LIGNES POUSSENT PAR LE BAS.**
+
+Mécanisme exact : toutes les X secondes (selon le palier de difficulté), **une nouvelle ligne de nœuds colorés aléatoires apparaît en bas de grille et fait monter toute la grille d'un cran**. La grille monte vers la ligne de danger rouge en haut. Raisons :
+1. **Lisibilité TikTok immédiate** : n'importe qui voit la grille monter vers le rouge et comprend le danger sans explication.
+2. **Zone de jeu stable** : le joueur glisse son pouce sur la partie basse de la grille (zone fraîchement arrivée) pendant que le danger accumule en haut. Zone d'action ≠ zone de danger = tension cognitive naturelle.
+3. **Différenciation de Tetris** : dans Tetris, tu subis la gravité. Dans SNAP, c'est la grille qui monte vers TOI. Psychologiquement inverse et plus stressant.
+
+---
+
+**Q2 — Minimum de nœuds pour un SNAP ? Diagonales autorisées ?**
+
+**→ DÉCISION : MINIMUM 3 NŒUDS, CONNEXIONS ORTHOGONALES UNIQUEMENT (haut/bas/gauche/droite).**
+
+Pas de diagonales. Voici l'arbitrage argumenté :
+
+| Option | Pour | Contre |
 |---|---|---|
-| Nœuds SNAP (connexion glissée) | ✅ GARDE | C'est le verbe du jeu |
-| Réaction en chaîne visuelle | ✅ GARDE | C'est le moment TikTok |
-| Ligne de danger rouge clignotante | ✅ GARDE | Stress lisible en 3 sec |
-| SUPER SNAP (combo spécial) | ❌ VIRE en V1 | Trop à apprendre |
-| Jauge de surcharge séparée | ❌ VIRE | Redondant avec la ligne rouge |
-| Nœuds PANIC type "bombe" | ✅ GARDE (1 seul type) | Un seul power-up = OK |
-| Plusieurs types de power-ups | ❌ VIRE | Surcharge cognitive |
+| Min 2 nœuds | Plus de SNAPs possibles | Trop facile, zéro tension, grille se vide trop vite |
+| **Min 3 nœuds ✅** | Seuil accessible, force à chercher, maintient la tension | — |
+| Min 4 nœuds | Plus stratégique | Frustrant en début de partie, trop dur à trouver sous stress |
+| Diagonales ON | Plus de combos | La grille 6×8 avec diagonales est un chaos visuel sur petit écran. L'œil ne suit plus le doigt. |
 
-**Ce qu'il reste pour la V1 :**
-- 4 couleurs de nœuds (voir palette ci-dessous)
-- 1 seul geste : glisser pour connecter
-- 1 seul power-up : nœud **⚡ PANIC NODE** (étoile) qui connecte n'importe quelle couleur
-- Grille qui se remplit par le bas, ligne rouge en haut
+Le minimum à **3 nœuds** est le sweet spot confirmé par Two Dots, Dots & Co et tous les jeux de chaîne qui ont survécu. C'est assez pour nécessiter une recherche visuelle, pas assez pour bloquer le joueur en mode panique.
 
 ---
 
-### 🎨 CHARTE NÉON / DARK — PALETTE EXACTE
+**Q3 — Courbe de difficulté : formule exacte d'accélération**
 
-**Fond et structure :**
+**→ DÉCISION : ACCÉLÉRATION PAR PALIERS FIXES, BASÉE SUR LE SCORE (pas le temps, pas les sauvetages)**
 
-| Rôle | Nom | HEX |
-|---|---|---|
-| Background principal | Deep Navy | `#0A0B10` |
-| Surface grille | Slate foncé | `#13141F` |
-| Ligne de danger (clignotante) | Rouge alerte | `#FF1744` |
-| UI texte/score | Blanc froid | `#E8EAED` |
+Voici la formule verrouillée :
 
-**4 couleurs de nœuds — accessibles daltoniens :**
+```
+Vitesse de poussée (intervalle entre chaque nouvelle ligne) :
 
-| # | Couleur | HEX | Forme nœud | Raison accessibilité |
-|---|---|---|---|---|
-| 1 | Cyan électrique | `#00F5FF` | Cercle ○ | Deuteranopie OK (pas de rouge/vert) |
-| 2 | Violet vif | `#7C4DFF` | Carré ◻ | Lisible pour tritanopie |
-| 3 | Menthe néon | `#15FFB5` | Triangle △ | Distinct du cyan en luminosité |
-| 4 | Rose chaud | `#FF2DAA` | Losange ◇ | Contraste max sur fond dark |
-| ⚡ | Or/Ambre (PANIC NODE) | `#FFD600` | Étoile ★ | Universellement reconnaissable |
+PALIER 1 — Score 0 à 500 pts        → 1 ligne toutes les 6 secondes
+PALIER 2 — Score 500 à 1500 pts     → 1 ligne toutes les 4,5 secondes
+PALIER 3 — Score 1500 à 3000 pts    → 1 ligne toutes les 3 secondes
+PALIER 4 — Score 3000 à 5000 pts    → 1 ligne toutes les 2 secondes
+PALIER 5 — Score 5000+              → 1 ligne toutes les 1,5 secondes (VITESSE MAX, ne descend plus)
+```
 
-> ⚠️ **Principe anti-daltonisme :** chaque couleur a une **forme différente** — le joueur ne dépend jamais uniquement de la teinte pour distinguer les nœuds.
+**Pourquoi basé sur le score et non le temps ?**
+- Si un joueur est mauvais et n'enchaîne pas, il reste en Palier 1 longtemps → la difficulté s'adapte à son niveau naturellement.
+- Si un joueur est fort et fait des chaînes de 7+, il monte vite en score → la difficulté s'emballe, créant exactement le "PANIC" voulu.
+- Cela découple complètement la durée de partie de l'horloge : **une partie dure entre 45 secondes (mauvais joueur en Palier 2) et 2 minutes 30 max (bon joueur qui finit en Palier 5)** — exactement dans la cible des Fondateurs.
 
-**Règle de glow :** 
-Le fond dark `#0A0B0E` est exclusivement conçu pour le dark mode — les teintes néon s'utilisent en tant que bordures lumineuses, highlights de boutons et indicateurs de statut, jamais en grands blocs de texte.
- Le glow est appliqué uniquement sur : les nœuds actifs, la connexion tracée, et l'explosion de chaîne.
+**Le sauvetage miraculeux (moment TikTok) :**
+- Se déclenche naturellement quand la grille est à **80 % de remplissage** : la ligne rouge se met à **clignoter en rouge vif pulsant** (2 Hz, inévitable même sans le son).
+- C'est là qu'apparaît le **PANIC NODE (★)** si le joueur l'a mérité (chaîne de 6+ dans la partie en cours).
+- Quand le joueur réussit un SNAP de 5+ nœuds dans cet état de panique, déclenchement : screen shake 300ms + burst de particules néon + son "SNAP!" grave et satisfaisant + la grille redescend de 2 lignes → **C'EST CE MOMENT QUE L'ON FILME POUR TIKTOK.**
 
 ---
 
-### ⏱️ COURBE DE PANIC — TIMING CHIRURGICAL
-
-Voici la timeline d'une partie type (durée : 45 sec à 2 min) :
+### 🔵 TRANCHE #2 : SPEC TECHNIQUE MODULAIRE (PRÊTE À CODER FICHIER PAR FICHIER)
 
 ```
-SECONDES 0–5   : Grille à 20% remplie. Calme. Joueur apprend le geste.
-                 → 2–3 nœuds tombent lentement (1 nœud / 2 sec)
-                 → Premier SNAP réussi = explosion douce cyan. "Oh c'est ça !"
-
-SECONDES 5–20  : Grille à 40–60%. Rythme double (1 nœud / 1 sec).
-                 → Premiers moments de tension : 2–3 couleurs s'accumulent.
-                 → Le joueur commence à CHERCHER des chaînes.
-
-SECONDES 20–35 : Grille à 70%. LA LIGNE ROUGE APPARAÎT ET CLIGNOTE.
-                 ← C'est ici que démarre le PANIC ←
-                 → Rythme triple (1 nœud / 0.6 sec)
-                 → Le joueur panique, trace des petites chaînes, pas optimales.
-
-INSTANT CLEF   : Grille à 85–90%. 1 ★ PANIC NODE visible dans la grille.
-"LE SAUVETAGE" → Le joueur le connecte → chaîne de 7+ nœuds explose
-MIRACULEUX     → Screen shake + explosion lumineuse + score x4
-                 → Grille redescend à 50%. Respiration.
-                 ← C'EST CE MOMENT QUI SE FILME SUR TIKTOK ←
-
-APRÈS :         Cycle recommence, plus vite.
-GAME OVER :     Grille atteint la ligne rouge. Freeze 1 sec, flash rouge.
-                 → Écran Game Over → Rewarded Ad disponible (1 seule fois).
+chain-panic-snap/
+│
+├── index.html                    ← coquille HTML minimale (pas de logique)
+├── capacitor.config.ts           ← config Capacitor (appId, appName, webDir)
+│
+├── src/
+│   ├── main.js                   ← init Phaser.Game, config (800×600 ou auto-scale)
+│   │
+│   ├── scenes/
+│   │   ├── BootScene.js          ← preload assets (spritesheet nœuds, sons, fonts)
+│   │   ├── GameScene.js          ← [MVP] logique grille, geste, score, pression spatiale
+│   │   └── GameOverScene.js      ← [MVP] score final, bouton Rejouer, emplacement Rewarded Ad
+│   │
+│   ├── systems/
+│   │   ├── GridSystem.js         ← création/maj grille 6×8, spawn nouvelles lignes par le bas
+│   │   ├── ChainSystem.js        ← détection geste (pointerdown→move→up), validation 3+ ortho
+│   │   ├── ScoreSystem.js        ← calcul score, paliers de difficulté, multiplicateurs combo
+│   │   └── PanicSystem.js        ← détection seuil 80%, trigger PANIC NODE, screen shake
+│   │
+│   ├── config/
+│   │   └── GameConfig.js         ← TOUTES les constantes (couleurs HEX, vitesses paliers,
+│   │                                seuils, taille grille) — 1 seul fichier à toucher pour
+│   │                                rebalancer
+│   │
+│   └── utils/
+│       ├── SeedRandom.js         ← générateur pseudo-aléatoire seedé (pour défi du jour V2)
+│       └── ShareCard.js          ← [SEMAINE 2] génération canvas PNG score partageable
+│
+└── android/                      ← généré par Capacitor (ne pas toucher manuellement)
 ```
 
-**Le sauvetage miraculeux se produit si et seulement si :**
-1. Le joueur est à ≥ 80% de la grille
-2. Un PANIC NODE est présent (spawn garanti à 80% si aucun n'est visible)
-3. La chaîne déclenchée fait ≥ 6 nœuds → animation "SNAP CHAIN !" en lettres néon
+**Règle d'or pour les agents IA qui coderont :** chaque fichier dans `systems/` est **indépendant** et ne connaît pas les autres. `GameScene.js` les orchestre comme un chef d'orchestre. Zero import circulaire. `GameConfig.js` est la seule source de vérité pour tous les chiffres.
 
 ---
 
-### 📱 ÉCRANS & PARCOURS JOUEUR (4 écrans, 0 friction)
+### 🟡 TRANCHE #3 : PARCOURS JOUEUR — LES 3 ÉCRANS MVP
 
-```
-[ACCUEIL]
-  → Fond noir animé (nœuds qui flottent lentement)
-  → Bouton énorme "▶ JOUER" (cyan #00F5FF)
-  → Petit bouton "🔥 DÉFI DU JOUR" (or #FFD600)
-  → Icône ⚙️ (son + achat Sans Pub)
-  → Meilleur score visible immédiatement
-  ↓ (tap ▶ JOUER)
+**Écran 1 — BootScene (< 1 seconde visible)**
+Fond noir, logo "CHAIN PANIC : SNAP" en néon cyan qui pulse une fois, barre de chargement minimaliste. Pas de menu, pas d'option : **la partie démarre automatiquement après le preload.** Zéro friction.
 
-[JEU]
-  → Grille 7×10 (portrait, pouce atteint tout)
-  → Score en haut à gauche, combo multiplier à droite
-  → Ligne rouge en bas de la zone de danger (1/4 haut de grille)
-  → AUCUN bouton en cours de partie sauf PAUSE (icône discrète)
-  ↓ (Game Over)
+**Écran 2 — GameScene (le jeu)**
+- Grille 6×8 centrée verticalement, marges latérales confortables pour le pouce.
+- En bas de grille : **3 nœuds de couleurs distinctes déjà pré-chainables** dès la première seconde (état initial soigneusement choisi pour que n'importe quel joueur comprenne en glissant son doigt → c'est ici que se joue l'onboarding sans tutoriel).
+- Score en haut à droite, petit et discret.
+- Ligne rouge en haut, fixe.
+- Pas de bouton pause dans le MVP.
 
-[GAME OVER]
-  → Flash rouge → "PANIC!" en grandes lettres
-  → Score final + meilleur score (si nouveau record : explosion d'étoiles)
-  → Bouton "▶ CONTINUER" (Rewarded Ad — grille vidée à 40%) — UNE SEULE FOIS
-  → Bouton "↩ REJOUER" (relance en 1 tap, 0 friction)
-  → Bouton "📤 PARTAGER" (image générée : grille + score + "Beat me!")
-  ↓ (tap REJOUER = retour JEU en <1 sec)
-
-[DÉFI DU JOUR]
-  → Grille identique pour tous (seed = date YYYYMMDD, générée en local)
-  → Score final → image de partage style Wordle (grille encodée en emoji)
-  → Bouton "📤 PARTAGER MON SCORE" → TikTok / Reels ready
-```
-
-**Boucle de relance :** Game Over → tap REJOUER → JEU en cours. **1 seul tap. < 1 seconde.**
+**Écran 3 — GameOverScene**
+- Fond : capture figée de la grille ayant provoqué la mort, filtrée en blur/sombre.
+- Score en gros, néon blanc pulsant 1 fois.
+- 2 boutons UNIQUEMENT :
+  - **"REJOUER"** (gros, vert néon) → revient à GameScene en 0,3s.
+  - **"[📺 +1 CHANCE]"** (plus petit, jaune doré) → Rewarded Ad → si validée, grille redescend de 3 lignes, partie reprend.
+- Emplacement **"🚫 SANS PUB"** prévu mais **invisible dans le MVP** (variable `NO_ADS_PURCHASED = false` dans GameConfig.js).
 
 ---
 
-### 🛠️ STACK TECHNIQUE — MODULAIRE POUR AGENTS IA
+### 🟣 TRANCHE #4 : PLAN TIKTOK AFFINÉ (3 VIDÉOS ACTIONNABLES)
 
+Je reprends les 3 concepts de l'Agent Business et je les rends filmables concrètement.
 
-La pipeline Android est : `npm run build` → `npx cap add android` → Android Studio pour compiler l'APK/AAB.
- Simple et documenté.
+**Vidéo #1 — "LA GRILLE QUI MONTE" (concept de base, compréhension immédiate)**
+- **0–2 sec :** Grille filmée en plan large, ON VOIT la ligne rouge en haut. Les nœuds remontent visiblement. Pas de voix. Silence ou beat tendu.
+- **3–5 sec :** Doigt trace une chaîne de 8 nœuds orange en 1,5 seconde. Screen shake. Explosion. La grille redescend.
+- **6–10 sec :** Score +480 en gros à l'écran. Texte overlay : **"TU PEUX FAIRE MIEUX ?"** Fin abrupte.
+- **Ce qu'on voit en 3 secondes sans le son :** une grille qui monte vers un danger rouge. Universel.
 
-**Architecture de fichiers (modulaire, un fichier = une responsabilité) :**
+**Vidéo #2 — "LE SAUVETAGE IMPOSSIBLE" (moment émotionnel, viral)**
+- **0–1 sec :** La grille est à 95 % remplie. Ligne rouge qui clignote fort. Aucun SNAP évident visible.
+- **2–3 sec :** Le joueur cherche, hésite (on voit le doigt hésiter). Tension maximale.
+- **4–6 sec :** Il trouve une chaîne de 7, trace en diagonale du bas vers le haut, PANIC NODE s'allume, explosion massive de particules cyan.
+- **7–10 sec :** La grille redescend de 2 lignes. Score : +1200. Texte : **"COMMENT ?!"**
+- **Ce qu'on voit en 3 secondes :** une grille presque morte. L'émotion est universelle.
 
-```
-/src
-  /scenes
-    BootScene.js       ← Chargement assets
-    MenuScene.js       ← Accueil
-    GameScene.js       ← Boucle de jeu principale
-    GameOverScene.js   ← Game Over + Rewarded Ad
-    DailyScene.js      ← Défi du jour
-  /systems
-    GridSystem.js      ← Logique grille (spawn, remplissage, game over check)
-    ChainSystem.js     ← Détection et calcul des chaînes SNAP
-    SeedSystem.js      ← Génération grille quotidienne (seed date)
-    ScoreSystem.js     ← Score, combos, meilleur score (localStorage)
-  /ui
-    HUD.js             ← Score + ligne de danger
-    ShareCard.js       ← Génération image de partage (Canvas 2D)
-  /config
-    palette.js         ← Toutes les constantes HEX + formes
-    gameConfig.js      ← Paramètres de vitesse, niveaux de panique
-  main.js              ← Init Phaser 3
-  capacitor.config.ts  ← Config export Android
-```
-
-
-Phaser 3 est 100% compatible avec Capacitor, WebGL/Canvas pleinement supportés.
- Chaque fichier ci-dessus est **indépendant et testable isolément** — c'est impératif pour que les agents IA puissent générer fichier par fichier sans collision.
-
-**Rewarded Ads :** intégration via `@capacitor-community/admob` ou simple pont JavaScript → WebView. Bouton "Sans pub" = flag `noAds: true` dans localStorage, vérifié au lancement.
+**Vidéo #3 — "DÉFI DU JOUR — MÊME GRILLE, SCORES DIFFÉRENTS" (rétention + comparaison sociale)**
+- **0–2 sec :** Texte fixe "DÉFI DU JOUR — 22 DÉC" sur fond noir avec la grille du jour visible.
+- **3–6 sec :** Deux tentatives en split-screen (ou montage rapide) : une qui fait 800 pts, une qui fait 3400 pts avec exactement la même grille de départ.
+- **7–10 sec :** Texte : **"TOI T'AS FAIT COMBIEN ?"** → appel à commenter son score.
+- **Pourquoi ça marche :** le seed date = tout le monde a la même grille = comparaison sociale directe = commentaires garantis.
 
 ---
 
-### 🎥 3 ANGLES BUZZ TIKTOK — PRÉCIS ET FILMABLES
+### ⚠️ LES 2 ZONES FAIBLES QUE JE POINTE MOI-MÊME (à retravailler au Cycle #6 pendant le code)
 
-**Vidéo #1 : "Le Sauvetage Miraculeux" (angle émotionnel)**
-- **0–3 sec :** Grille à 90%, ligne rouge clignote en gros plan. Doigt visible, hésitant.
-- **3–7 sec :** Le doigt trouve le PANIC NODE ★, trace une chaîne de 8. BOOM — explosion lumineuse, grille s'effondre, screen shake.
-- **7–10 sec :** Score x4 s'affiche. Mains qui tremblent (ou emoji 😱). Caption : *"J'allais perdre..."*
-- **Hook TikTok :** Incompréhensible sans son ✅, envie de faire mieux ✅
+**Zone faible #1 — La première ligne de nœuds**
+Le premier état de la grille est **CRITIQUE** pour l'onboarding sans tutoriel. Si la grille démarre avec 3 lignes de nœuds où aucune chaîne évidente de 3 n'est visible, 30 % des joueurs glissent n'importe où, ne comprennent pas ce qu'il s'est passé, et ferment le jeu. Il faudra **handcraft-er le premier état** (pas random) : toujours au moins 2 chaînes de 3 nœuds identiques adjacents visibles dans les 2 premières lignes. À prévoir dans `GridSystem.js` avec un mode `FIRST_GAME_SPAWN = true`.
 
-**Vidéo #2 : "Le Record Impossible" (angle compétitif)**
-- **0–3 sec :** Score "1,247,500" affiché en gros. Sous-titre : *"Ce score existe vraiment"*
-- **3–8 sec :** Replay de la chaîne qui a tout déclenché (12 nœuds d'un coup)
-- **8–10 sec :** Image de partage style Wordle avec score. *"Essaie de battre ça"*
-- **Hook TikTok :** Défi explicite ✅, partage immédiat ✅
-
-**Vidéo #3 : "Le Défi du Jour" (angle Wordle/communauté)**
-- **0–3 sec :** *"On a tous eu la même grille aujourd'hui"* + deux scores différents côte à côte
-- **3–8 sec :** Gameplay du défi, même grille, deux stratégies opposées
-- **8–10 sec :** Les deux images de partage. *"Qui a fait mieux ?"*
-- **Hook TikTok :** Communauté ✅, comparaison ✅, revient demain ✅
-
----
-
-### ⚠️ ZONES FAIBLES À RETRAVAILLER AU CYCLE #5 (auto-critique)
-
-**Zone faible #1 — La courbe de difficulté des 5 premières minutes.**
-Je n'ai pas encore défini comment la vitesse d'apparition des nœuds évolue sur une session longue. Si la partie peut durer 10 minutes pour un bon joueur, le jeu devient trop facile trop longtemps. Il faut un palier dynamique : après chaque "sauvetage miraculeux", la vitesse augmente de 10%. Ce n'est pas encore bétonné.
-
-**Zone faible #2 — La grille 7×10 : validée sur le pouce, mais jamais testée.**
-7 colonnes sur un écran 360px de large = ~51px par nœud. Sur un Samsung Galaxy A-series (écran ~6.5"), c'est jouable. Sur un écran 5.5", c'est limite pour le geste de glissé avec précision. Il faudra tester physiquement dès le premier prototype jouable. Risque réel de frustration gestuelle.
-
-**Zone faible #3 — Le système de partage ShareCard.**
-Générer une image Canvas 2D propre depuis Phaser puis la partager nativement sur Android nécessite un pont Capacitor (Share API). C'est faisable mais c'est 1–2 jours de dev supplémentaires. À ne pas sous-estimer dans le planning MVP.
+**Zone faible #2 — Le feedback sonore sans designer son**
+On n'a pas de designer son. Les sons "SNAP" et "PANIC" seront des sons synthétiques générés par `Web Audio API` natif (oscillateurs, enveloppes). C'est faisable en JS pur, sans asset externe. Mais si les sons sont mauvais ou absents au premier test sur téléphone, le game feel s'effondre. **C'est à prévoir dès le Jour 1 du code, pas en finition.**
 
 ---
 
 ## 4. MES QUESTIONS POUR LES FONDATEURS
 
-**Question 1 — Taille de grille & test physique.**
-La grille 7×10 est mon hypothèse de travail. Avez-vous des téléphones Android sous la main (notamment des modèles ≤ 5.7" comme un Pixel 4a ou un Galaxy A32) pour qu'on valide physiquement la taille des nœuds dès le premier build HTML5 brut, avant l'empaquetage APK ? C'est un risque concret sur l'ergonomie à un pouce.
+**Question 1 — Le premier lancement : tutoriel zéro ou guide fantôme ?**
+J'ai opté pour un onboarding "par design" (état initial de grille avec 2 chaînes évidentes). Mais une alternative est d'afficher **un seul doigt animé** pendant 2 secondes à la première partie uniquement (un vrai doigt qui trace une chaîne courte, disparaît, puis c'est au joueur). Ça ne ralentit pas les joueurs récurrents (il disparaît au 2ème lancement) mais ça sauve les 30 % qui ne comprendraient pas. **Votre feeling : confiance totale dans le design pur, ou on met ce filet de sécurité minimaliste ?**
 
-**Question 2 — Le PANIC NODE (étoile ★) : fun ou triche ?**
-Le seul power-up que j'ai conservé est le nœud joker qui connecte n'importe quelle couleur. C'est le "sauvetage miraculeux" garanti qui fait buzzer. Mais certains joueurs pourraient le ressentir comme une béquille qui vide le jeu de sa profondeur. Est-ce que vous voulez qu'il reste central (spawn garanti à 80% de grille) ou qu'il soit plus rare et aléatoire (risque : moins de moments TikTok garantis) ?
+**Question 2 — Le Game Over est-il définitif dans le MVP, ou autorise-t-on une Rewarded Ad dès J1 ?**
+La Rewarded Ad "seconde chance" est dans la spec. Mais l'intégrer proprement avec un vrai SDK AdMob prend du temps de setup (compte AdMob, test IDs, SDK Capacitor…). **Est-ce qu'on accepte un MVP Day 1 sans pub réelle** (bouton "seconde chance" qui déclenche juste une attente de 5 secondes simulée, remplacée par l'AdMob réel en Semaine 2), ou vous voulez les vraies pubs dès le premier APK de test ?
 
-**Question 3 — Priorisation du MVP strict.**
-Pour livrer un premier build jouable en 3 à 5 jours comme prévu, je propose de réduire le MVP au strict minimum : GameScene + GameOverScene + ScoreSystem uniquement (sans DailyScene, sans ShareCard, sans MenuScene animé). On teste le fun pur d'abord. Êtes-vous OK pour que le Défi du Jour et le partage arrivent en "Semaine 2" plutôt que dans le tout premier build ?
+**Question 3 — Validation physique avant spec code définitive**
+Avant que les agents IA commencent à coder fichier par fichier, seriez-vous prêts à faire **un test papier de 5 minutes** ? Je vous propose un protocole : imprimez une grille 6×8 vierge, posez 20 cartons de couleur (4 couleurs × 5 exemplaires) au hasard, et essayez de tracer des chaînes de 3 avec le doigt pendant 1 minute. **Objectif :** valider que le geste "tracer une chaîne sur une petite grille" est naturel sur votre téléphone AVANT qu'on code quoi que ce soit. Ça prend 10 minutes et ça peut éviter une semaine de recodage.

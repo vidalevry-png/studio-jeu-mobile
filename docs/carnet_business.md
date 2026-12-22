@@ -179,3 +179,60 @@ En observant les jeux qui réussissent à buzzer sur TikTok, plusieurs élément
 
 ## Conclusion
 En simplifying further and removing unnecessary elements, we ensure the game is engaging within the critical initial seconds, while also setting it up for success on platforms like TikTok.
+
+
+---
+## Cycle #5 (2026-12-22 12:52)
+### Analyse Critique et Recommandations
+
+**Failles à Adresser :**
+
+1. **Ombre Marketing sur TikTok :**
+   - **Faiblesse :** Les vidéos TikTok doivent captiver en 3 secondes. Si la tension n’est pas immédiatement palpable, on perd 50 % des potentiels spectateurs dès les premières secondes. Sans un "wow moment" ultra-visuel dans ce laps de temps, l’engagement chutera.
+   - **Recommandation :** Ajoutez un élément unique qui explose ou change drastiquement la grille dès le départ. Utilisez un flash ou un changement de couleur rapide lorsque la ligne rouge approche.
+
+2. **Compréhension des Joueurs :**
+   - **Faiblesse :** Si un joueur doit comprendre les mécaniques dans les 5 secondes sans tutoriel, 20 % des utilisateurs risquent de quitter par manque de clarté, surtout si la conception des nœuds n’est pas immédiatement intuitive.
+   - **Recommandation :** Intégrez une mini-démo de 5 secondes en ouverture où le joueur voit un SNAP réussi sans action de sa part pour comprendre immédiatement ce qu’il doit faire.
+
+**Plan Concret de TikTok :**
+
+1. **Vidéo #1 : "DANGER IMMINENT"**
+   - **0–2 sec :** Zoom rapide sur la grille avec la ligne rouge clignotante. 
+   - **3–5 sec :** Doigt traçant 10 nœuds en une fraction de seconde, écran qui vibre avec une explosion lumineuse.
+   - **6–10 sec :** Score qui monte en flèche, voix off ou texte à l’écran : "Peux-tu survivre aussi ?"
+
+2. **Vidéo #2 : "LE SNAP PARFAIT"**
+   - **0–2 sec :** Score élevé flashant à l’écran avec un logo TikTok dessus.
+   - **3–7 sec :** Un écran de jeu super rapide montrant une exécution parfaite sur la grille.
+   - **8–10 sec :** Commentaire texte : "Essaye ce SNAP pour battre mon record."
+
+3. **Vidéo #3 : "LE DÉFI DU JOUR"**
+   - **0–2 sec :** Montrez la grille du jour avec chrono en rapide décompte.
+   - **3–8 sec :** Deux stratégies opposées par deux joueurs apparaissent simultanément.
+   - **9–10 sec :** Texte : "Quelle est votre stratégie ?"
+
+**Axes Techniques et Gameplay :**
+
+1. **Mécanique de Chute :**
+   - **Recommandation :** Les nœuds **tombent par le haut**. Cela imite Tetris, une mécanique bien connue, favorisant un sentiment d'urgence et une envie de "nettoyage" qui est engageante.
+
+2. **Règles de Geste:**
+   - **Recommandation :** Minimum de **3 nœuds** pour un SNAP, connexions **uniquement orthogonales**. Cela simplifie et accélère le gameplay.
+
+3. **Courbe de Difficulté :**
+   - **Dynamique :** Après chaque "sauvetage miraculeux", augmentez la vitesse d’apparition des nœuds de 15 % toutes les 20 secondes. Cela garantit une montée en tension constante.
+
+**Planification Metricale pour le Playtest :**
+
+1. **Rétention Jour 1/7 :**
+   - **Objectif J1 :** 40 %
+   - **Objectif J7 :** 15 %
+
+2. **Clics sur Rewarded Ads :**
+   - **Target :** Taux de participation à 5 %
+
+---
+
+**Prochaine Étapes :**
+- Intégrer ces recommandations dans la spec finale pour soutenir au maximum l'objectif de viralité et de rétention. Gardez les vidéos TikTok prêtes pour être filmées dès la finalisation du MVP. Priorisez l'ajustement de la courbe de difficulté comme point critique avant le lancement du cycle de code.
