@@ -9,36 +9,30 @@ from openai import OpenAI
 import anthropic
 from pptx import Presentation
 from pptx.util import Pt
+from openai_director import run_upstream_gd, run_visual_qa
 
 # ============================================================================
 # CONFIGURATION DU STUDIO (modifiable ici ou via variables d'environnement)
 # ============================================================================
 MODE = os.environ.get("STUDIO_MODE", "dev").strip().lower()  # "dev" | "debate" | "launch"
 QA_PUBLISH_MODE = os.environ.get("QA_PUBLISH_MODE", "test").strip().lower()  # "test" | "strict" | "candidate_only"
-AUTO_FIX_PASS = os.environ.get("AUTO_FIX_PASS", "0") == "1"  # En mode "dev" : passe corrective auto si bug BLOQUANT
-
-MAX_FIX_ATTEMPTS = 1    # Plafond coût API : max 1 correction par cycle
 
 # Claude — Développeur principal
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-6")
-CLAUDE_MAX_TOKENS = 64000
+CLAUDE_MAX_TOKENS = int(os.environ.get("CLAUDE_MAX_TOKENS", "64000"))
 CLAUDE_THINKING_DEV = 0         # Zéro thinking en dev = 100 % du budget pour le code
-CLAUDE_THINKING_FIX = 0         # Passe corrective ciblée : encore plus de marge
 CLAUDE_THINKING_LAUNCH = 4000
 
-# OpenAI — Auditeur QA (dev) / Growth & TikTok (launch)
-# Vérifie dans ta console OpenAI (platform.openai.com) les slugs exacts actifs sur ton compte.
-OPENAI_QA_MODEL = os.environ.get("OPENAI_QA_MODEL", "gpt-4o")
+# OpenAI — Debate / Launch (en dev, piloté par openai_director.py)
 OPENAI_LAUNCH_MODEL = os.environ.get("OPENAI_LAUNCH_MODEL", "gpt-4o")
-OPENAI_REASONING_EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "high")  # low | medium | high
-OPENAI_MAX_TOKENS_QA = 6000
+OPENAI_REASONING_EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "high")
 OPENAI_MAX_TOKENS_LAUNCH = 2500
 
 # Fichiers
 STATE_FILE = "docs/state.json"
 INDEX_PATH = "index.html"
 CANDIDATE_PATH = "docs/index_candidat.html"
-QA_REPORT_PATH = "docs/qa_report.md"
+QA_REPORT_PATH = "docs/visual_qa_report.md"
 
 os.makedirs("docs", exist_ok=True)
 os.makedirs("rapports", exist_ok=True)
@@ -56,9 +50,11 @@ def load_state():
             return json.load(f)
     return {"cycle": 0}
 
+
 def save_state(state):
     with open(STATE_FILE, "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2)
+
 
 def read_file(path):
     if os.path.exists(path):
@@ -66,9 +62,11 @@ def read_file(path):
             return f.read()
     return ""
 
+
 def write_file(path, content):
     with open(path, "w", encoding="utf-8") as f:
         f.write(content)
+
 
 def append_file(path, content):
     existing = read_file(path)
@@ -105,43 +103,6 @@ RÈGLES DE SORTIE STRICTES :
 {INVARIANTS_JEU}
 Réponds en français."""
 
-SYSTEM_QA = f"""Tu es l'ingénieur QA senior et équilibreur de gameplay d'un studio de jeux mobiles (Phaser 3.60 / HTML5 / Canvas 2D).
-Tu reçois le code source complet d'un prototype `index.html` fraîchement généré.
-
-TON RÔLE : Traquer les bugs réels avec précision chirurgicale. Zéro blabla marketing, zéro référence à Candy Crush ou TikTok.
-
-POINTS D'AUDIT PRIORITAIRES :
-1. Validité API Phaser 3.60 (ex. `textures.addCanvas` vs `addRenderTexture`, pas de `yoyoDuration`, pas de tween `fillColor` sur Shape/Circle, `Set.size` vs `.length`).
-2. Géométrie, textures et échelles :
-   - Bug du double-scale (canvas généré à `size * 2` puis tweens utilisant `scaleX: 1` au lieu de `baseScale`).
-   - Halos radiaux coupés par les bords du canvas (`rad * haloFactor > 0.5 * canvasSize`).
-   - Vignette rouge invisible (rayon transparent dépassant `Math.hypot(W/2, H/2)`).
-3. Cycle de vie & fuites : `setInterval`/`setTimeout` non nettoyés au `scene.restart()`, sprites orphelins dans `Map` (`nodeImages`) lors de `shiftRowsUp`, `applyGravity`, `resolveChain` ou `resumeAfterAd`, soft-lock possible sur `isAnimating` ou `hitstopTimer`.
-4. Respect des invariants gameplay :
-{INVARIANTS_JEU}
-5. Équilibrage numérique : inspecte les constantes (`getPushInterval`, clustering, `COMBO_DURATION`, scoring) et propose des ajustements chiffrés concrets dans le champ `equilibrage` (jamais en `BLOQUANT` sauf Game Over instantané, division par zéro ou NaN).
-
-CLASSEMENT :
-- `bloquants` : crash, erreur JS/Phaser, soft-lock, Game Over instantané, absence de gravité, bug majeur d'échelle ou de rendu (orbes géants, vignette invisible, sprites orphelins), régression d'invariant, fuite de timer au restart.
-- `mineurs` : micro-imperfection visuelle, lisibilité, propreté du code.
-
-RÈGLE ANTI-FAUX POSITIF : ne cite JAMAIS un identifiant, une Map ou une fonction absente du code fourni (ex. n'invente pas `nodeImages` s'il n'existe pas). Si un point n'est pas prouvé ligne/fonction dans le HTML, classe-le en `mineurs` ou omets-le.
-
-FORMAT DE SORTIE : UNIQUEMENT un objet JSON valide (sans texte avant ni après) respectant exactement cette structure :
-{{
-  "verdict": "OK" ou "A_CORRIGER",
-  "bloquants": [
-    {{"zone": "fonction ou section", "probleme": "description exacte", "correctif": "correction précise attendue"}}
-  ],
-  "mineurs": [
-    {{"zone": "fonction ou section", "probleme": "description concise", "correctif": "suggestion"}}
-  ],
-  "equilibrage": [
-    {{"parametre": "nom constante", "actuel": "valeur", "propose": "valeur chiffrée", "raison": "justification courte"}}
-  ],
-  "resume": "2 phrases max sur l'état du build."
-}}"""
-
 SYSTEM_LAUNCH_BUSINESS = """
 Tu es le Directeur Growth, Viralité TikTok et Monétisation d'un studio de jeux mobiles Android.
 Ton collègue est un Game Designer / Tech Lead.
@@ -163,7 +124,7 @@ Réponds en français."""
 
 
 # ============================================================================
-# EXTRACTION, VALIDATION SYNTAXIQUE & PARSING QA
+# EXTRACTION & VALIDATION SYNTAXIQUE
 # ============================================================================
 def extract_html_block(text):
     matches = re.findall(
@@ -174,6 +135,7 @@ def extract_html_block(text):
     if not matches:
         return None
     return max(matches, key=len).strip()
+
 
 def check_html_js_syntax(html_content):
     lower = html_content.lower()
@@ -220,80 +182,6 @@ def check_html_js_syntax(html_content):
 
     return True, "OK (HTML + node --check)"
 
-def parse_qa_json(raw_text):
-    cleaned = raw_text.strip()
-    fence_match = re.search(r"```(?:json)?\s*(\{.*\})\s*```", cleaned, flags=re.DOTALL | re.IGNORECASE)
-    if fence_match:
-        cleaned = fence_match.group(1)
-    else:
-        start = cleaned.find("{")
-        end = cleaned.rfind("}")
-        if start != -1 and end != -1 and end > start:
-            cleaned = cleaned[start:end + 1]
-
-    try:
-        data = json.loads(cleaned)
-    except json.JSONDecodeError as exc:
-        return {
-            "verdict": "PARSE_ERROR",
-            "bloquants": [{"zone": "rapport QA", "probleme": f"JSON invalide ({exc})", "correctif": "Vérifier la réponse brute ci-dessous."}],
-            "mineurs": [],
-            "equilibrage": [],
-            "resume": "Le rapport QA n'a pas pu être parsé automatiquement.",
-            "raw": raw_text[:3000],
-        }
-
-    bloquants = data.get("bloquants") or []
-    mineurs = data.get("mineurs") or []
-    equilibrage = data.get("equilibrage") or []
-    resume = str(data.get("resume") or "").strip()
-    verdict = "A_CORRIGER" if len(bloquants) > 0 else "OK"
-
-    return {
-        "verdict": verdict,
-        "bloquants": bloquants,
-        "mineurs": mineurs,
-        "equilibrage": equilibrage,
-        "resume": resume,
-    }
-
-def format_qa_markdown(qa, syntax_status, pass_label="Passe #1"):
-    lines = [
-        f"### Audit QA OpenAI — {pass_label}",
-        f"- **Verdict QA :** `{qa['verdict']}`",
-        f"- **Vérification syntaxe (`node --check`) :** {syntax_status}",
-    ]
-    if qa.get("resume"):
-        lines.append(f"- **Résumé :** {qa['resume']}")
-
-    lines.append("\n#### Bugs bloquants")
-    if qa["bloquants"]:
-        for i, b in enumerate(qa["bloquants"], start=1):
-            lines.append(f"{i}. **`{b.get('zone', '?')}`** — {b.get('probleme', '')} *(Correctif : {b.get('correctif', '')})*")
-    else:
-        lines.append("- Aucun bug bloquant détecté.")
-
-    lines.append("\n#### Points mineurs")
-    if qa["mineurs"]:
-        for i, m in enumerate(qa["mineurs"], start=1):
-            lines.append(f"{i}. **`{m.get('zone', '?')}`** — {m.get('probleme', '')} *(Suggestion : {m.get('correctif', '')})*")
-    else:
-        lines.append("- Rien à signaler.")
-
-    if qa["equilibrage"]:
-        lines.append("\n#### Propositions d'équilibrage")
-        lines.append("| Paramètre | Actuel | Proposé | Raison |")
-        lines.append("|---|---|---|---|")
-        for eq in qa["equilibrage"]:
-            lines.append(
-                f"| `{eq.get('parametre', '')}` | {eq.get('actuel', '')} | {eq.get('propose', '')} | {eq.get('raison', '')} |"
-            )
-
-    if qa.get("raw"):
-        lines.append(f"\n#### Extrait brut QA\n```\n{qa['raw']}\n```")
-
-    return "\n".join(lines)
-
 
 # ============================================================================
 # APPELS API (CLAUDE & OPENAI)
@@ -301,6 +189,7 @@ def format_qa_markdown(qa, syntax_status, pass_label="Passe #1"):
 def is_reasoning_model(model_name):
     m = model_name.strip().lower()
     return bool(re.match(r"^(o[134]|gpt-5)", m)) and not m.startswith("o1-mini")
+
 
 def ask_claude(prompt, system_prompt, thinking_budget=CLAUDE_THINKING_DEV, use_web_search=False):
     kwargs = {
@@ -321,6 +210,7 @@ def ask_claude(prompt, system_prompt, thinking_budget=CLAUDE_THINKING_DEV, use_w
     text_parts = [block.text for block in resp.content if block.type == "text"]
     return "\n".join(text_parts), resp.stop_reason
 
+
 def ask_openai(prompt, system_prompt, model, max_output_tokens, use_web_search=False, use_reasoning=False):
     kwargs = {
         "model": model,
@@ -338,22 +228,6 @@ def ask_openai(prompt, system_prompt, model, max_output_tokens, use_web_search=F
         details = getattr(resp, "incomplete_details", None)
         print(f"⚠️ Réponse OpenAI incomplète ({model}) : {details}")
     return resp.output_text
-
-def run_qa_audit(candidate_html, syntax_ok, syntax_msg, cycle_goal):
-    prompt = (
-        f"Objectif de ce cycle :\n{cycle_goal}\n\n"
-        f"Résultat du contrôle syntaxique local : ok={syntax_ok} | {syntax_msg}\n\n"
-        f"Code complet du candidat `index.html` à auditer :\n```html\n{candidate_html}\n```"
-    )
-    raw = ask_openai(
-        prompt=prompt,
-        system_prompt=SYSTEM_QA,
-        model=OPENAI_QA_MODEL,
-        max_output_tokens=OPENAI_MAX_TOKENS_QA,
-        use_web_search=False,
-        use_reasoning=True,
-    )
-    return parse_qa_json(raw)
 
 
 # ============================================================================
@@ -383,19 +257,23 @@ def generate_pptx(cycle, slides_data):
 
 
 # ============================================================================
-# WORKFLOW MODE DEV : CLAUDE CODE -> NODE --CHECK -> OPENAI QA -> (FIX AUTO)
+# WORKFLOW MODE DEV : OPENAI GD -> CLAUDE CODE -> NODE --CHECK -> VISION QA
 # ============================================================================
 def run_dev_cycle(cycle, now_str, instructions):
-    print(f"Cycle #{cycle} [MODE=dev, QA_PUBLISH_MODE={QA_PUBLISH_MODE}] : Claude code -> node --check -> OpenAI QA ({OPENAI_QA_MODEL})")
+    print(f"Cycle #{cycle} [MODE=dev] : OpenAI GD -> Claude Dev -> node --check -> OpenAI Vision QA")
     current_html = read_file(INDEX_PATH)
-    last_qa = read_file(QA_REPORT_PATH)[-2500:]
 
+    # 1. OpenAI en amont : transforme les instructions Boss en spec chirurgicale
+    print("🎯 Passe 1/3 : OpenAI Game Designer rédige la spec chirurgicale...")
+    gd_spec = run_upstream_gd(instructions, current_html)
+
+    # 2. Claude Dev : implémente la spec dans index.html
+    print("💻 Passe 2/3 : Claude Dev code index.html...")
     dev_prompt = (
-        f"DIRECTIVES IMPÉRATIVES DU BOSS (PRIORITÉ ABSOLUE SUR L'HISTORIQUE QA) — Cycle #{cycle} :\n"
-        f"{instructions}\n\n"
-        "Règle : applique ces instructions en direct. Ne réécris pas l'architecture si un symbole n'existe pas "
-        "dans le code actuel.\n\n"
-        + (f"Dernier rapport QA (référence secondaire, ne pas bloquer les directives Boss) :\n{last_qa}\n\n" if last_qa else "")
+        f"DIRECTIVES IMPÉRATIVES DU BOSS — Cycle #{cycle} :\n{instructions}\n\n"
+        f"SPEC CHIRURGICALE GAME DESIGN & DA (À APPLIQUER EXACTEMENT) :\n{gd_spec}\n\n"
+        "Règle : applique ces instructions en direct sans casser les invariants. "
+        "Supprime le code mort si besoin pour garder un fichier propre.\n\n"
         + (
             f"### CODE ACTUEL DE index.html (À FAIRE ÉVOLUER SANS RÉGRESSION) :\n```html\n{current_html}\n```"
             if current_html
@@ -411,123 +289,54 @@ def run_dev_cycle(cycle, now_str, instructions):
     )
     print(f"Claude terminé (stop_reason={stop_reason})")
 
-    qa_sections = []
     dev_summary = res_claude.split("```html")[0].strip()[:600]
     candidate_html = extract_html_block(res_claude)
-    accepted = False
     syntax_ok = False
-    qa = {"verdict": "SKIPPED", "bloquants": [], "mineurs": [], "equilibrage": [], "resume": ""}
-    fix_count = 0
+    syntax_msg = ""
+    visual_qa_report = ""
 
     if stop_reason == "max_tokens" or not candidate_html:
-        syntax_msg = (
-            f"ÉCHEC : sortie tronquée (`stop_reason={stop_reason}`) ou bloc ```html ... </html>``` introuvable."
-        )
-        qa_sections.append(f"### Passe #1\n- {syntax_msg}")
+        syntax_msg = f"ÉCHEC : sortie tronquée (`stop_reason={stop_reason}`) ou bloc ```html ... </html>``` introuvable."
+        status_line = "🛑 `index.html` conservé intact (aucun bloc HTML complet exploitable)."
     else:
-        while True:
-            pass_num = fix_count + 1
-            syntax_ok, syntax_msg = check_html_js_syntax(candidate_html)
-            print(f"Passe #{pass_num} — syntaxe : {syntax_ok} ({syntax_msg})")
+        syntax_ok, syntax_msg = check_html_js_syntax(candidate_html)
+        print(f"Vérification syntaxe : {syntax_ok} ({syntax_msg})")
 
-            if syntax_ok:
-                qa = run_qa_audit(candidate_html, syntax_ok, syntax_msg, instructions)
-                print(f"Passe #{pass_num} — verdict QA OpenAI : {qa['verdict']} ({len(qa['bloquants'])} bloquant(s))")
-            else:
-                qa = {
-                    "verdict": "A_CORRIGER",
-                    "bloquants": [{"zone": "syntaxe JS/HTML", "probleme": syntax_msg, "correctif": "Corriger l'erreur de syntaxe."}],
-                    "mineurs": [],
-                    "equilibrage": [],
-                    "resume": "Audit OpenAI sauté car la syntaxe JS/HTML échoue.",
-                }
+        if syntax_ok and QA_PUBLISH_MODE != "candidate_only":
+            write_file(INDEX_PATH, candidate_html)
+            if os.path.exists(CANDIDATE_PATH):
+                os.remove(CANDIDATE_PATH)
+            status_line = "✅ `index.html` mis à jour automatiquement (syntaxe OK)."
 
-            qa_sections.append(format_qa_markdown(qa, syntax_msg, pass_label=f"Passe #{pass_num}"))
-
-            if syntax_ok and qa["verdict"] == "OK":
-                accepted = True
-                break
-
-            if not AUTO_FIX_PASS or fix_count >= MAX_FIX_ATTEMPTS or qa["verdict"] == "PARSE_ERROR":
-                break
-
-            # Passe corrective ciblée par Claude
-            fix_count += 1
-            print(f"🔧 Déclenchement de la passe corrective #{fix_count} par Claude...")
-            blockers_txt = "\n".join(
-                f"- [{b.get('zone', '?')}] {b.get('probleme', '')} -> {b.get('correctif', '')}"
-                for b in qa["bloquants"]
-            )
-            fix_prompt = (
-                f"Voici les bugs BLOQUANTS détectés sur ton `index.html` :\n{blockers_txt}\n\n"
-                "Corrige UNIQUEMENT ces problèmes (sans supprimer de fonctionnalités saines ni contredire les "
-                "directives du Boss) et renvoie le fichier complet dans un seul bloc ```html <!DOCTYPE html> ... </html> ```.\n\n"
-                f"```html\n{candidate_html}\n```"
-            )
-            res_fix, fix_stop = ask_claude(
-                prompt=fix_prompt,
-                system_prompt=SYSTEM_DEV,
-                thinking_budget=CLAUDE_THINKING_FIX,
-                use_web_search=False,
-            )
-            print(f"Passe corrective terminée (stop_reason={fix_stop})")
-            fixed_html = extract_html_block(res_fix)
-            if fix_stop == "max_tokens" or not fixed_html:
-                qa_sections.append(
-                    f"### Passe corrective #{fix_count}\n- ÉCHEC : sortie tronquée (`stop_reason={fix_stop}`) ou HTML introuvable."
-                )
-                break
-            candidate_html = fixed_html
-            dev_summary = res_fix.split("```html")[0].strip()[:600]
-
-    # Décision d'écriture selon QA_PUBLISH_MODE
-    can_publish = bool(candidate_html) and (
-        (QA_PUBLISH_MODE == "strict" and accepted)
-        or (QA_PUBLISH_MODE == "test" and syntax_ok)
-    )
-
-    if can_publish:
-        write_file(INDEX_PATH, candidate_html)
-        if os.path.exists(CANDIDATE_PATH):
-            os.remove(CANDIDATE_PATH)
-        if accepted:
-            status_line = "✅ `index.html` mis à jour automatiquement (syntaxe OK + 0 bug bloquant OpenAI)."
+            # 3. Playwright + OpenAI Vision QA sur le build fraîchement publié
+            print("👁️ Passe 3/3 : Capture mobile Playwright + Audit Visuel OpenAI...")
+            visual_qa_report = run_visual_qa(cycle, now_str)
         else:
-            status_line = (
-                f"⚠️ `index.html` mis à jour en MODE TEST (syntaxe OK, {len(qa['bloquants'])} remarque(s) QA ignorée(s))."
-            )
-    else:
-        if candidate_html:
             write_file(CANDIDATE_PATH, candidate_html)
             status_line = (
                 f"🛑 `index.html` conservé intact (mode={QA_PUBLISH_MODE}, syntaxe_ok={syntax_ok}). "
                 f"Candidat sauvegardé dans `{CANDIDATE_PATH}`."
             )
-        else:
-            status_line = "🛑 `index.html` conservé intact (aucun bloc HTML complet exploitable)."
+            visual_qa_report = f"Audit visuel sauté car la syntaxe a échoué :\n```\n{syntax_msg}\n```"
 
     print(status_line)
 
-    qa_full_md = "\n\n---\n\n".join(qa_sections)
-    write_file(
-        QA_REPORT_PATH,
-        f"# Rapport QA — Cycle #{cycle} ({now_str})\n\n{status_line}\n\n{qa_full_md}\n",
-    )
-
     append_file(
         "docs/carnet_gamedesign.md",
-        f"\n\n---\n## Cycle #{cycle} [DEV] ({now_str})\n{status_line}\n\n{dev_summary}\n",
+        f"\n\n---\n## Cycle #{cycle} [DEV] ({now_str})\n{status_line}\n\n### Spec GD (OpenAI)\n{gd_spec}\n\n### Résumé Claude\n{dev_summary}\n",
     )
     append_file(
         "docs/carnet_business.md",
-        f"\n\n---\n## Cycle #{cycle} [QA OpenAI — {OPENAI_QA_MODEL}] ({now_str})\n{qa_full_md}\n",
+        f"\n\n---\n## Cycle #{cycle} [VISUAL QA] ({now_str})\n{visual_qa_report}\n",
     )
 
     entree_journal = (
         f"\n\n---\n## Cycle #{cycle} [MODE=dev] ({now_str})\n\n"
-        f"**Statut build :** {status_line}\n\n"
-        f"### Résumé Claude (Dev)\n{dev_summary or '(aucun résumé)'}\n\n"
-        f"{qa_full_md}\n"
+        f"**Statut build :** {status_line}\n"
+        f"**Syntaxe :** {syntax_msg}\n\n"
+        f"### 1. Spec Game Design (OpenAI)\n{gd_spec}\n\n"
+        f"### 2. Résumé Claude (Dev)\n{dev_summary or '(aucun résumé)'}\n\n"
+        f"### 3. Audit Visuel & UX Mobile (Playwright + OpenAI Vision)\n{visual_qa_report}\n"
     )
     append_file("docs/JOURNAL_DEBATS.md", entree_journal)
 
@@ -599,6 +408,8 @@ def run_launch_cycle(cycle, now_str, instructions):
         f"Copiez-collez ce fichier dans ChatGPT ou Gemini pour préparer vos réponses à mettre dans `INSTRUCTIONS_BOSS.md`.\n"
         f"{entree_journal}",
     )
+
+
 # ============================================================================
 # WORKFLOW MODE DEBATE : ARBITRAGE DA / ARCHI / V2.0 (ZÉRO MODIF index.html)
 # ============================================================================
@@ -623,7 +434,7 @@ def run_debate_cycle(cycle, now_str, instructions):
     res_a = ask_openai(
         prompt=(
             f"Instructions du Boss (PRIORITAIRES) — Cycle #{cycle} :\n{instructions}\n\n"
-            f"Dernier QA :\n{last_qa}\n\n"
+            f"Dernier audit visuel :\n{last_qa}\n\n"
             f"Carnet GD récent :\n{carnet_gd}\n\n"
             f"Journal récent :\n{journal}\n\n"
             "Livre une prise de position structurée (décisions, règles visuelles, risques) pour préparer la V2.0."
@@ -682,9 +493,9 @@ def main():
     else:
         run_dev_cycle(cycle, now_str, instructions)
 
-
     state["cycle"] = cycle
     save_state(state)
+
 
 if __name__ == "__main__":
     main()
