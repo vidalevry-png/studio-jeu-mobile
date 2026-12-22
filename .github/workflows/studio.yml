@@ -2,7 +2,6 @@ name: Studio Jeu Mobile Automatique
 
 on:
   schedule:
-    # 2 fois par jour : 08:00 UTC (9h Paris) et 17:00 UTC (18h Paris)
     - cron: '0 8,17 * * *'
   workflow_dispatch:
 
@@ -25,8 +24,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Installer les outils
-        run: pip install -r requirements.txt
+      - name: Installer les outils et Playwright
+        run: |
+          pip install -r requirements.txt
+          pip install playwright
+          playwright install --with-deps chromium
 
       - name: Réveiller les 2 agents et générer le PowerPoint
         env:
@@ -34,6 +36,9 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           STUDIO_MODE: "dev"
           QA_PUBLISH_MODE: "test"
+          CLAUDE_MAX_TOKENS: "64000"
+          OPENAI_DESIGN_MODEL: "o3"
+          OPENAI_VISION_MODEL: "gpt-4o"
         run: python studio.py
 
       - name: Sauvegarder les carnets et le PowerPoint
