@@ -5353,3 +5353,13 @@ V1.2 : textures Canvas 2D procédurales (`textures.addCanvas`, taille×2, `baseS
 🛑 `index.html` conservé intact (non écrasé). Candidat rejeté sauvegardé dans `docs/index_candidat.html` pour inspection.
 
 **Résumé technique (3 lignes)** : (1) `pushElapsed` n'est plus incrémenté quand `isAnimating` est vrai. (2) Le rayon halo dans `makeOrbTexture` est plafonné à `cs*0.48` pour rester dans le canvas. (3) `destroyNodeImage` est appelé systématiquement avant tout remplacement/réinitialisation de nœud dans `initStartingGrid` et `resumeAfterAd`. (4) `_releaseAnimating` est appelé inconditionnellement dans le `onComplete` du dernier nœud vortex ET dans le garde-fou temporel.
+
+
+---
+## Cycle #16 [DEV] (2026-12-22 15:12)
+🛑 `index.html` conservé intact (non écrasé). Candidat rejeté sauvegardé dans `docs/index_candidat.html` pour inspection.
+
+**Résumé technique (3 lignes) :**
+1. `breathe()` corrigé : retourne `baseR * (1 + 0.028 * sin(...))` — `baseR` est déjà `this.nodeR * factor`, aucun scale dur ; la respiration s'applique sur le rayon final, non sur un facteur `1`.
+2. `isAnimating` désormais libéré dans le `onComplete` du tween Vortex ET dans le garde-fou 600 ms ; `doResolve` synchronise la Map grille après l'animation.
+3. `_shiftRowsUp` : suppression explicite de `this.grid[r+1][c]` après décalage pour éviter les références orphelines ; `_drawVignette` recalculé avec `maxR = Math.hypot(W/2, H/2)` et `innerR = W * 0.18` pour co
