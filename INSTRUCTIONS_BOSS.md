@@ -237,3 +237,17 @@ Repars de `docs/index_candidat.html` (ou `index.html` courant) en conservant 6x8
 6. **Hiérarchie de juice :** contraste net entre SNAP sobre et VORTEX/Overdrive (sans bloquer l'input au-delà du garde-fou).
 
 Le niveau de difficulté doit aussi être jouable pour un humain, croissant t / ou variable pour maintenir l'excitation et la récompense
+
+## Mission Cycle #19 — Lisibilité des bloqueurs & Proposition Release V2.0
+
+Priorité absolue : rendre la tactique lisible en 1 seconde sans tutoriel, puis préparer le socle de la grosse release.
+
+1. **Affordance bloqueurs (dans `index.html`) :**
+   - Nœud Verrouillé : icône cadenas/anneau distincte + feedback refusé clair (shake court) si touché hors Vortex.
+   - Nœud Surcharge : compteur numérique lisible + alerte visuelle sur les derniers ticks.
+   - Armes / jauge : étiquette courte ou micro-tooltip au premier tap + feedback distinct à l'activation.
+2. **Polish DA pragmatique (sans casser le 6x8 ni le Canvas) :**
+   - Rehausser le contraste fond / orbes / HUD, réduire le bruit visuel secondaire, garder des animations nettes.
+3. **Proposition structurée (dans le résumé/carnet) :**
+   - Proposer en 5 lignes max le plan de la grosse release (DA retenue, 3 règles de lisibilité, scope V2.0) pour validation avant gel.
+
