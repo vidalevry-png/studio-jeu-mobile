@@ -84,3 +84,16 @@ Gardez la base validée (grille 6×8 qui monte, un pouce, 3-5 jours de dev MVP),
 - **Agent Business / Viralité :** Passe ces 3 pistes à la moulinette TikTok sans pitié. Laquelle a le meilleur potentiel de "stop-scroll" en 2 secondes ? Laquelle génère des commentaires spontanés ? Tranche sur **1 seule gagnante** et écris le storyboard seconde par seconde de sa vidéo promo.
 
 **Rappel :** Toujours pas de code sur ce cycle. Dès qu'on valide la signature gagnante, on passe en GO CODE au Cycle #7.
+## Nos réponses & arbitrages du jour (Pour le Cycle #7 — VALIDATION SIGNATURE & GO CODE MVP)
+
+### Arbitrages finaux :
+1. **Signature gagnante : PISTE C (SNAP BOUCLE — l'anneau qui aspire tout ce qui est à l'intérieur) + habillage visuel de la PISTE B (thème Court-Circuit / Surtension électrique).**
+   - *Attention :* On garde uniquement l'habillage visuel électrique de la Piste B (arcs électriques, condensateurs néon), **PAS** sa règle de mélange Rouge/Bleu pour garder le gameplay ultra-limpide.
+   - *Onboarding :* Grille de départ *handcrafted* (2 chaînes évidentes) + doigt fantôme animé (2s) uniquement à la toute première partie.
+   - *Rewarded Ad MVP :* Simulée (compte à rebours factice de 5s puis la grille redescend de 3 lignes). Vrai AdMob en Semaine 2.
+2. **Nom du jeu :** On garde **SURGE** comme nom de code temporaire pour le MVP (plus court et percutant pour le thème électrique). On validera le nom définitif avant la mise en ligne Play Store.
+3. **GO CODE IMMÉDIAT (Cycle #7) :** On ne fait pas de cycle supplémentaire avant de coder.
+
+### Livrables attendus pour ce Cycle #7 :
+- **Agent Game Designer / Tech Lead :** Produis le **MVP jouable complet** dans un **fichier unique autonome `index.html`** (chargeant Phaser 3 via CDN, avec CSS/JS intégrés et sons synthétiques Web Audio API) pour qu'on puisse le lancer et le tester immédiatement sur nos téléphones Android dès aujourd'hui. Assure-toi que la mécanique de **boucle fermée qui aspire l'intérieur** fonctionne proprement et soit visuellement spectaculaire.
+- **Agent Business / Viralité :** Pendant que le Tech Lead code, livre le **storyboard seconde par seconde** de la vidéo promo TikTok (10s) centrée sur la **Boucle qui aspire** + la **grille de playtest (5 critères précis)** que nous remplirons après nos 10 premières parties sur téléphone.
