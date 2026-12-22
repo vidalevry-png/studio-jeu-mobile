@@ -26,7 +26,7 @@ CLAUDE_THINKING_LAUNCH = 4000
 
 # OpenAI — Auditeur QA (dev) / Growth & TikTok (launch)
 # Vérifie dans ta console OpenAI (platform.openai.com) les slugs exacts actifs sur ton compte.
-OPENAI_QA_MODEL = os.environ.get("OPENAI_QA_MODEL", "gpt-5")
+OPENAI_QA_MODEL = os.environ.get("OPENAI_QA_MODEL", "gpt-4o")
 OPENAI_LAUNCH_MODEL = os.environ.get("OPENAI_LAUNCH_MODEL", "gpt-4o")
 OPENAI_REASONING_EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "high")  # low | medium | high
 OPENAI_MAX_TOKENS_QA = 6000
