@@ -386,3 +386,51 @@ Instructions des Fondateurs bien comprises et confirmées pour Cycle #8.
 Consolider ces idées en actions immédiatement applicables et valider ce qui garantira la diffusion organique et la rétention d'audience.
 
 Toujours pas de code jusqu’à validation totale – assurons-nous que chaque aspect est optimisé pour le buzz et l’addiction.
+
+
+---
+## Cycle #9 (2026-12-22 13:36)
+### Réception des Consignes des Fondateurs
+
+**Arbitrages Actuels :**
+1. **Plateforme :** Android en format vertical.
+2. **Monétisation :** Rewarded Ads et achat "Sans pub".
+3. **Mécanique de Boucle Aspirante :** Grille qui monte, SNAP BOUCLE + thème électrique.
+4. **Évolution :** Jusque-là, on a intégré des diagonales, 3 couleurs de départ, et un clustering favorisant la création de boucles initiales.
+
+### Zones Faibles à Challenger
+
+1. **Lisibilité des Boucles Diagonales :**
+   - **Faille :** Sur un écran de 5 pouces, tracé diagonal et arcs persistants deviennent une soupe qui menace la clarté du jeu.
+   - **Solution Concrète :** Limiter la persistance des arcs à 300ms et réduire les particules à 500ms pour éviter la confusion visuelle. Test immédiat lors des premiers playtests.
+
+2. **Effet "Near-Miss":**
+   - **Faille :** Le pulse rouge et la vibration peuvent frustrer les joueurs plus qu'ils ne les motivent.
+   - **Solution Concrète :** Tester deux groupes en playtest : un avec le feedback activé, l'autre sans. Comparer les taux de rétention J1 et commentaires qualitatifs.
+
+### Propositions pour Vidéos TikTok
+
+**1. Storyboard Vidéo TikTok (10s) :**
+   - **0-3s :** Mise en scène de la grille avec la montée rapide (+ texte à l'écran : "Peux-tu rester calme ?").
+   - **3-5s :** Zoom sur une boucle SNAP en formation avec efectos lumineux.
+   - **5-7s :** Explosion rapide d'une boucle, grille aspirée vers le bas.
+   - **7-10s :** Score apparaissant en gros, défi "Arriveras-tu à battre ce score ?".
+
+**2. Checklist Playtest V1.1 (5 Questions Oui/Non) :**
+   - Comprends-tu immédiatement le concept sans explication ?
+   - Ressens-tu le stress à chaque montée de ligne ?
+   - As-tu perçu les appels visuels guidant vers les boucles ?
+   - Est-ce que le visuel de la boucle SNAP est satisfaisant ?
+   - As-tu eu envie de rejouer immédiatement après une partie ?
+
+**3. Fiche Google Play Store :**
+   - **Titre :** SURGE SNAP
+   - **Sous-titre :** Boucles Électriques, Défis et Stress !
+   - **Accroche 1 :** Formez des boucles, aspirez la grille !
+   - **Accroche 2 :** Chaque seconde compte, oserez-vous ?
+   - **Accroche 3 :** Partagez vos scores, défiez le monde !
+
+### Convergence Stratégique
+
+- **Priorité :** S'assurer que le moment "boucle aspirante" est bien mis en avant. C’est le cœur viral du jeu, qui doit capter l'attention sur TikTok dès les premières secondes.
+- **Révision Plan Playtest :** Tester en conditions réelles pour confirmer l'effet addictif du jeu, tout en gardant le focus sur la simplicité et lisibilité immédiate.
