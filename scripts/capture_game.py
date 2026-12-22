@@ -27,7 +27,6 @@ def start_server():
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
 
-    # Conserve le gameplay du cycle précédent pour le comparatif Avant / Après
     curr_gp = os.path.join(OUT_DIR, "02_gameplay.png")
     prev_gp = os.path.join(OUT_DIR, "02_gameplay_prev.png")
     if os.path.exists(curr_gp):
@@ -35,7 +34,7 @@ def main():
 
     server = start_server()
     errors = []
-    telemetry = {"fps_estimate": None, "canvas": None, "error_count": 0}
+    telemetry = {"fps_estimate": None, "canvas": None, "scene": None, "error_count": 0}
 
     try:
         with sync_playwright() as p:
@@ -55,4 +54,91 @@ def main():
                 else None,
             )
 
-            # ?qa=1 est ignoré si non géré, et
+            # 1. Capture de l'écran titre normal
+            page.goto(
+                f"http://127.0.0.1:{PORT}/index.html",
+                wait_until="networkidle",
+                timeout=20000,
+            )
+            time.sleep(2.0)
+            page.screenshot(path=os.path.join(OUT_DIR, "01_title.png"))
+
+            # 2. Ouverture en mode QA (?qa=1) : doit lancer directement GameScene
+            page.goto(
+                f"http://127.0.0.1:{PORT}/index.html?qa=1",
+                wait_until="networkidle",
+                timeout=20000,
+            )
+            time.sleep(2.2)
+
+            # Secours : clique le bouton JOUER (y=655) uniquement si encore sur l'écran titre
+            scene_name = page.evaluate("() => window.__SURGE_SCENE__ || null")
+            if scene_name != "GameScene":
+                page.mouse.click(195, 655)
+                time.sleep(1.8)
+                scene_name = page.evaluate("() => window.__SURGE_SCENE__ || 'unknown'")
+
+            telemetry["scene"] = scene_name
+            page.screenshot(path=curr_gp)
+
+            # 3. Télémétrie canvas + FPS réel
+            telemetry["canvas"] = page.evaluate(
+                """() => {
+                    const c = document.querySelector('canvas');
+                    if (!c) return null;
+                    const r = c.getBoundingClientRect();
+                    return {
+                        width: Math.round(r.width),
+                        height: Math.round(r.height),
+                        internalW: c.width,
+                        internalH: c.height
+                    };
+                }"""
+            )
+            telemetry["fps_estimate"] = page.evaluate(
+                """() => new Promise(resolve => {
+                    let frames = 0;
+                    const start = performance.now();
+                    function step(now) {
+                        frames++;
+                        if (now - start >= 600) {
+                            resolve(Math.round((frames * 1000) / (now - start)));
+                        } else {
+                            requestAnimationFrame(step);
+                        }
+                    }
+                    requestAnimationFrame(step);
+                })"""
+            )
+
+            # 4. Glissé de doigt sur la grille en jeu
+            page.mouse.move(110, 520)
+            page.mouse.down()
+            page.mouse.move(175, 520, steps=6)
+            page.mouse.move(240, 460, steps=6)
+            time.sleep(0.25)
+            page.screenshot(path=os.path.join(OUT_DIR, "03_action.png"))
+            page.mouse.up()
+            time.sleep(0.4)
+
+            browser.close()
+    except Exception as e:
+        errors.append(f"CAPTURE_EXCEPTION: {e}")
+    finally:
+        server.shutdown()
+
+    telemetry["error_count"] = len(errors)
+    with open(os.path.join(OUT_DIR, "telemetry.json"), "w", encoding="utf-8") as f:
+        json.dump(telemetry, f, indent=2, ensure_ascii=False)
+
+    with open(os.path.join(OUT_DIR, "console_errors.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(errors) if errors else "Aucune erreur console détectée.")
+
+    print(
+        f"Captures terminées (scene={telemetry['scene']}, "
+        f"FPS={telemetry['fps_estimate']}, erreurs={len(errors)})."
+    )
+
+
+if __name__ == "__main__":
+    main()
