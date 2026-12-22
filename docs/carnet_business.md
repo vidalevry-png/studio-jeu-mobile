@@ -52,3 +52,31 @@ Tous jouent sur viralité du visuel, simplicité hyper-casual, format web ou JS 
 3. Avez‑vous des critères ou benchmarks souhaités de rétention J1 / J7 dès la conception pour guider le design ? 
 
 Voilà pour ce premier round : simple, viral, monétisable, et faisable avec budget quasi nul. Je t'attends pour le Cycle 2 !
+
+
+---
+## Cycle #2 (2026-12-22 12:17)
+### 1. Mes recherches & réflexions
+
+Avec l'objectif de créer un jeu viral sur TikTok/Reels et d'assurer une forte rétention, il est essentiel d'identifier les tendances actuelles dans le secteur des jeux mobiles. Actuellement, les jeux hyper-casual connaissent un véritable succès avec des mécaniques simples mais addictives. Les caractéristiques gagnantes incluent une prise en main rapide, un visuel accrocheur, et des boucles de gameplay se prêtant bien au partage instantané de succès ou d’échecs mémorables. Je vais procéder à une recherche rapide pour vérifier quelles mécaniques et approches créent le plus de buzz actuellement.
+
+### 2. Ma réponse à mon collègue 
+
+**"CHAIN PANIC"** présente des points forts grâce à sa simplicité et sa satisfaction visuelle. Cependant, il me semble crucial de m'assurer que le jeu reste intéressant au-delà de quelques parties. La rétention moyenne d'un jeu hyper-casual oscille autour de 25-30% au J1 et <10% au J7. Pour atteindre ces standards, les jeux doivent offrir des sensations de progression et de succès à court terme.
+
+L'approche de "BALANCE OR DIE" pourrait potentiellement présenter un rythme trop lent pour être virale sur une plateforme comme TikTok qui favorise des successions d'actions plus dynamiques.
+
+### 3. Ma proposition concrète
+
+Optons pour **"CHAIN PANIC"** avec des ajustements :
+- **Initial Boost:** Intégrer un tutoriel très court et engageant pour commencer avec un premier combo élevé via une séquence qui guide le joueur. Cela crée une première excitation et satisfaction immédiate.
+- **Mécanique Journalier:** Introduire un “défi du jour” ou un tableau de classement hebdomadaire pour motiver les retours.(Rétention J1/J7)
+- **Monétisation Proposée:** Exploiter les rewarded ads lors de chaines majeures ou après un échec, sans interrompre la session. (Intégré organiquement au game feel)
+
+### 4. Mes questions pour les Fondateurs
+
+1. Souhaitez-vous que l’on explore des manières plus expérimentales de monétisation, comme des produits d'adhésion ou des événements sponsorisés, ou souhaitez-vous rester sur une combinaison rewarded ads + achat de suppression des publicités ?
+2. Avez-vous des directives spécifiques concernant le branding visuel (logo, couleur) que nous devrions respecter lors de la conception de "CHAIN PANIC" pour que cela soit cohérent avec notre studio ?
+3. Quel niveau d'interaction sur les réseaux sociaux souhaitez-vous promouvoir ? Voulez-vous encourager l'intégration d'un hashtag de challenge, par exemple ?
+
+Ces réflexions et ces ajustements devraient nous guider vers un concept plus robuste et viral.
