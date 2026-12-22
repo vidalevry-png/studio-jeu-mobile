@@ -193,3 +193,31 @@ Pour que 100 % du budget de sortie aille au code : **zéro recherche web, zéro 
 
 ### Consigne pour l'Agent Business :
 Ne réponds qu'en **8 lignes maximum** : fournis 2 vrais hooks TikTok concrets orientés action visuelle immédiate (0-2 s de gameplay pur sans phrase creuse), puis passe la main.
+
+## Mission Cycle #13 — V1.2 (Polish visuel & game feel)
+
+Fais évoluer le `index.html` V1.1 fourni vers la **V1.2** sans aucune régression gameplay.
+Priorité : tout sortir proprement en un seul fichier complet, sans tronquer.
+
+### Upgrades V1.2 attendus :
+1. **Orbes procéduraux Canvas 2D (`textures.addCanvas` ou `createCanvas` + `refresh()`) :**
+   - Taille doublée (`size * 2`) avec dégradé radial sphérique décalé, reflet gloss sous `ctx.clip()` (jamais `source-atop` sur le halo), bordure lumineuse fine et halo néon contenu dans le canvas (rayon halo < `0.5 * canvasSize`, zéro bord coupé).
+   - Conserver les 4 formes anti-daltoniens et le `PANIC NODE` ★.
+   - **Présence visuelle :** afficher les orbes assez grands (`orbDS` ≈ `cellSize * 0.95` à `0.98`) pour que le cœur solide reste lisible (~19 px de rayon sur 420×760, pas rétréci).
+   - **Échelle :** stocker `baseScale = displaySize / canvasSize` et multiplier **tous** les tweens et animations de scale par `baseScale` (jamais `1` ou `1.2` en dur).
+2. **`BootScene` propre et économe :**
+   - Réutiliser les 4 textures d’orbes partagées (pas de second générateur dupliqué).
+   - Grouper le rectangle et le texte du bouton `▶ JOUER` dans un `Phaser.GameObjects.Container` pour qu’ils pulsent ensemble.
+3. **Preview de boucle & aspiration Vortex (220 ms) :**
+   - Afficher en temps réel un léger polygone semi-transparent (`loopPreviewGfx`) à l’intérieur de la boucle quand elle devient fermable.
+   - À la fermeture de boucle : aspiration en spirale (scale → 0, rotation) vers le barycentre en 220 ms, puis onde de choc (`BlendModes.ADD` regroupé sur un calque dédié), explosion et gravité dans `onComplete`.
+   - Protéger avec un verrou `this.isAnimating` qui bloque les nouveaux tracés et `pushElapsed`, impérativement relâché en fin d’animation (plus un garde-fou temporel).
+   - Synchronisation stricte de la `Map` `nodeImages` (aucun sprite orphelin dans `resolveChain`, `applyGravity`, `shiftRowsUp` et `resumeAfterAd`).
+4. **Animations organiques & HUD moderne :**
+   - Respiration subtile décalée via `Math.sin` dans `update()` (zéro tween infini).
+   - Rebond élastique (`Back.easeOut`) à la sélection + gravité `Bounce.easeOut` avec *squash & stretch* à l’atterrissage (volume constant, proportionnel à `baseScale`).
+   - Arcs électriques secondaires sur la chaîne active rafraîchis ~20 fois/sec.
+   - Score défilant (`displayScore`) interpolé dans `update()` (aucun `setInterval`).
+   - Vignette rouge radiale plein écran en texture Canvas (`maxR = Math.hypot(W / 2, H / 2)`, transparence démarrant vers `W * 0.40`) qui pulse en zone de danger.
+   - Grille de fond qui pulse discrètement sur les explosions de Vortex.
+
