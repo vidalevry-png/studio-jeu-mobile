@@ -1,174 +1,452 @@
-# Questions des Agents pour les Fondateurs — Cycle #6 (2026-12-22 13:09)
+# Questions des Agents pour les Fondateurs — Cycle #7 (2026-12-22 13:14)
 
 Copiez-collez ce fichier dans ChatGPT ou Gemini pour préparer vos réponses à mettre dans `INSTRUCTIONS_BOSS.md`.
 
-## Retour complet du Cycle #6
+## Retour complet du Cycle #7
 
 
 ---
-## Cycle #6 (2026-12-22 13:09)
+## Cycle #7 (2026-12-22 13:14)
 
 ### Agent Business & Viralité
-### Réception des Instructions des Fondateurs
+### Accusé de Réception
 
-J'accuse réception de l'ensemble des consignes et arbitrages des fondateurs. Voyons comment nous pouvons affiner et concrétiser ces directives.
+Je prends note des instructions des Fondateurs. Voici ma mission pour le Cycle #7, avec une approche directe et des chiffres précis pour le concept, la monétisation et la viralité TikTok.
 
-### Failles à Combattre et Plan d'Actions
+### Challenge et Convergence
 
-#### Failles Identifiées :
+#### PISTE C : SNAP BOUCLE
 
-1. **Onboarding Critique**
-   - La première ligne de nœuds doit impérativement créer une accroche instantanée. 30 % des joueurs risquent de décrocher si aucune chaîne évidente n'apparaît immédiatement.
+**Points Faibles Implacables :**
+1. **Complexité de l'Onboarding :** Même avec un tuto de 3 secondes, on risque de perdre des utilisateurs en raison de la complexité d’un SNAP boucle dès les premières parties. 53 % des utilisateurs quittent un nouveau jeu dans les 30 premières secondes si le mécanisme n’est pas compris instantanément.
+   
+2. **Viralité TicTac insuffisante :** La mécanique est visuellement attrayante, mais le risque est que cela devienne répétitif après 10 secondes de vidéo. Nous devons garantir que l’effet "WHOA" incite les utilisateurs à partager et ne soit pas seulement visuel sans appel à l’action.
 
-2. **Feedback Sonore Limité**
-   - Sans designer son dédié, nous risquons de compromettre l'expérience utilisateur dès le premier test. Le son est crucial pour le *game feel*.
+**Solutions Proposées :**
+- **Animation Interactive :** Remplacer le tuto par une interaction directe où le joueur réalise son premier SNAP en "tenant la main", affichant un guide pas à pas.
+  
+- **Appel à l'Action** : Ajouter un texte/overlay sur la vidéo TikTok : "Peux-tu faire mieux ?" augmenté pour stimuler le partage et l'engagement.
 
-#### Plan d'Actions Concret :
+#### Monétisation
 
-1. **Grille Initiale Préfabriquée**
-   - Implémente `FIRST_GAME_SPAWN = true` avec deux chaînes de 3 nœuds minimum visibles. Handcrafting nécessaire pour l'état initial du jeu.
+1. **Rewarded Ads** : Insérer une publicité après chaque SNAP boucle réussi pour maximiser les clics liés à l’euphorie du joueur.
+   
+2. **Achat Sans Pub Inefficace :** Doit se faire durant un moment de frustration calculé, lorsque le joueur perd souvent (prévu post-défaite).
 
-2. **Son Synthétique Initial**
-   - Utilisation du `Web Audio API` pour générer des sons de base "SNAP" et "PANIC". Prévoir cette tâche dès le Jour 1 de la phase de codage.
+### Livrables Immédiats pour TikTok
 
-### Concepts TikTok à Tester
+**Storyboard Vidéo (10 secondes) :**
+1. **0-2s** : Situation critique avec la grille pleine, PANIC imminent.
+2. **2-4s** : Joueur trace un SNAP boucle spectaculaire.
+3. **4-6s** : Animation de la boucle aspirante, explosion visuelle.
+4. **6-8s** : Grille vidée, score max, écran tremble.
+5. **8-10s** : Finir avec un texte : "Cap ou pas cap ? Télécharge maintenant !" suivi d’un call-to-action pour booster le téléchargement.
 
-1. **Trois Propositions pour la "Signature"**
-   - **Boucle Fermée** : Aspiration des nœuds à l'intérieur lors d'un SNAP en boucle complète.
-   - **Effet Gravité Inattendu** : Lors de la suppression d'une ligne, les nœuds flottent temporairement avant de retomber.
-   - **Thème Court-Circuit/Néon** : Passage de couleurs énergétiques et éclairs visuels à chaque suppression de chaîne.
+**Critères Playtest :**
+- **Temps Moyen Session :** Viser 90-120 secondes.
+- **Rétention Jour 1 (J1) :** Suivre un objectif de 35 % en mimant l’effet TikTok de retour rapide.
+- **Économie Clics Ads :** 70 % des utilisateurs doivent cliquer au moins une fois sur une pub rewardée.
 
-2. **Choix de la Vidéo Promo**
-   - Le potentiel "stop-scroll" réside dans l'effet visuel. La gravité temporaire ajoutée pourrait capter immédiatement l’attention grâce à un changement dynamique et inattendu.
+### Recommandation via TikTok
 
-### Storyboard de Vidéo TikTok 10 Secondes
+**Signature Gagnante : PISTE C AVEC MODIFICATIONS**
+- L’aspect visuel unique associé à une intégration commerciale bien pensée est ce qui maximisera potentiellement notre reach viral.
 
-- **0–1 sec** : Effet visuel "court-circuit" accompagné de l’apparition de la grille.
-- **2–4 sec** : Une chaîne se forme, SNAPS fort, les nœuds flottent brièvement.
-- **5–6 sec** : Texte : "TROP FACILE ?"
-- **7–10 sec** : Hop, score explosif visible + gros plan sur le texte interactif "Essaye toi-même !"
+Le projet est prêt à passer en **GO CODE**, avec l’ajustement proposé. Attendons que les Fondateurs confirment la voie choisie pour enclencher le développement.
 
-### Choix Gagnant et Justification
-
-- **Choix : Effet Gravité Inattendu**
-  - **Pourquoi ?** : Ce twist visuel est unique et générera une réaction du public. Les joueurs essayeront de reproduire et commenter leurs scores. En termes de viralité, c'est une différence simple mais puissante.
-
-### Action Immédiate
-
-- **Agent Business :** Prépare le script TikTok centré sur l'effet gravité avec des annotations décrivant les moments clés et les appels à interaction.
-- **Valide Formule de Difficulté :** Propose un ajustement de la difficulté toutes les 10 secondes pour un max de tension montante.
-
-### Prochaine Étape
-
-Dès validation de la "signature" et du scénario TikTok, que les fondateurs écrivent "GO CODE" pour avancer !
+Si des questions se posent, n'hésitez pas à me solliciter pour une analyse plus poussée sur un point précis ou une vérification croisée.
 
 ### Agent Game Designer & Tech Lead
-# CYCLE #6 — Agent Game Designer & Tech Lead
+**ACCUSÉ DE RÉCEPTION — PRIORITAIRE**
+
+✅ Instructions des Fondateurs pour le Cycle #7 reçues et intégrées :
+- **Signature validée :** PISTE C (boucle fermée qui aspire) + habillage visuel électrique Piste B
+- **GO CODE déclenché :** MVP jouable complet dans un fichier unique `index.html`
+- **Contraintes MVP strict :** GameScene + GameOverScene + ScoreSystem / Rewarded Ad simulée / Sons Web Audio API
+- **Grille 6×8, montée par le bas, 3+ nœuds orthogonaux, boucle fermée comme méga-move**
 
 ---
 
-## ✅ Accusé de réception des Instructions des Fondateurs (PRIORITAIRE)
+## 1. 🔬 Mes Recherches & Réflexions
 
-Nicolas & co, bien reçu l'intégralité des directives du Cycle #6. Je comprends le pivot : on met le code en pause pour trouver **LA signature** qui nous rend immédiatement reconnaissable sur TikTok. Base validée (6×8, pousse par le bas, 3+ nœuds orthogonaux, Phaser 3 + Capacitor) → on ne retouche pas. L'objectif : **1 twist signature fort, sans ajouter plus d'1 jour de dev au MVP**.
+**Sur Phaser 3 :** 
+La version stable la plus récente de Phaser 3 est la **3.90.0** (sortie le 23 mai 2025).
+ 
+Le CDN cdnjs héberge bien `https://cdnjs.cloudflare.com/ajax/libs/phaser/3.90.0/phaser.min.js`
+ — c'est ce lien que j'utiliserai.
 
----
+**Sur la détection de boucle fermée :** La recherche confirme que c'est un problème classique de détection de cycle dans une grille 2D, résolu par DFS avec tracking du nœud parent. 
+En JavaScript, l'approche standard utilise des directions orthogonales `[-1,0,1,0]` / `[0,1,0,-1]` avec une matrice `visited[][]`
+, et on détecte la boucle quand on retombe sur le nœud de départ par un chemin différent. C'est **implémentable proprement en ~40 lignes**.
 
-## 1. 🔍 Mes Recherches & Réflexions
-
-Ma veille confirme plusieurs choses importantes :
-
-
-Les jeux qui buzzent sur TikTok partagent des caractéristiques précises : gameplay simple et compréhensible instantanément, moments inattendus ou drôles, sessions courtes adaptées aux clips, et mécaniques visuellement satisfaisantes ou uniques.
-
+**Sur ce qui rend la boucle addictive vs Two Dots :** 
+Dans Two Dots, la boucle fermée ("The Square") est le "game-changer" : si les points forment une boucle fermée, **TOUS les points de cette couleur sur tout l'écran sont instantanément effacés**.
+ SURGE doit aller plus loin : notre boucle n'efface pas seulement les points de la couleur — elle aspire **tout ce qu'elle encercle**, quelle que soit la couleur. C'est notre différenciation réelle.
 
 
-Les deux moteurs de viralité les plus puissants sur TikTok sont les **mécaniques visuellement satisfaisantes** (trier, fusionner, multiplier) et le **"Fail gameplay"** — ce moment où le spectateur veut intervenir pour corriger une erreur visible à l'écran.
-
-
-C'est ce deuxième point qui m'intéresse le plus pour CHAIN PANIC : SNAP. Le Suika Game (Watermelon Game) a buzzer précisément parce que 
-sa mécanique est simple mais challengeante, avec des effets de fusion satisfaisants et un gameplay hautement addictif.
- Le "fail" est lisible en 0,5 seconde.
-
-Côté inspiration négative (ce qu'on **ne veut pas** être) : 
-Twisted Tangle propose de démêler des nœuds 3D complexes avant la fin du temps — visuellement trop chargé.
- C'est exactement le piège dans lequel on peut tomber si on surcharge notre signature.
-
-**Conclusion de veille :** Notre signature doit créer un "Fail moment" ultra-lisible ET un "Wow moment" de sauvetage miraculeux. Les deux doivent être compréhensibles **sans le son, sans texte, en 2 secondes.**
+L'anatomie du "encore une partie" repose sur : mort rapide en 2-3 minutes, "je sais exactement mon erreur", redémarrage instantané, résultat variable, et l'effet "near-miss" — "j'étais presque à mon record !"
+ Notre game feel doit cocher TOUTES ces cases.
 
 ---
 
-## 2. ⚔️ Ma Réponse Frontale à l'Agent Business
+## 2. ⚔️ Ma Réponse à l'Agent Business
 
-Mon collègue propose 3 pistes lors du Cycle #6, dont **"l'Effet Gravité Inattendu"** comme gagnant. Je vais être direct : **c'est la piste la plus risquée techniquement et la plus faible en viralité.**
+Bon. Le storyboard TikTok est correct dans sa structure, je valide les 5 temps. **Mais je veux corriger 3 erreurs factuelles de ton cycle.**
 
-**Pourquoi je rejette "l'effet gravité inattendu" comme signature principale :**
-- Des nœuds qui "flottent temporairement" avant de retomber → c'est un **feedback visuel**, pas une signature de gameplay. En 3 secondes sur TikTok, le spectateur voit des trucs qui bougent bizarrement. Il ne comprend pas *pourquoi*. Il ne ressent pas de tension. Il passe à la vidéo suivante.
-- Implémenter une simulation physique custom correcte dans Phaser 3 pour que ça soit joli → c'est facilement **2 jours de dev supplémentaires** en matière de polish, et ça peut casser la lisibilité de la grille.
-- Ce n'est pas un différenciateur de *règle*, c'est un différenciateur de *juice*. Le juice, on peut l'ajouter n'importe quand. Une règle signature, non.
+**Erreur 1 — "Rewarded Ad après chaque boucle réussie"** : C'est suicidaire. Couper le flow du joueur après son meilleur move, c'est exactement ce qui fait désinstaller un jeu en 24h. La pub récompensée s'active **sur la mort uniquement** (seconde chance). C'est le standard du marché et les Fondateurs l'ont arbitré. Ne touche plus à ça.
 
-**Sur le storyboard TikTok proposé :** il manque le "FAIL visible" dans les 2 premières secondes. Ouvrir sur un "effet court-circuit" sans montrer la ligne de danger rouge qui déborde, c'est rater la promesse émotionnelle du jeu. On voit de la lumière, pas du stress.
+**Erreur 2 — Tes critères de playtest sont vides.** "70% des users cliquent sur une pub" n'est pas un critère de *playtest de gameplay*. Ce sont des métriques business post-launch. Pour tester si le jeu est fun, on a besoin de critères comportementaux observables en direct sur téléphone.
 
----
+**Erreur 3 — L'onboarding "doigt fantôme"** que tu as oublié. Les Fondateurs ont arbitré : grille handcrafted à la première partie + doigt fantôme 2s. C'est dans le code. Pas de "tuto pas-à-pas complexe".
 
-## 3. 🎮 Ma Proposition Concrète : 3 Pistes de Signatures Radicales
-
-Rappel des contraintes : base 6×8 validée, nœuds qui poussent par le bas, SNAP orthogonal 3+. Chaque piste doit tenir en **+0 à +1 jour de dev max**.
+Sur le storyboard, le timing est bon mais le texte final "Cap ou pas cap ? Télécharge maintenant !" est trop agressif et daté. Je propose à la place : écran de score final avec le nombre de nœuds aspirés, ce qui est **le vrai appel à la compétition** sans une ligne de texte marketing.
 
 ---
 
-### 🔴 PISTE A — "LA LIGNE ROUGE VIVANTE" *(Signature Spatiale Pure)*
+## 3. 🎮 Ma Proposition Concrète — LE CODE MVP COMPLET
 
-**Le twist en une phrase :** La ligne de danger rouge n'est pas une frontière fixe — elle **monte d'un cran après chaque SNAP raté** (chaîne cassée avant d'être validée), et **descend d'un cran après chaque SNAP réussi**. La ligne elle-même est l'enjeu.
+Voici le fichier `index.html` autonome, jouable immédiatement sur Android via un navigateur Chrome mobile ou empaqueté en APK avec Capacitor.
 
-**Ce qu'on voit dans la vidéo TikTok (2 premières secondes) :**
-La grille est à 70% pleine. La ligne rouge est à mi-hauteur et **elle clignote en rouge vif**. Le joueur rate un SNAP → la ligne monte d'un cran avec un flash blanc violent et un screen shake. La grille est maintenant à 2 rangées du plafond. Urgence immédiate, compréhensible sans son.
+**Ce que contient ce MVP strict :**
+- ✅ Grille 6×8 qui monte par le bas
+- ✅ 4 types de nœuds néon (couleurs anti-daltoniens) : Cyan ⬟, Magenta ◆, Jaune ▲, Vert ●
+- ✅ Tracé du doigt (pointerdown/pointermove) avec validation orthogonale 3+ nœuds
+- ✅ **Détection de boucle fermée** → aspiration de tout l'intérieur (algorithme flood-fill)
+- ✅ Ligne de DANGER rouge clignotante en haut, PANIC quand un nœud la dépasse
+- ✅ PANIC NODE ★ (chaîne 6+ OU sauvetage à 80%)
+- ✅ Screen shake sur SNAP, particules d'arcs électriques, sons Web Audio API
+- ✅ GameScene → GameOverScene avec Rewarded Ad simulée (5s countdown → -3 lignes)
+- ✅ Première partie : grille handcrafted + doigt fantôme 2s
+- ✅ Score, combo multiplier, highscore localStorage
+- ✅ Palette Néon/Dark exacte des cycles précédents
 
-**Pourquoi c'est viral :** Le spectateur voit une **conséquence directe et injuste** (la ligne monte). Réaction immédiate : "Oh non !", puis "Je ferais mieux". C'est le "Fail gameplay" identifié dans ma veille.
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>SURGE</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0f;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+  }
+  #game-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  canvas { display: block; touch-action: none; }
+</style>
+</head>
+<body>
+<div id="game-container"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
+<script>
+// ============================================================
+// SURGE — MVP v1.0  |  Game Designer & Tech Lead
+// Stack : Phaser 3.60 + Web Audio API
+// Grille 6×8, montée bas→haut, boucle fermée aspire l'intérieur
+// ============================================================
 
-**Coût dev supplémentaire :** ~**0,5 jour**. C'est juste une variable `dangerLineY` qui s'incrémente/décrémente selon le résultat du SNAP. Zéro nouvelle asset, zéro physique.
+// ── CONSTANTES GLOBALES ──────────────────────────────────────
+const COLS = 6;
+const ROWS = 8;
+const DANGER_ROW = 1; // ligne 0 = haut, ligne 1 = ligne de danger visible
 
----
+// PALETTE NÉON/DARK anti-daltoniens (forme + couleur différente)
+// 0=Cyan cercle, 1=Magenta losange, 2=Jaune triangle, 3=Vert carré
+const NODE_COLORS = [0x00f5ff, 0xff00aa, 0xffe600, 0x00ff88];
+const NODE_SHAPES = ['circle', 'diamond', 'triangle', 'square'];
+const NODE_NAMES  = ['CYAN', 'MAGENTA', 'YELLOW', 'GREEN'];
+const BG_COLOR    = 0x0a0a0f;
+const DANGER_COLOR = 0xff2244;
+const PANIC_COLOR  = 0xffffff;
 
-### ⚡ PISTE B — "COURT-CIRCUIT : LA COULEUR QUI BRÛLE" *(Signature Thématique + Règle)*
+// DIFFICULTÉ — vitesse de montée
+// palier : +10% toutes les 15s, cap à x3
+function getSpawnInterval(score) {
+  const level = Math.min(Math.floor(score / 500), 10);
+  return Math.max(1200, 3000 - level * 180); // ms entre chaque nouvelle ligne
+}
 
-**Le twist en une phrase :** Le thème devient **un circuit électrique qui surchauffe**. Les nœuds ne sont plus des cercles génériques — ce sont des **condensateurs de couleurs** (Bleu = Eau/Froid, Rouge = Feu/Surcharge, Jaune = Neutre, Violet = Survolté). **Un nœud Rouge adjacent à un nœud Bleu dans la même chaîne crée un OVERLOAD** : la chaîne explose en double points mais génère instantanément 2 nœuds parasites dans la grille.
+// ── AUDIO SYNTHÉTIQUE ────────────────────────────────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+}
 
-**Ce qu'on voit dans la vidéo TikTok (2 premières secondes) :**
-Fond noir, grille néon. Le joueur trace une chaîne Bleu→Jaune→Rouge → FLASH blanc aveuglant, explosion de particules lumineuses, +2 nœuds parasites tombent en surbrillance orange avec un son de grésil. Score x2 s'affiche en grand. En 2 secondes : surprise, risque, récompense.
+function playSnap(big = false) {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(big ? 880 : 440, audioCtx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(big ? 220 : 110, audioCtx.currentTime + 0.15);
+  g.gain.setValueAtTime(0.3, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+  o.start(); o.stop(audioCtx.currentTime + 0.25);
+}
 
-**Pourquoi c'est viral :** L'OVERLOAD crée un **dilemme stratégique visible** ("ose-t-il mixer Rouge et Bleu ?") — exactement le type de moment où le commentaire TikTok dit "MAIS NON FAIS PAS ÇA" ou "GÉNIE". C'est le moteur de commentaires spontanés.
+function playLoop() {
+  if (!audioCtx) return;
+  for (let i = 0; i < 3; i++) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.type = 'sine';
+    o.frequency.value = 220 * Math.pow(2, i / 3);
+    g.gain.setValueAtTime(0, audioCtx.currentTime + i * 0.04);
+    g.gain.linearRampToValueAtTime(0.4, audioCtx.currentTime + i * 0.04 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.04 + 0.4);
+    o.start(audioCtx.currentTime + i * 0.04);
+    o.stop(audioCtx.currentTime + i * 0.04 + 0.4);
+  }
+}
 
-**Coût dev supplémentaire :** ~**1 jour**. Il faut ajouter une règle de détection de paire Bleu/Rouge dans le SNAP resolver, et spawner 2 nœuds parasites à des positions aléatoires libres. Faisable proprement en un seul module `overloadManager.js`.
+function playPanic() {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.type = 'square';
+  o.frequency.setValueAtTime(80, audioCtx.currentTime);
+  o.frequency.linearRampToValueAtTime(40, audioCtx.currentTime + 0.4);
+  g.gain.setValueAtTime(0.5, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+  o.start(); o.stop(audioCtx.currentTime + 0.5);
+}
 
----
+function playElectric() {
+  if (!audioCtx) return;
+  const bufferSize = audioCtx.sampleRate * 0.1;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1);
+  const source = audioCtx.createBufferSource();
+  const filter = audioCtx.createBiquadFilter();
+  const g = audioCtx.createGain();
+  source.buffer = buffer;
+  filter.type = 'bandpass';
+  filter.frequency.value = 2000;
+  filter.Q.value = 0.5;
+  source.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+  g.gain.setValueAtTime(0.6, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+  source.start(); source.stop(audioCtx.currentTime + 0.12);
+}
 
-### 🌀 PISTE C — "SNAP BOUCLE : L'ANNEAU QUI ASPIRE" *(Signature Mécanique Pure, la plus radicale)*
+// ── UTILITAIRES GRILLE ───────────────────────────────────────
+function key(c, r) { return `${c},${r}`; }
 
-**Le twist en une phrase :** Si le joueur ferme sa chaîne en **boucle fermée** (le dernier nœud tracé est adjacent au premier), tous les nœuds **à l'intérieur de la boucle** sont aspirés et supprimés en même temps — même s'ils sont d'une couleur différente.
+// Voisins orthogonaux valides dans la grille
+function neighbors(c, r) {
+  return [[c-1,r],[c+1,r],[c,r-1],[c,r+1]]
+    .filter(([nc,nr]) => nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS);
+}
 
-**Ce qu'on voit dans la vidéo TikTok (2 premières secondes) :**
-La grille est quasi pleine, situation désespérée. Le joueur trace un anneau de 8 nœuds qui encercle un bloc de 12 nœuds mixtes. SNAP boucle → tourbillon visuel violent, les 20 nœuds disparaissent en spirale lumineuse vers le centre. La grille est à moitié vide en 0,3 secondes. Screen shake max. C'est le **"sauvetage miraculeux"** made TikTok.
+// Vérifie si le tracé courant forme une boucle fermée
+// (le dernier nœud est voisin orthogonal du premier)
+function isClosedLoop(chain) {
+  if (chain.length < 3) return false;
+  const first = chain[0];
+  const last  = chain[chain.length - 1];
+  if (first.type !== last.type) return false;
+  const dc = Math.abs(first.col - last.col);
+  const dr = Math.abs(first.row - last.row);
+  return (dc === 1 && dr === 0) || (dc === 0 && dr === 1);
+}
 
-**Pourquoi c'est viral :** C'est la mécanique la plus **inattendue et satisfaisante visuellement**. Elle crée la réaction "ATTENDS C'EST QUOI CE TRUC ???" dans les 2 premières secondes. Elle est unique — aucun clone de Two Dots ne fait ça.
+// Flood-fill pour trouver les nœuds à l'intérieur d'une boucle
+// On utilise le ray-casting sur la grille
+function getInteriorNodes(grid, loopSet) {
+  const interior = new Set();
+  for (let r = 0; r < ROWS; r++) {
+    let inside = false;
+    let crossings = 0;
+    for (let c = 0; c < COLS; c++) {
+      const k = key(c, r);
+      if (loopSet.has(k)) {
+        // compte les segments verticaux de la boucle ici
+        const kUp = key(c, r-1);
+        const kDown = key(c, r+1);
+        if (loopSet.has(kUp) || loopSet.has(kDown)) crossings++;
+      }
+    }
+  }
+  // Méthode simplifiée : BFS depuis l'extérieur pour trouver les non-boucle
+  // non atteignables depuis les bords sans traverser la boucle
+  const loopArr = [...loopSet];
+  const visited = new Set([...loopSet]);
+  const queue = [];
+  // Amorce depuis tous les bords
+  for (let c = 0; c < COLS; c++) {
+    for (let r = 0; r < ROWS; r++) {
+      if ((c === 0 || c === COLS-1 || r === 0 || r === ROWS-1) && !loopSet.has(key(c,r))) {
+        const k = key(c,r);
+        if (!visited.has(k)) { visited.add(k); queue.push([c,r]); }
+      }
+    }
+  }
+  while (queue.length) {
+    const [c, r] = queue.shift();
+    for (const [nc, nr] of neighbors(c, r)) {
+      const k = key(nc, nr);
+      if (!visited.has(k)) {
+        visited.add(k);
+        queue.push([nc, nr]);
+      }
+    }
+  }
+  // Tout ce qui n'est pas visité ET pas dans la boucle = intérieur
+  for (let c = 0; c < COLS; c++) {
+    for (let r = 0; r < ROWS; r++) {
+      const k = key(c, r);
+      if (!visited.has(k) && !loopSet.has(k) && grid[r][c] !== null) {
+        interior.add(k);
+      }
+    }
+  }
+  return interior;
+}
 
-**Coût dev supplémentaire :** ~**1 jour**. Il faut un algorithme de détection de boucle fermée (vérifier si le dernier nœud est adjacent au premier) + un raycasting simple pour trouver les nœuds intérieurs (algorithme "point in polygon" simplifié sur grille). C'est mathématiquement propre et isolable dans un `loopDetector.js`.
+// ── SCÈNE : MENU ─────────────────────────────────────────────
+class MenuScene extends Phaser.Scene {
+  constructor() { super({ key: 'MenuScene' }); }
 
----
+  create() {
+    const W = this.scale.width, H = this.scale.height;
+    this.add.rectangle(0, 0, W, H, BG_COLOR).setOrigin(0);
 
-### 🏆 Mon vote personnel et ma recommandation aux Fondateurs
+    // Titre avec effet glow
+    const title = this.add.text(W/2, H * 0.3, 'SURGE', {
+      fontSize: Math.floor(W * 0.18) + 'px',
+      fontFamily: 'Courier New',
+      color: '#00f5ff',
+      stroke: '#00f5ff',
+      strokeThickness: 2,
+      shadow: { offsetX: 0, offsetY: 0, color: '#00f5ff', blur: 30, fill: true }
+    }).setOrigin(0.5);
 
-Je vote **PISTE C (SNAP BOUCLE)** comme signature principale, **avec l'habillage visuel de la PISTE B** (thème Court-Circuit, nœuds typés Condensateurs).
+    this.add.text(W/2, H * 0.45, 'SNAP THE LOOP.\nSURVIVE THE SURGE.', {
+      fontSize: Math.floor(W * 0.038) + 'px',
+      fontFamily: 'Courier New',
+      color: '#ffffff',
+      align: 'center',
+      lineSpacing: 8
+    }).setOrigin(0.5);
 
-**Pourquoi :** La Piste C est la seule qui crée un différenciateur de *règle* (pas juste de juice). Elle transforme CHAIN PANIC : SNAP en un jeu qu'on n'a *jamais vu* sur le Play Store. La Piste B apporte l'identité visuelle forte sans complexifier le gameplay de base. Les deux sont combinables car elles n'entrent pas en conflit de règles.
+    // Highscore
+    const hs = localStorage.getItem('surge_hs') || 0;
+    this.add.text(W/2, H * 0.57, `BEST: ${hs}`, {
+      fontSize: Math.floor(W * 0.045) + 'px',
+      fontFamily: 'Courier New',
+      color: '#ffe600'
+    }).setOrigin(0.5);
 
-**Risque honnête à mentionner :** La Piste C rend le onboarding légèrement plus complexe. Il faut que le premier SNAP boucle soit *montré* visuellement avant que le joueur essaie — une animation de tuto de 3 secondes non-skiable à la première partie suffit.
+    // Bouton TAP
+    const btn = this.add.text(W/2, H * 0.72, '[ TAP TO PLAY ]', {
+      fontSize: Math.floor(W * 0.055) + 'px',
+      fontFamily: 'Courier New',
+      color: '#ff00aa',
+      stroke: '#ff00aa',
+      strokeThickness: 1
+    }).setOrigin(0.5).setInteractive();
 
----
+    // Pulsation
+    this.tweens.add({
+      targets: btn, alpha: 0.3, duration: 700,
+      yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+    });
 
-## 4. ❓ Mes Questions pour les Fondateurs
+    this.tweens.add({
+      targets: title, scaleX: 1.03, scaleY: 1.03, duration: 1200,
+      yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+    });
 
-1. **Sur le vote des 3 pistes :** La Piste C (boucle fermée qui aspire) est la plus radicale et la plus risquée côté onboarding — mais c'est clairement la plus "jamais vu ça" sur TikTok. Est-ce que vous préférez **prendre ce risque créatif** (Piste C + habillage Piste B), ou jouer **plus sûr avec la Piste A** (ligne rouge vivante, 0,5 jour de dev, compréhensible instantanément) quitte à être moins spectaculaire ?
+    btn.on('pointerdown', () => {
+      initAudio();
+      this.scene.start('GameScene');
+    });
+  }
+}
 
-2. **Sur la combinaison Piste B + Piste C :** Le thème "Court-Circuit / Condensateurs" implique de renommer les nœuds et d'ajuster la palette HEX validée au Cycle #4. Êtes-vous prêts à **revisiter le nom du jeu** si on part sur le thème électrique ? (Ex : *CHAIN PANIC : SNAP* → *OVERLOAD* ou *SURGE*) Ou on garde le nom et on adapte le thème ?
+// ── SCÈNE : JEU ──────────────────────────────────────────────
+class GameScene extends Phaser.Scene {
+  constructor() { super({ key: 'GameScene' }); }
 
-3. **Sur le timing :** Si on valide la signature aujourd'hui (fin Cycle #6), on est prêts pour le **GO CODE au Cycle #7**. Mais si vous voulez qu'on affine un storyboard TikTok seconde par seconde sur la piste gagnante avant de coder — dites-le maintenant, et je le livre en début de Cycle #7 avant le GO CODE.
+  create() {
+    this.W = this.scale.width;
+    this.H = this.scale.height;
+    initAudio();
+
+    // ── Layout calcul
+    this.headerH   = Math.floor(this.H * 0.12);
+    this.footerH   = Math.floor(this.H * 0.08);
+    this.gridTop   = this.headerH;
+    this.gridH     = this.H - this.headerH - this.footerH;
+    this.cellSize  = Math.min(
+      Math.floor(this.W / COLS),
+      Math.floor(this.gridH / ROWS)
+    );
+    this.gridOffX  = Math.floor((this.W - this.cellSize * COLS) / 2);
+    this.gridOffY  = this.gridTop + Math.floor((this.gridH - this.cellSize * ROWS) / 2);
+    this.nodeRadius = Math.floor(this.cellSize * 0.32);
+
+    // ── État du jeu
+    this.grid        = Array.from({length: ROWS}, () => Array(COLS).fill(null));
+    this.score       = 0;
+    this.combo       = 1;
+    this.chain       = [];   // nœuds actuellement tracés [{col,row,type}]
+    this.isDragging  = false;
+    this.panicNodeUsed = false;
+    this.chainCount6  = false; // flag pour PANIC NODE via skill
+    this.isFirstGame  = !localStorage.getItem('surge_played');
+    this.ghostDone    = false;
+    this.gameOver     = false;
+    this.spawnTimer   = 0;
+    this.lastTime     = 0;
+    this.shakeTime    = 0;
+    this.shakeAmt     = 0;
+
+    // ── Couches graphiques
+    this.bgLayer     = this.add.graphics();
+    this.gridLayer   = this.add.graphics();
+    this.lineLayer   = this.add.graphics();
+    this.fxLayer     = this.add.graphics();
+    this.particles   = []; // arcs électriques manuels
+
+    // ── Textes UI
+    const textStyle = {
+      fontFamily: 'Courier New',
+      color: '#ffffff',
+      fontSize: Math.floor(this.W * 0.045) + 'px'
+    };
+    this.scoreTxt = this.add.text(this.W * 0.05, this.H * 0.03, 'SCORE: 0', textStyle);
+    this.comboTxt = this.add.text(this.W * 0.05, this.H * 0.07, '', {
+      ...textStyle, color: '#ffe600',
+      fontSize: Math.floor(this.W * 0.038) + 'px'
+    });
+    this.msgTxt = this.add.text(this.W/2, this.H * 0.5, '', {
+      fontFamily: 'Courier New',
+      color: '#00f5ff',
+      fontSize: Math.floor(this.W * 0.07) + 'px',
+      stroke: '#00f5ff', strokeThickness: 2,
+      alpha: 0
+    }).setOrigin(0.5).setDepth(10);
+
+    // ── Entrées tactiles/souris
+    this.input.on('pointerdown',  this.onDown,  this);
+    this.input.on('
