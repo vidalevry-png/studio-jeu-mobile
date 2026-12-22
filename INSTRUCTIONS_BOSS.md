@@ -221,3 +221,19 @@ Priorité : tout sortir proprement en un seul fichier complet, sans tronquer.
    - Vignette rouge radiale plein écran en texture Canvas (`maxR = Math.hypot(W / 2, H / 2)`, transparence démarrant vers `W * 0.40`) qui pulse en zone de danger.
    - Grille de fond qui pulse discrètement sur les explosions de Vortex.
 
+## Mission Cycle #16 — Tactique, Courbe de difficulté & Rétention (SURGE)
+
+Repars de `docs/index_candidat.html` (ou `index.html` courant) en conservant 6x8, 8 directions, ray-casting, garde-fou `isAnimating` et nettoyage strict de `nodeImages`.
+
+### Mécaniques & addiction à intégrer :
+1. **Nœud Surcharge :** compteur de coups visible ; à 0, applique un malus clair (accélération de poussée ou case bloquée). Éliminable par SNAP ou Vortex.
+2. **Nœud Verrouillé :** non cassable par SNAP simple ; doit être capturé à l'intérieur d'une boucle (Vortex).
+3. **Paliers de difficulté progressifs :**
+   - < 1 500 pts : 3 couleurs, lecture de base.
+   - 1 500–3 500 pts : 4e couleur + apparitions ponctuelles de Surcharges.
+   - 3 500+ pts : Verrous + alternance rafales de poussée et brèves respirations après un Vortex.
+4. **Jauge Overdrive / Surge :** remplie par les boucles ; déclenchable pour geler la poussée quelques secondes contre une contrepartie de rythme ensuite.
+5. **Anticipation tactique & micro-objectif :** preview de boucle affichant le nombre de nœuds intérieurs et les Verrous ciblés + 1 micro-objectif court par run (ex. casser X Verrous / enchaîner X Vortex).
+6. **Hiérarchie de juice :** contraste net entre SNAP sobre et VORTEX/Overdrive (sans bloquer l'input au-delà du garde-fou).
+
+Le niveau de difficulté doit aussi être jouable pour un humain, croissant t / ou variable pour maintenir l'excitation et la récompense
