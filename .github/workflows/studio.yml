@@ -9,8 +9,11 @@ on:
 permissions:
   contents: write
 
-jobs:
+concurrency:
+  group: studio-jeu-mobile
+  cancel-in-progress: false
 
+jobs:
   run-studio:
     runs-on: ubuntu-latest
     steps:
@@ -29,15 +32,26 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          STUDIO_MODE: "dev"
+          QA_PUBLISH_MODE: "test"
         run: python studio.py
 
       - name: Sauvegarder les carnets et le PowerPoint
         run: |
           git config --local user.email "bot@studio-jeu.local"
           git config --local user.name "Studio IA Bot"
-          git add .
-          if ! git diff --quiet || ! git diff --staged --quiet; then
-            git commit -m "Rapport automatique du Studio IA"
-            git pull --rebase --autostash origin main
-            git push
+          git add -A
+          if git diff --staged --quiet; then
+            echo "Aucun changement à sauvegarder."
+            exit 0
           fi
+          git commit -m "Rapport automatique du Studio IA"
+          for i in 1 2 3; do
+            git fetch origin main
+            if git rebase -X theirs origin/main && git push origin HEAD:main; then
+              exit 0
+            fi
+            git rebase --abort || true
+            sleep 3
+          done
+          exit 1
