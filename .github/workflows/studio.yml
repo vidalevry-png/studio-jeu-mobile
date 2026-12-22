@@ -1,0 +1,35 @@
+name: Studio Jeu Mobile Automatique
+
+on:
+  schedule:
+    # 2 fois par jour : 08:00 UTC (9h Paris) et 17:00 UTC (18h Paris)
+    - cron: '0 8,17 * * *'
+  workflow_dispatch:
+
+jobs:
+  run-studio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer les outils
+        run: pip install -r requirements.txt
+
+      - name: Réveiller les 2 agents et générer le PowerPoint
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python studio.py
+
+      - name: Sauvegarder les carnets et le PowerPoint
+        run: |
+          git config --local user.email "bot@studio-jeu.local"
+          git config --local user.name "Studio IA Bot"
+          git add .
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Rapport automatique du Studio IA" && git push)
