@@ -97,3 +97,22 @@ Gardez la base validée (grille 6×8 qui monte, un pouce, 3-5 jours de dev MVP),
 ### Livrables attendus pour ce Cycle #7 :
 - **Agent Game Designer / Tech Lead :** Produis le **MVP jouable complet** dans un **fichier unique autonome `index.html`** (chargeant Phaser 3 via CDN, avec CSS/JS intégrés et sons synthétiques Web Audio API) pour qu'on puisse le lancer et le tester immédiatement sur nos téléphones Android dès aujourd'hui. Assure-toi que la mécanique de **boucle fermée qui aspire l'intérieur** fonctionne proprement et soit visuellement spectaculaire.
 - **Agent Business / Viralité :** Pendant que le Tech Lead code, livre le **storyboard seconde par seconde** de la vidéo promo TikTok (10s) centrée sur la **Boucle qui aspire** + la **grille de playtest (5 critères précis)** que nous remplirons après nos 10 premières parties sur téléphone.
+## Retour Playtest Terrain (V1.0) & Mission Cycle #8 (V1.1)
+
+Nous avons testé physiquement le prototype V1.0 (`index.html`) sur téléphone. Voici le diagnostic brutal :
+- **Ce qui marche :** Le geste au pouce accroche bien, le format 6×8 est lisible.
+- **Le problème bloquant :** En connexions orthogonales strictes avec 4 couleurs aléatoires, **aucune boucle aspirante n'a pu être formée** (il faut 8 nœuds autour d'un centre, probabilité quasi nulle). On se retrouve à ne faire que des petits "3", ce qui manque d'effet addictif et tue notre signature TikTok.
+
+### Nos 4 arbitrages validés pour la V1.1 :
+1. **Diagonales AUTORISÉES :** Connexions dans les 8 directions (un simple losange de 4 nœuds ou une boucle de 5-6 nœuds peut désormais encercler et aspirer des nœuds).
+2. **Démarrage à 3 couleurs + génération intelligente :** La partie démarre avec **3 couleurs** (la 4e couleur n'apparaît qu'à partir de 1 500 pts pour la montée en difficulté). Les nouvelles lignes doivent légèrement favoriser les grappes (clustering) pour créer de vraies opportunités de boucles.
+3. **Appel visuel de boucle :** Dès que le joueur trace 3+ nœuds et peut refermer une boucle, le nœud de départ pulse en or avec un halo clair pour guider l'œil instinctivement.
+4. **Juice & Addictivité :** Vibrations haptiques Android (`navigator.vibrate`), micro-gel (*hitstop* ~70 ms) + flash à la fermeture de boucle, et **jauge de Combo visible** (qui se vide en 3s entre deux SNAPs) pour pousser à enchaîner sans pause.
+
+### Livrables attendus pour ce Cycle #8 :
+- **Agent Business / Viralité (Benchmark & Rétention) :**
+  1. Benchmarke rapidement (avec des exemples concrets de puzzle-games mobiles à succès) l'impact du passage à **3 couleurs + diagonales** sur le rythme de dopamine et la rétention D1.
+  2. Définis les **2 ou 3 déclencheurs d'addiction** qui manquent encore à la boucle actuelle (ex : "near-miss", montée sonore, paliers de combo visuels) et propose un plan de test chiffré pour notre prochain playtest V1.1.
+- **Agent Game Designer / Tech Lead (Code V1.1 complet) :**
+  1. Attention piège technique : avec les diagonales, un BFS orthogonal classique peut fuiter à travers les coins. Utilise un **algorithme Point-in-Polygon (ray-casting)** sur les coordonnées des centres de cellules pour détecter proprement tous les nœuds à l'intérieur d'une boucle (et garde l'onde de choc sur les voisins si la boucle est trop serrée).
+  2. Livre le **fichier unique `index.html` complet (V1.1)** intégrant les 4 arbitrages ci-dessus, prêt à être testé sur Android.
