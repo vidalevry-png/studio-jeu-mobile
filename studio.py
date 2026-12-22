@@ -165,28 +165,7 @@ def main():
     )
     write_file("docs/QUESTIONS_POUR_LE_BOSS.md", questions_doc)
 
-    # Génération du PowerPoint exécutif (5 slides)
-    ppt_prompt = (
-        f"Voici le travail produit lors du Cycle #{cycle} :\n{entree_journal}\n\n"
-        "Résume ce cycle en un PowerPoint exécutif de 5 slides pour les Fondateurs :\n"
-        "Slide 1: Synthèse des recherches web & idées clés\n"
-        "Slide 2: Points d'accord et désaccords du débat\n"
-        "Slide 3: Concept retenu / piste prioritaire\n"
-        "Slide 4: Stratégie Buzz TikTok & Monétisation\n"
-        "Slide 5: Arbitrages attendus des Fondateurs (questions clés)\n"
-        'Réponds UNIQUEMENT en JSON : {"slides": [{"titre": "...", "points": ["...", "...", "..."]}]}'
-    )
-    ppt_json_raw = openai_client.chat.completions.create(
-        model="gpt-4o-mini",
-        response_format={"type": "json_object"},
-        messages=[
-            {"role": "system", "content": "Tu renvoies uniquement un JSON valide avec une clé 'slides'."},
-            {"role": "user", "content": ppt_prompt},
-        ],
-    ).choices[0].message.content
-
-    slides_data = json.loads(ppt_json_raw).get("slides", [])
-    generate_pptx(cycle, slides_data)
+    
 
     state["cycle"] = cycle
     save_state(state)
