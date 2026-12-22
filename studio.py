@@ -73,13 +73,15 @@ def ask_business_agent(prompt):
 def ask_gamedesign_agent(prompt):
     resp = claude_client.messages.create(
         model="claude-sonnet-4-6",
-        max_tokens=1800,
+        max_tokens=6000,
+        thinking={"type": "enabled", "budget_tokens": 4000},
         system=SYSTEM_GAMEDESIGN,
         tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}],
         messages=[{"role": "user", "content": prompt}],
     )
     text_parts = [block.text for block in resp.content if block.type == "text"]
     return "\n".join(text_parts)
+
 
 def generate_pptx(cycle, slides_data):
     prs = Presentation()
