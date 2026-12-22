@@ -307,11 +307,13 @@ def ask_claude(prompt, system_prompt, thinking_budget=CLAUDE_THINKING_DEV, use_w
     }
     if thinking_budget and thinking_budget >= 1024:
         kwargs["thinking"] = {"type": "enabled", "budget_tokens": thinking_budget}
+        
     if use_web_search:
         kwargs["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}]
 
-        with claude_client.messages.stream(**kwargs) as stream:
-            resp = stream.get_final_message()
+    with claude_client.messages.stream(**kwargs) as stream:
+        resp = stream.get_final_message()
+        
     text_parts = [block.text for block in resp.content if block.type == "text"]
     return "\n".join(text_parts), resp.stop_reason
 
