@@ -5480,3 +5480,31 @@ Résumé technique (3 lignes) : Cycle #24 applique la spec chirurgicale DA Néo-
 
 ### Résumé Claude
 **Résumé technique :** Ajout d'un dock Bonus Actifs (3 slots : Purge Couleur, Clean Complet, Frein Thermique) sous la grille sans modifier ses dimensions, de 3 Bonus Auto-déclenchés (Onde de Choc sur PANIC NODE, Survoltage après 3 overdrives, Score ×2 sur 5+ verrous détruits), reset propre de tous les stacks/timers sur `scene.restart()` et `resumeAfterAd()`, bouton JOUER agrandi avec ombre dure décalée Néo-Brutaliste.
+
+
+---
+## Cycle #26 [DEV] (2026-12-22 20:36)
+✅ `index.html` mis à jour automatiquement (syntaxe OK).
+
+### Spec GD (OpenAI)
+*(Modèle GD exécuté : `gpt-4o` | effort=`standard`)*
+*(Fallback : gpt-5 indisponible (NotFoundError: Error code: 404 - The model `gpt-5` has been deprecated, learn more here: https://platform.openai.com/docs/deprecations) ; o3 indisponible (NotFoundError: Error code: 404 - The model `o3` does not exist or you do not have access to it.))*
+
+1. **Règles et Formules Chiffrées :**
+   - Jauge Purge : Remplie toutes les 4 combos.
+   - Jauge Frein : Remplie tous les 2 vortex.
+   - Jauge Clean : Remplie par des verrous libérés ou fissurés.
+   - getPushInterval(score) : Plancher de 3 200 ms.
+
+2. **Affordance Néo-Brutaliste :**
+   - Bordures noires `3px` sur titrages et boutons.
+   - `shadowOffset 4px`, zéro flou sur textes.
+   - Bouton JOUER : Fond `#FF0040`, Texte `#FFFFFF`, Bordure `#000000`.
+
+3. **Hook ?qa=1 et Cas Limites :**
+   - Mode QA (`?qa=1`) : Verrou intact, verrou fissuré, orbe auto-bonus `×2`, SEC-02, bouton dock à 50 % et 100 %.
+   - Gravité : Assurer la reprise correcte.
+   - Reset propre : Sur `scene.restart()` et `resumeAfterAd()` sans fuite timer.
+
+### Résumé Claude
+**Résumé technique :** Ajout des jauges visuelles dock (remplissage bas→haut + particule volante), secteurs SEC-01→SEC-05+ dans le HUD, `getPushInterval` revu avec plancher 3200ms et paliers secteurs, orbes auto-bonus comme nœuds spéciaux sur grille (`nodeBonus`), hook `?qa=1` injectant états représentatifs au démarrage. Reset propre garanti sur `restart()` et `resumeAfterAd()`. Corrections néo-brutalistes (bordures 3px, ombres 4px, bouton JOUER `#FF0040`).

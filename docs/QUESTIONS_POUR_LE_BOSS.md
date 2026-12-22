@@ -1,52 +1,69 @@
-# Rapport Cycle #25 [MODE=dev] (2026-12-22 18:54)
+# Rapport Cycle #26 [MODE=dev] (2026-12-22 20:36)
 
 Copiez-collez ce fichier dans ChatGPT ou Gemini pour piloter le cycle suivant dans `INSTRUCTIONS_BOSS.md`.
 
 
 ---
-## Cycle #25 [MODE=dev] (2026-12-22 18:54)
+## Cycle #26 [MODE=dev] (2026-12-22 20:36)
 
 **Statut build :** ✅ `index.html` mis à jour automatiquement (syntaxe OK).
 **Syntaxe :** OK (HTML + node --check)
 
 ### 1. Spec Game Design (OpenAI)
-### 1. Règles exactes et chiffrées
-- **Bonus Actifs :**
-  - **Purge Couleur :** Gain via chaînage de 6+ ou capture d'un Nœud Vortex. Déclenchement : 1 tap sur le dock. Chaque charge permet de détruire tous les nœuds d'une couleur.
-  - **Clean Complet :** Rare, obtenu via 2 captures consécutives de Nœud Bonus. Vide la grille avec une pause de 1s. Déclenchement: 1 tap sur le dock.
-  - **Frein Thermique :** Acquis lors de chaînes de 8+ ou PANIC NODE activé. Ralentissement de 40% pendant 5s. Déclenchement: 1 tap sur le dock.
-- **Bonus Auto-déclenchés :**
-  - **Onde de Choc :** Activé lors de l'activation d'un PANIC NODE, fissure immédiate des verrous adjacents ou détruit 1 ligne.
-  - **Survoltage :** Initialisé automatiquement après 3 overdrives, chaque SNAP compte double durée : 5s.
-  - **Score ×2 :** Augmentation des points durant 6s après une capture difficile (p. ex., 5+ verrous détruits simultanément).
+*(Modèle GD exécuté : `gpt-4o` | effort=`standard`)*
+*(Fallback : gpt-5 indisponible (NotFoundError: Error code: 404 - The model `gpt-5` has been deprecated, learn more here: https://platform.openai.com/docs/deprecations) ; o3 indisponible (NotFoundError: Error code: 404 - The model `o3` does not exist or you do not have access to it.))*
 
-### 2. Affordance Néo-Brutaliste codable
-- **Bouton 'JOUER':** Taille police: 24px, couleur: #FFFFFF, bordure: #000000 4px, ombre: offset (4px, 4px). 
-- **Grille et orbes:** Bordures noires 3px, aplats couleur (#FFD600 pour PANIC NODE).
-- **HUD/Bonus Dock:** Aplats nets, écrans par couches avec ombre dure (offset 3px).
-  
-### 3. 3 cas limites à sécuriser
-1. **Gravité:** Assurer gravité opérationnelle après activation de Clean Complet. Vérification post-activation pour éviter flottement résiduel.
-2. **Nettoyage HUD/Textes:** Réinitialisation des textes et compteurs bonus après `scene.restart()` et lors de `resumeAfterAd()`, assurant affichage clair sans résidu.
-3. **Reset des Timers:** Garantir la remise à zéro des timers (Frein, Survoltage, Score ×2) sur restart, évitant accumulation ou déface de l’état de partie.
+1. **Règles et Formules Chiffrées :**
+   - Jauge Purge : Remplie toutes les 4 combos.
+   - Jauge Frein : Remplie tous les 2 vortex.
+   - Jauge Clean : Remplie par des verrous libérés ou fissurés.
+   - getPushInterval(score) : Plancher de 3 200 ms.
+
+2. **Affordance Néo-Brutaliste :**
+   - Bordures noires `3px` sur titrages et boutons.
+   - `shadowOffset 4px`, zéro flou sur textes.
+   - Bouton JOUER : Fond `#FF0040`, Texte `#FFFFFF`, Bordure `#000000`.
+
+3. **Hook ?qa=1 et Cas Limites :**
+   - Mode QA (`?qa=1`) : Verrou intact, verrou fissuré, orbe auto-bonus `×2`, SEC-02, bouton dock à 50 % et 100 %.
+   - Gravité : Assurer la reprise correcte.
+   - Reset propre : Sur `scene.restart()` et `resumeAfterAd()` sans fuite timer.
 
 ### 2. Résumé Claude (Dev)
-**Résumé technique :** Ajout d'un dock Bonus Actifs (3 slots : Purge Couleur, Clean Complet, Frein Thermique) sous la grille sans modifier ses dimensions, de 3 Bonus Auto-déclenchés (Onde de Choc sur PANIC NODE, Survoltage après 3 overdrives, Score ×2 sur 5+ verrous détruits), reset propre de tous les stacks/timers sur `scene.restart()` et `resumeAfterAd()`, bouton JOUER agrandi avec ombre dure décalée Néo-Brutaliste.
+**Résumé technique :** Ajout des jauges visuelles dock (remplissage bas→haut + particule volante), secteurs SEC-01→SEC-05+ dans le HUD, `getPushInterval` revu avec plancher 3200ms et paliers secteurs, orbes auto-bonus comme nœuds spéciaux sur grille (`nodeBonus`), hook `?qa=1` injectant états représentatifs au démarrage. Reset propre garanti sur `restart()` et `resumeAfterAd()`. Corrections néo-brutalistes (bordures 3px, ombres 4px, bouton JOUER `#FF0040`).
 
 ### 3. Audit Visuel & UX Mobile (Playwright + OpenAI Vision)
-1. **Note visuelle : 6.5/10**
-   - **Verdict Avant/Après :** Progrès mineurs dans le contraste des boutons, mais peu de changement notable par rapport au cycle précédent.
+*(Modèle Vision exécuté : `gpt-4o` | effort=`standard`)*
+*(Fallback : gpt-5 indisponible (NotFoundError: Error code: 404 - The model `gpt-5` has been deprecated, learn more here: https://platform.openai.com/docs/deprecations) ; o3 indisponible (NotFoundError: Error code: 404 - The model `o3` does not exist or you do not have access to it.))*
 
-2. **Respect du Néo-Brutalisme & Lisibilité 1 seconde :**
-   - Les aplats de couleur sont conformes, mais les bordures noires/sombres sont absentes ou trop discrètes. Elles devraient être de 3 px pour mieux correspondre à la charte.
-   - Le contraste global est correct, mais le bouton "JOUER" pourrait être encore plus percutant. 
-   - Il n'y a pas de chevauchement visible entre le HUD et la grille, cependant, la présence des éléments est à renforcer pour éviter toute confusion.
+### Audit Chirurgical
 
-3. **Top 3 correctifs directement codables :**
-   - **Bordures :** Ajouter une bordure noire de `3px` autour du titre et des boutons pour respecter l’aspect brut.
-   - **Positionner le texte :** Ajuster le `shadowOffset` du texte à `4px` pour créer un effet d'ombre plus audacieux sans flou.
-   - **Couleur fond bouton :** Modifier le bouton "JOUER" en `#FF0040` pour un meilleur contraste et un look plus brutaliste.
+#### 1. Notes Visuelles et Compréhension
+- **Note Visuelle : 7/10** 
+  - Le design du titre est captivant avec des couleurs vives. Toutefois, les orbes n'ont pas de bordures nettes de 3px requises par la charte Néo-Brutalisme.
+- **Note Compréhension : 6/10**
+  - Les éléments de gameplay tels que les bonus et jauges ne sont pas suffisamment explicités pour une compréhension immédiate sans tutoriel.
 
-4. **Alertes runtime :**
-   - Aucune erreur console détectée.
-   - Assurez-vous que le jeu maintient un taux de FPS stable pour éviter toute saccade perceptible par l’utilisateur.
+#### 2. Verdict Avant/Après
+- **Progrès :**
+  - Amélioration notable de l'attrait visuel général, les éléments sont plus colorés et vivants.
+- **Régressions :**
+  - Manque de clarté dans les bordures et les contrastes d'autant plus qu'ils ne suivent pas les lignes directrices strictes du Néo-Brutalisme.
+
+#### 3. Audit Néo-Brutalisme & Ergonomie Pouce
+- **Bordures 3px* : Absentes sur les orbes.
+- **Ombres 4px** : Non perceptibles ou absentes. 
+- **Contraste** : Acceptable sur le texte principal mais moins évident sur les boutons.
+- **Chevauchement** : Le bouton "Jouer" chevauche légèrement les orbes, mais cela ne gêne pas visuellement dans ce cas précis.
+
+#### 4. Top 3 Correctifs Codables
+1. **Bordure Orbes** : Ajouter `strokeThickness: 3` sur chaque orbe.
+2. **Ombres Texte** : Ajouter `shadowOffset: 4px` et utiliser un `shadowColor` plus sombre.
+3. **Contraste Bouton** : Augmenter le contraste via `backgroundColor: #FF0040` pour le bouton “Jouer”.
+
+#### 5. Alertes Runtime
+- **Erreurs Console** : Aucune erreur console détectée.
+- **Performance** : Pas d'indicateur direct de FPS ici, à surveiller si en dessous de 45 FPS avec ces améliorations visuelles ajoutées.
+
+### Conclusion
+Bien qu'il y ait eu des progrès vers un design plus attractif, des ajustements importants sont nécessaires pour être conforme à la charte Néo-Brutalisme. Le produit est propre mais avec des ajustements sur les bordures, ombres, et contraste, le potentiel d'une note supérieure à 8.5/10 est réalisable pour une version prête pour le Play Store.
