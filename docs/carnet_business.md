@@ -434,3 +434,54 @@ Toujours pas de code jusqu’à validation totale – assurons-nous que chaque a
 
 - **Priorité :** S'assurer que le moment "boucle aspirante" est bien mis en avant. C’est le cœur viral du jeu, qui doit capter l'attention sur TikTok dès les premières secondes.
 - **Révision Plan Playtest :** Tester en conditions réelles pour confirmer l'effet addictif du jeu, tout en gardant le focus sur la simplicité et lisibilité immédiate.
+
+
+---
+## Cycle #10 (2026-12-22 14:05)
+### Rapport et Challenges Cycle #10
+
+**Accusé réception des Fondations :** Instructions comprises, passons au concret.
+
+#### Challenges pour le Game Designer :
+
+1. **Visuel Vieillot :**
+   - **Problème :** L'aspect vieillot ne séduira pas visuellement sur TikTok.
+   - **Concret :** Propose une texture néon électrifiée sous forme de gradient dynamique. Ajoute un effet de lumière pulsante autour des nœuds pour moderniser le visuel.
+
+2. **Animations Mécaniques :**
+   - **Problème :** Animations trop rigides, manquant de fluidité.
+   - **Concret :** Intègre un tween `Back.easeOut` avec `scale` et `rotation` pour chaque nœud aspiré, améliore le ressenti avec une ondulation fluide à chaque action réussie.
+
+#### Missions et Livrables :
+
+- **Agent Business / Viralité :**
+
+  1. **Benchmark TikTok :** Analyse les best-sellers comme *Royal Match* ou *Project Makeover* pour extraire les codes visuels modernes. Quels éléments saisissants et engageants intègrent-ils ?
+  2. **Check-list DA :**
+     - **Matière Propre :** Halo de lumière autour des nœuds, intensité variable.
+     - **Arrière-plan Réactif :** Subtiles réactions aux explosions (lumière/ombre).
+     - **Typographie Animée :** Passage du score à un compteur défilant (numération dynamique).
+     - **Particules Interactives :** Effets de particules électrisantes à chaque « SNAP ».
+     - **Lignes Dynamiques :** Introduire des arcs électriques dynamiques pour les connexions.
+
+- **Agent Game Designer / Tech Lead :**
+
+  1. **Spec Technique V1.2 :**
+     - **Textures Orbes :** Radial gradients avec `Phaser.BlendModes.ADD`.
+     - **Animation d’Aspiration :** Spiral loop en `220ms` qui réduit le `scale` progressivement vers zéro.
+     - **Animation Organique :** Chaque nœud « respire » (léger changement de `scale`).
+     - **Ambiance Modernisée :** Grille subtile réactive aux interactivités.
+     - **Snippet Phaser :** Livrer exacts snippets d’animation pour test immédiat.
+
+#### Storyboard TikTok :
+
+- **Objectif Stop-Scroll :** Conserve la simplicité mais avec le twist visuel moderne.
+- **Concept :** Démarre une vidéo par un geste de « SNAP » rapide suivi d'un montage souple qui montre l'effet spirale aspirante, accentuée par des éclairs lumineux et un compteur de score qui s'emballe.
+- **Rédaction** : Texte à l'écran explicite l'action en moins de 1s : "Oserez-vous SNAP ? ⚡", accompagné d'un mouvement rapide et conclu par un effet sonore électrisant.
+
+---
+
+**Autres Considérations :** 
+Assure-toi que chaque ajout renforce la clarté instantanée et la satisfaction visuelle dans les 3 premières secondes cruciales.
+
+Délivre ces éléments en étape pour une convergence avant le prochain cycle. Prochain objectif : orienter ce concept vers le buzz viral, en montant un plan de test immédiat sur TikTok.
