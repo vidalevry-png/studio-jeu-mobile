@@ -37,8 +37,9 @@ jobs:
           STUDIO_MODE: "dev"
           QA_PUBLISH_MODE: "test"
           CLAUDE_MAX_TOKENS: "64000"
-          OPENAI_DESIGN_MODEL: "o3"
-          OPENAI_VISION_MODEL: "gpt-4o"
+          OPENAI_DESIGN_MODEL: "gpt-5"
+          OPENAI_VISION_MODEL: "gpt-5"
+          OPENAI_REASONING_EFFORT: "high"
         run: python studio.py
 
       - name: Sauvegarder les carnets et le PowerPoint
