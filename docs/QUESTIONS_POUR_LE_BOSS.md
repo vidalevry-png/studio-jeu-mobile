@@ -1,68 +1,52 @@
-# Rapport Cycle #24 [MODE=dev] (2026-12-22 18:30)
+# Rapport Cycle #25 [MODE=dev] (2026-12-22 18:54)
 
 Copiez-collez ce fichier dans ChatGPT ou Gemini pour piloter le cycle suivant dans `INSTRUCTIONS_BOSS.md`.
 
 
 ---
-## Cycle #24 [MODE=dev] (2026-12-22 18:30)
+## Cycle #25 [MODE=dev] (2026-12-22 18:54)
 
 **Statut build :** ✅ `index.html` mis à jour automatiquement (syntaxe OK).
 **Syntaxe :** OK (HTML + node --check)
 
 ### 1. Spec Game Design (OpenAI)
-## SPEC CHIRURGICALE POUR INTEGRATION DANS `index.html`
-
 ### 1. Règles exactes et chiffrées
-- **Verrous en 2 temps :**
-  - **Verrouillé → Fissuré :** SNAP 3+ adjacent ou Vortex/explosion réduit de 1 cran.
-  - **Fissuré → Libéré :** Second SNAP/Vortex. Afficher un badge/crénelage orange durant l'état Fissuré.
-- **Bonus actifs :**
-  - **Purge Couleur :** Détruit tous les nœuds de la couleur sélectionnée, déclenche immédiatement la gravité.
-  - **Clean Complet :** Supprime du jeu tous les nœuds visibles, créant une pause de gravité pendant 1 seconde.
-- **Malus temporaires :**
-  - **Re-tassage/Gravité :** Alerte visuelle 0.5s avant de réordonner la grille.
-  - **Rush Tempo :** Double la vitesse de poussée pendant 3 secondes, signalée par un indicateur rouge en HUD.
+- **Bonus Actifs :**
+  - **Purge Couleur :** Gain via chaînage de 6+ ou capture d'un Nœud Vortex. Déclenchement : 1 tap sur le dock. Chaque charge permet de détruire tous les nœuds d'une couleur.
+  - **Clean Complet :** Rare, obtenu via 2 captures consécutives de Nœud Bonus. Vide la grille avec une pause de 1s. Déclenchement: 1 tap sur le dock.
+  - **Frein Thermique :** Acquis lors de chaînes de 8+ ou PANIC NODE activé. Ralentissement de 40% pendant 5s. Déclenchement: 1 tap sur le dock.
+- **Bonus Auto-déclenchés :**
+  - **Onde de Choc :** Activé lors de l'activation d'un PANIC NODE, fissure immédiate des verrous adjacents ou détruit 1 ligne.
+  - **Survoltage :** Initialisé automatiquement après 3 overdrives, chaque SNAP compte double durée : 5s.
+  - **Score ×2 :** Augmentation des points durant 6s après une capture difficile (p. ex., 5+ verrous détruits simultanément).
 
-### 2. Affordance Néo-Brutalisme
-- **Conception visuelle des verrous :** Badge/créneaux orange (Fissuré) et cadenas/gris (Verrouillé) avec bordures nettes et contraste maximal sur le fond.
-- **Feedback tactile et visuel :** Feedback de vibration courte lorsqu'un verrou est libéré ou passé à l'état Fissuré.
-- **UI/HUD :** Inclure des ombres dures décalées sous les textes HUD pour lisibilité immédiate sur mobile. Respecter la palette lime/cobalt/corail pour les accents critiques.
-
-### 3. Cas limites à sécuriser
-- **Gravité post-purge :** Garantir qu'après un Purge Couleur, aucun texte ou étiquette de surcharge ne persiste.
-- **Nettoyage après malus :** Assurer le rétablissement complet à l'état normal pour la gravité et la gestion des nœuds après un Rush Tempo.
-- **Reprise après pub :** Vérifier que la synchronisation des textes d'usure sur les nœuds de surcharge s'effectue correctement après chaque retour de publicité.
-
-Cette spec doit guider Claude Dev pour maintenir l'intégrité et la lisibilité du jeu tout en alignant SURGE avec le style Néo-Brutalisme.
+### 2. Affordance Néo-Brutaliste codable
+- **Bouton 'JOUER':** Taille police: 24px, couleur: #FFFFFF, bordure: #000000 4px, ombre: offset (4px, 4px). 
+- **Grille et orbes:** Bordures noires 3px, aplats couleur (#FFD600 pour PANIC NODE).
+- **HUD/Bonus Dock:** Aplats nets, écrans par couches avec ombre dure (offset 3px).
+  
+### 3. 3 cas limites à sécuriser
+1. **Gravité:** Assurer gravité opérationnelle après activation de Clean Complet. Vérification post-activation pour éviter flottement résiduel.
+2. **Nettoyage HUD/Textes:** Réinitialisation des textes et compteurs bonus après `scene.restart()` et lors de `resumeAfterAd()`, assurant affichage clair sans résidu.
+3. **Reset des Timers:** Garantir la remise à zéro des timers (Frein, Survoltage, Score ×2) sur restart, évitant accumulation ou déface de l’état de partie.
 
 ### 2. Résumé Claude (Dev)
-Résumé technique (3 lignes) : Cycle #24 applique la spec chirurgicale DA Néo-Brutalisme avec verrous 2 temps (fissuré→libéré via badge hachures orange), PANIC NODE limité à 1 par fenêtre de 8 poussées, opacité chaîne diagonale renforcée, `_syncAllOverchargeTexts()` garanti post-gravité, `triggerPurgeColor` sécurisé contre crash grille vide. Code mort supprimé, palette et ombres HUD durcies pour lisibilité mobile immédiate.
+**Résumé technique :** Ajout d'un dock Bonus Actifs (3 slots : Purge Couleur, Clean Complet, Frein Thermique) sous la grille sans modifier ses dimensions, de 3 Bonus Auto-déclenchés (Onde de Choc sur PANIC NODE, Survoltage après 3 overdrives, Score ×2 sur 5+ verrous détruits), reset propre de tous les stacks/timers sur `scene.restart()` et `resumeAfterAd()`, bouton JOUER agrandi avec ombre dure décalée Néo-Brutaliste.
 
 ### 3. Audit Visuel & UX Mobile (Playwright + OpenAI Vision)
-1. **Note visuelle : 7/10**
+1. **Note visuelle : 6.5/10**
+   - **Verdict Avant/Après :** Progrès mineurs dans le contraste des boutons, mais peu de changement notable par rapport au cycle précédent.
 
-   Points forts :
-   - Utilisation audacieuse de couleurs néon qui attirent l'attention.
-   - Style minimaliste efficace pour capter l’essentiel.
+2. **Respect du Néo-Brutalisme & Lisibilité 1 seconde :**
+   - Les aplats de couleur sont conformes, mais les bordures noires/sombres sont absentes ou trop discrètes. Elles devraient être de 3 px pour mieux correspondre à la charte.
+   - Le contraste global est correct, mais le bouton "JOUER" pourrait être encore plus percutant. 
+   - Il n'y a pas de chevauchement visible entre le HUD et la grille, cependant, la présence des éléments est à renforcer pour éviter toute confusion.
 
-   Points faibles :
-   - Aspect un peu trop simple avec un manque de détails qui pourrait faire paraître amateur.
-
-2. **Lisibilité 1 seconde :**
-
-   - **Grille :** Alignement central correct mais un peu prévisible.
-   - **Couleurs :** Contraste suffisant mais le néon peut fatiguer les yeux sur la durée.
-   - **Verrous :** Aucun élément verrouillé visible.
-   - **Compteurs/HUD :** Aucun chevauchement évident remarqué.
-
-3. **Top 3 correctifs visuels/UX concrets :**
-
-   - Augmenter la taille du bouton "JOUER" pour améliorer la tappabilité (suggestion : taille de police 20px).
-   - Ajuster le contraste de la couleur du texte sur bouton pour la rendre plus lisible (par exemple, passer le texte à #FFFFFF).
-   - Ajouter des éléments de design subtils pour éviter la monotonie, comme des gradients légers ou des ombres portées.
+3. **Top 3 correctifs directement codables :**
+   - **Bordures :** Ajouter une bordure noire de `3px` autour du titre et des boutons pour respecter l’aspect brut.
+   - **Positionner le texte :** Ajuster le `shadowOffset` du texte à `4px` pour créer un effet d'ombre plus audacieux sans flou.
+   - **Couleur fond bouton :** Modifier le bouton "JOUER" en `#FF0040` pour un meilleur contraste et un look plus brutaliste.
 
 4. **Alertes runtime :**
-
-   - Aucune erreur console détectée actuellement, mais toujours surveiller lors des tests pour maintenir un bon fonctionnement.
-
-Ces ajustements devraient aider à professionnaliser et dynamiser l'interface tout en conservant l'esprit néo-brutaliste.
+   - Aucune erreur console détectée.
+   - Assurez-vous que le jeu maintient un taux de FPS stable pour éviter toute saccade perceptible par l’utilisateur.

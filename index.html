@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SURGE — V2.0</title>
+<title>SURGE — V2.1</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -29,12 +29,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
 <script>
 // ============================================================================
-// SURGE — V2.0  Cycle #24
-// DA Néo-Brutalisme, verrous 2 temps, PANIC NODE limité (fenêtre 8 poussées),
-// opacité chaîne renforcée, _syncAllOverchargeTexts() garanti, purge sécurisée.
+// SURGE — V2.1  Cycle #25
+// Bonus Hybrides : Actifs stackables (dock compact 3 slots) + Auto-déclenchés
+// DA Néo-Brutalisme renforcé, bouton JOUER agrandi, ombres dures partout.
 // Invariants : 6×8, 8-dirs, ray-casting py+1e-9, 3→4 couleurs @1500,
 // clustering, halo or, near-miss conditionnel, hitstop 70ms, vibrations,
 // combo 3s, game-over overlay + reprise −3 lignes, isAnimating + garde-fou 600ms.
+// Reset complet stacks/timers sur restart() et resumeAfterAd().
 // ============================================================================
 
 // ── PALETTE NÉO-BRUTALISME ───────────────────────────────────
@@ -54,6 +55,13 @@ const PAL = {
   OVERDRIVE:    0x00F5FF,
   WHITE:        0xFFFFFF,
   SHADOW:       0x000000,
+  // Bonus actifs
+  BONUS_PURGE:  0xFF2DAA,
+  BONUS_CLEAN:  0xC8FF00,
+  BONUS_FREIN:  0x00E5FF,
+  // Auto-bonus
+  SURVOLAGE:    0xFFAA00,
+  SCORE2X:      0x00E676,
 };
 
 // ── CONFIG GLOBAL ────────────────────────────────────────────
@@ -80,8 +88,18 @@ const CONFIG = {
   PURGE_COLOR_BONUS_PTS: 80,
   CLEAN_BONUS_PTS:       50,
 
-  // Fenêtre minimale entre deux PANIC NODE (en nombre de poussées)
   PANIC_NODE_MIN_PUSH_WINDOW: 8,
+
+  // Bonus Actifs
+  BONUS_FREIN_DURATION:    5000,
+  BONUS_FREIN_FACTOR:      0.40,
+  BONUS_MAX_STACK:         3,
+
+  // Bonus Auto
+  SURVOLAGE_DURATION:      5000,
+  SURVOLAGE_THRESHOLD:     3,   // 3 overdrives utilisés → Survoltage
+  SCORE2X_DURATION:        6000,
+  SCORE2X_LOCKS_THRESHOLD: 5,   // 5+ verrous détruits simultanément
 
   NODES: [
     { color: 0x00E5FF, hex: '#00E5FF', shape: 'circle',   accentHex: '#00E5FF' },
@@ -90,7 +108,7 @@ const CONFIG = {
     { color: 0xFFAA00, hex: '#FFAA00', shape: 'triangle', accentHex: '#FFAA00' }
   ],
 
-  getPushInterval(score, overdrivePenalty, accelMalusActive) {
+  getPushInterval(score, overdrivePenalty, accelMalusActive, freinActive) {
     let base;
     if      (score < 500)  base = 5000;
     else if (score < 1500) base = 4200;
@@ -99,6 +117,7 @@ const CONFIG = {
     else                   base = 1800;
     let interval = Math.max(1200, base - overdrivePenalty);
     if (accelMalusActive) interval = Math.max(800, Math.floor(interval * (1 - CONFIG.ACCEL_MALUS_FACTOR)));
+    if (freinActive)      interval = Math.floor(interval / (1 - CONFIG.BONUS_FREIN_FACTOR));
     return interval;
   }
 };
@@ -169,6 +188,11 @@ const SFX = {
   purgeColor() { this.tone(660,'sawtooth',0.18,0.20); this.tone(880,'sine',0.22,0.18,0.06); },
   cleanAll()   { [523,659,784,1047,1319].forEach((f,i) => this.tone(f,'sine',0.30,0.22,i*0.04)); },
   accelMalus() { this.tone(200,'square',0.12,0.16); this.tone(150,'sawtooth',0.14,0.14,0.08); },
+  frein()      { this.tone(300,'sine',0.12,0.18); this.tone(240,'sine',0.14,0.14,0.07); },
+  survoltage() { [440,550,660,880].forEach((f,i) => this.tone(f,'sawtooth',0.22,0.18,i*0.04)); },
+  score2x()    { this.tone(880,'sine',0.10,0.20); this.tone(1100,'sine',0.14,0.18,0.06); },
+  ondeChoc()   { this.tone(260,'square',0.16,0.22); this.tone(130,'sawtooth',0.20,0.18,0.08); },
+  bonusGain()  { this.tone(740,'sine',0.08,0.16); this.tone(987,'sine',0.10,0.14,0.05); },
   gameOver() {
     this.tone(220,'sawtooth',0.25,0.22);
     this.tone(165,'sawtooth',0.30,0.20,0.14);
@@ -236,10 +260,9 @@ class BootScene extends Phaser.Scene {
   create() {
     const W = this.scale.width, H = this.scale.height;
 
-    // Fond
     this.add.rectangle(0, 0, W, H, PAL.BG).setOrigin(0);
 
-    // Titre avec ombre dure décalée (Néo-Brutalisme)
+    // Titre avec ombre dure décalée
     const tbW = Math.floor(W * 0.78), tbH = Math.floor(H * 0.18);
     const tbX = (W - tbW) / 2, tbY = H * 0.33;
     this.add.rectangle(tbX + 7, tbY + 7, tbW, tbH, PAL.SHADOW, 1).setOrigin(0);
@@ -258,7 +281,7 @@ class BootScene extends Phaser.Scene {
       color: '#C8FF00'
     }).setOrigin(0.5);
 
-    // Orbes flottants décoratifs
+    // Orbes flottants
     this._floatOrbs = [];
     const orbDefs = [
       { x: W * 0.12, y: H * 0.72, r: 22, col: 0x00E5FF, speed: 0.9 },
@@ -270,17 +293,23 @@ class BootScene extends Phaser.Scene {
     this.orbGfx = this.add.graphics().setDepth(0);
     orbDefs.forEach(o => this._floatOrbs.push({ ...o, baseY: o.y, t: Math.random() * Math.PI * 2 }));
 
-    // Bouton JOUER — ombre dure décalée Néo-Brutalisme
-    const btnW = Math.floor(W * 0.56), btnH = 62;
-    const btnX = (W - btnW) / 2, btnY = H * 0.74;
+    // Bouton JOUER — Néo-Brutalisme renforcé, plus grand
+    const btnW = Math.floor(W * 0.68), btnH = 76;
+    const btnX = (W - btnW) / 2, btnY = H * 0.72;
+    // Ombre dure décalée offset (6,6)
     this.add.rectangle(btnX + 6, btnY + 6, btnW, btnH, PAL.SHADOW, 1).setOrigin(0);
     const btnBg = this.add.rectangle(btnX, btnY, btnW, btnH, PAL.ACCENT_COR, 1)
       .setOrigin(0).setInteractive({ useHandCursor: true });
+    // Bordure noire épaisse
+    this.add.rectangle(btnX, btnY, btnW, btnH, 0, 0)
+      .setOrigin(0).setStrokeStyle(4, PAL.SHADOW, 1.0);
     const btnTxt = this.add.text(btnX + btnW / 2, btnY + btnH / 2, '▶  JOUER', {
       fontFamily: '"Segoe UI", system-ui, sans-serif',
       fontStyle: 'bold',
-      fontSize: Math.floor(W * 0.056) + 'px',
-      color: '#FFFFFF'
+      fontSize: Math.floor(W * 0.072) + 'px',
+      color: '#FFFFFF',
+      stroke: '#000000',
+      strokeThickness: 4
     }).setOrigin(0.5).setDepth(2);
 
     this.tweens.add({
@@ -327,16 +356,18 @@ class GameScene extends Phaser.Scene {
     this.W = this.scale.width;
     this.H = this.scale.height;
 
-    this.headerH = Math.floor(this.H * 0.14);
-    this.footerH = Math.floor(this.H * 0.09);
-    const availH = this.H - this.headerH - this.footerH;
-    const availW = this.W * 0.94;
-    this.cellSize = Math.floor(Math.min(availW / CONFIG.COLS, availH / CONFIG.ROWS));
-    this.gridW    = this.cellSize * CONFIG.COLS;
-    this.gridH    = this.cellSize * CONFIG.ROWS;
-    this.gridX    = Math.floor((this.W - this.gridW) / 2);
-    this.gridY    = this.headerH + Math.floor((availH - this.gridH) / 2);
-    this.nodeR    = Math.floor(this.cellSize * 0.36);
+    // La zone dock bonus prend 54px sous la grille et reste HORS de la grille 6×8
+    this.headerH   = Math.floor(this.H * 0.14);
+    this.dockH     = 54;
+    this.footerH   = Math.floor(this.H * 0.09) + this.dockH;
+    const availH   = this.H - this.headerH - this.footerH;
+    const availW   = this.W * 0.94;
+    this.cellSize  = Math.floor(Math.min(availW / CONFIG.COLS, availH / CONFIG.ROWS));
+    this.gridW     = this.cellSize * CONFIG.COLS;
+    this.gridH     = this.cellSize * CONFIG.ROWS;
+    this.gridX     = Math.floor((this.W - this.gridW) / 2);
+    this.gridY     = this.headerH + Math.floor((availH - this.gridH) / 2);
+    this.nodeR     = Math.floor(this.cellSize * 0.36);
 
     this.nodeBaseScale = 1.0;
 
@@ -370,9 +401,7 @@ class GameScene extends Phaser.Scene {
     this.continueUsed = false;
     this.emergencyPanicUsed = false;
 
-    // PANIC NODE : compteur de poussées depuis le dernier spawn
     this.pushCountSinceLastPanic = 0;
-
     this.pushElapsed = 0;
     this.hitstopTimer = 0;
     this.dangerPulse = 0;
@@ -394,6 +423,19 @@ class GameScene extends Phaser.Scene {
     this.accelMalusTimer = 0;
     this.accelMalusActive = false;
 
+    // ── Bonus Actifs (stacks) ──
+    this.bonusStacks = { purge: 0, clean: 0, frein: 0 };
+    this.freinActive = false;
+    this.freinTimer  = 0;
+
+    // ── Bonus Auto ──
+    this.survoltageActive = false;
+    this.survoltageTimer  = 0;
+    this.score2xActive    = false;
+    this.score2xTimer     = 0;
+    // Compteurs pour déclenchements auto
+    this._overdriveCountForSurvoltage = 0;
+
     this.particles = [];
     this.arcs = [];
     this._overchargeTexts = new Map();
@@ -407,6 +449,7 @@ class GameScene extends Phaser.Scene {
 
     this.drawStaticBackground();
     this.createHUD();
+    this.createBonusDock();
     this.initStartingGrid();
     this.pickNewObjective();
 
@@ -442,22 +485,18 @@ class GameScene extends Phaser.Scene {
     g.fillStyle(PAL.BG, 1);
     g.fillRect(0, 0, this.W, this.H);
 
-    // Ombre dure décalée Néo-Brutalisme
     g.fillStyle(PAL.SHADOW, 0.90);
     g.fillRoundedRect(this.gridX + 7, this.gridY + 7, this.gridW, this.gridH, 8);
 
     g.fillStyle(PAL.GRID_BG, 1);
     g.fillRoundedRect(this.gridX, this.gridY, this.gridW, this.gridH, 8);
 
-    // Bordure lime épaisse (aplat Néo-Brutalisme)
     g.lineStyle(4, PAL.ACCENT_LIME, 1.0);
     g.strokeRoundedRect(this.gridX, this.gridY, this.gridW, this.gridH, 8);
 
-    // Zone danger (haut de grille)
     g.fillStyle(0x1E0A14, 0.72);
     g.fillRect(this.gridX + 2, this.gridY + 2, this.gridW - 4, this.cellSize - 2);
 
-    // Lignes de grille
     g.lineStyle(1, PAL.GRID_LINE, 0.70);
     for (let c = 1; c < CONFIG.COLS; c++) {
       const x = this.gridX + c * this.cellSize;
@@ -469,11 +508,10 @@ class GameScene extends Phaser.Scene {
     }
   }
 
-  // ── HUD — Néo-Brutalisme avec ombres dures ───────────────
+  // ── HUD — Néo-Brutalisme ─────────────────────────────────
   createHUD() {
     const W = this.W, hH = this.headerH;
 
-    // Score avec ombre dure décalée
     this.scoreShadow = this.add.text(this.gridX + 4, hH * 0.08 + 4, '0', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.090) + 'px', color: '#000000'
@@ -488,7 +526,6 @@ class GameScene extends Phaser.Scene {
       fontSize: Math.floor(W * 0.032) + 'px', color: '#3A4060'
     });
 
-    // Combo avec ombre dure
     this.comboShadow = this.add.text(this.gridX + this.gridW + 4, hH * 0.14 + 4, '', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.055) + 'px', color: '#000000'
@@ -505,27 +542,27 @@ class GameScene extends Phaser.Scene {
     this._comboBarX = this.gridX + this.gridW - barW;
     this._comboBarY = hH * 0.78;
 
-    // Jauge Overdrive
-    const odY = this.gridY + this.gridH + 36;
-    this.add.rectangle(this.gridX + 4, odY + 4, this.gridW, 12, PAL.SHADOW, 1).setOrigin(0, 0.5);
-    this.odBarBg   = this.add.rectangle(this.gridX, odY, this.gridW, 12, PAL.GRID_LINE, 1).setOrigin(0, 0.5);
-    this.odBarFill = this.add.rectangle(this.gridX, odY, 2, 12, PAL.OVERDRIVE, 1).setOrigin(0, 0.5);
-    this.add.rectangle(this.gridX, odY, this.gridW, 12, 0, 0)
+    // Jauge Overdrive — positionnée juste sous la grille, au-dessus du dock
+    const odY = this.gridY + this.gridH + 18;
+    this.add.rectangle(this.gridX + 4, odY + 4, this.gridW, 10, PAL.SHADOW, 1).setOrigin(0, 0.5);
+    this.odBarBg   = this.add.rectangle(this.gridX, odY, this.gridW, 10, PAL.GRID_LINE, 1).setOrigin(0, 0.5);
+    this.odBarFill = this.add.rectangle(this.gridX, odY, 2, 10, PAL.OVERDRIVE, 1).setOrigin(0, 0.5);
+    this.add.rectangle(this.gridX, odY, this.gridW, 10, 0, 0)
       .setOrigin(0, 0.5).setStrokeStyle(1.5, PAL.OVERDRIVE, 0.35);
 
-    this.odLabel = this.add.text(this.gridX, odY - 18, 'OVERDRIVE', {
+    this.odLabel = this.add.text(this.gridX, odY - 16, 'OVERDRIVE', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
-      fontSize: Math.floor(W * 0.027) + 'px', color: '#00F5FF'
+      fontSize: Math.floor(W * 0.025) + 'px', color: '#00F5FF'
     }).setAlpha(0.55);
 
-    const btnW2 = Math.floor(this.gridW * 0.35), btnH2 = 28;
+    const btnW2 = Math.floor(this.gridW * 0.35), btnH2 = 24;
     const btnX2 = this.gridX + this.gridW - btnW2;
     this.add.rectangle(btnX2 + 4, odY - btnH2 / 2 + 4, btnW2, btnH2, PAL.SHADOW, 1).setOrigin(0);
     this.odBtn = this.add.rectangle(btnX2, odY - btnH2 / 2, btnW2, btnH2, PAL.ACCENT_COR, 0.15)
       .setOrigin(0).setInteractive({ useHandCursor: true });
     this.odBtnTxt = this.add.text(btnX2 + btnW2 / 2, odY, 'SURGE ⚡', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
-      fontSize: Math.floor(W * 0.026) + 'px', color: '#FF4D6D'
+      fontSize: Math.floor(W * 0.024) + 'px', color: '#FF4D6D'
     }).setOrigin(0.5).setAlpha(0.42);
     this.odBtn.on('pointerdown', () => {
       if (!this.odTooltipShown) { this.odTooltipShown = true; this._showOdTooltip(); }
@@ -533,10 +570,10 @@ class GameScene extends Phaser.Scene {
     });
 
     // Barre de poussée
-    const pbY = this.gridY + this.gridH + 16;
-    this.add.rectangle(this.gridX + 4, pbY + 4, this.gridW, 8, PAL.SHADOW, 1).setOrigin(0, 0.5);
-    this.pushBarBg   = this.add.rectangle(this.gridX, pbY, this.gridW, 8, PAL.GRID_LINE, 1).setOrigin(0, 0.5);
-    this.pushBarFill = this.add.rectangle(this.gridX, pbY, 0, 8, PAL.ACCENT_COB, 1).setOrigin(0, 0.5);
+    const pbY = this.gridY + this.gridH + 8;
+    this.add.rectangle(this.gridX + 4, pbY + 4, this.gridW, 6, PAL.SHADOW, 1).setOrigin(0, 0.5);
+    this.pushBarBg   = this.add.rectangle(this.gridX, pbY, this.gridW, 6, PAL.GRID_LINE, 1).setOrigin(0, 0.5);
+    this.pushBarFill = this.add.rectangle(this.gridX, pbY, 0, 6, PAL.ACCENT_COB, 1).setOrigin(0, 0.5);
 
     // Label zone danger
     this.dangerLabel = this.add.text(
@@ -561,7 +598,7 @@ class GameScene extends Phaser.Scene {
       fontSize: Math.floor(W * 0.029) + 'px', color: '#3A4060', align: 'center'
     }).setOrigin(0.5).setDepth(10);
 
-    // Info bloqueurs — fond aplat Néo-Brutalisme
+    // Info bloqueurs
     this.lockedInfoText = this.add.text(W / 2, this.gridY + this.gridH * 0.28, '', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.036) + 'px', color: '#8888FF',
@@ -577,12 +614,18 @@ class GameScene extends Phaser.Scene {
       backgroundColor: '#0A0B10E8', padding: { x: 12, y: 6 }
     }).setOrigin(0.5).setDepth(24).setAlpha(0);
 
-    // Vignette rouge danger (texture Canvas radiale)
+    // Label auto-bonus (Survoltage / Score×2)
+    this.autoBonusLabel = this.add.text(W / 2, this.gridY + this.gridH * 0.07, '', {
+      fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
+      fontSize: Math.floor(W * 0.040) + 'px', color: '#FFAA00',
+      stroke: '#0A0B10', strokeThickness: 6, align: 'center',
+      backgroundColor: '#0A0B10F0', padding: { x: 14, y: 8 }
+    }).setOrigin(0.5).setDepth(25).setAlpha(0);
+
     this._makeVignetteTexture();
     this.vignetteImg = this.add.image(0, 0, 'vignette_tex')
       .setOrigin(0).setAlpha(0).setDepth(23);
 
-    // Grille de fond pulsation explosion
     this._gridPulse = 0;
     this._gridPulseGfx = this.add.graphics().setDepth(1);
   }
@@ -611,6 +654,218 @@ class GameScene extends Phaser.Scene {
       .setColor('#00F5FF').setAlpha(1);
     this.tweens.killTweensOf(this.lockedInfoText);
     this.tweens.add({ targets: this.lockedInfoText, alpha: 0, duration: 400, delay: 2200 });
+  }
+
+  // ── DOCK BONUS ACTIFS — compact, sous la grille ──────────
+  createBonusDock() {
+    const dockY = this.gridY + this.gridH + 36;
+    const slotW = Math.floor(this.gridW / 3) - 6;
+    const slotH = this.dockH - 8;
+    const slotDefs = [
+      { key: 'purge', label: '🎨 PURGE',  color: PAL.BONUS_PURGE,  hexCol: '#FF2DAA' },
+      { key: 'clean', label: '✨ CLEAN',  color: PAL.BONUS_CLEAN,  hexCol: '#C8FF00' },
+      { key: 'frein', label: '❄ FREIN',   color: PAL.BONUS_FREIN,  hexCol: '#00E5FF' },
+    ];
+
+    this._dockSlots = {};
+
+    slotDefs.forEach((def, i) => {
+      const sx = this.gridX + i * (slotW + 6);
+      const sy = dockY;
+
+      // Ombre dure décalée Néo-Brutalisme
+      this.add.rectangle(sx + 4, sy + 4, slotW, slotH, PAL.SHADOW, 1).setOrigin(0).setDepth(13);
+
+      const bg = this.add.rectangle(sx, sy, slotW, slotH, PAL.GRID_BG, 1)
+        .setOrigin(0).setDepth(13);
+      this.add.rectangle(sx, sy, slotW, slotH, 0, 0)
+        .setOrigin(0).setStrokeStyle(3, def.color, 1.0).setDepth(14);
+
+      const lbl = this.add.text(sx + slotW / 2, sy + slotH * 0.34, def.label, {
+        fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
+        fontSize: Math.floor(this.W * 0.028) + 'px', color: def.hexCol,
+        stroke: '#000000', strokeThickness: 3
+      }).setOrigin(0.5).setDepth(15);
+
+      const cntTxt = this.add.text(sx + slotW / 2, sy + slotH * 0.72, '×0', {
+        fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
+        fontSize: Math.floor(this.W * 0.032) + 'px', color: '#FFFFFF',
+        stroke: '#000000', strokeThickness: 4
+      }).setOrigin(0.5).setDepth(15);
+
+      // Zone interactive (1 tap au pouce)
+      bg.setInteractive({ useHandCursor: true });
+      bg.on('pointerdown', () => this._activateBonus(def.key));
+
+      this._dockSlots[def.key] = { bg, lbl, cntTxt, def };
+    });
+
+    // Timer Frein thermique
+    this.freinTimerText = this.add.text(
+      this.gridX + this.gridW / 2,
+      this.gridY + this.gridH * 0.21,
+      '', {
+        fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
+        fontSize: Math.floor(this.W * 0.038) + 'px', color: '#00E5FF',
+        stroke: '#000000', strokeThickness: 5, align: 'center',
+        backgroundColor: '#0A0B10F0', padding: { x: 12, y: 6 }
+      }
+    ).setOrigin(0.5).setDepth(25).setAlpha(0);
+
+    this._updateDockHUD();
+  }
+
+  _updateDockHUD() {
+    if (!this._dockSlots) return;
+    for (const [key, slot] of Object.entries(this._dockSlots)) {
+      const count = this.bonusStacks[key] || 0;
+      slot.cntTxt.setText(`×${count}`);
+      const hasStack = count > 0;
+      const isFreinOn = key === 'frein' && this.freinActive;
+      slot.bg.setFillStyle(
+        hasStack ? slot.def.color : PAL.GRID_BG,
+        hasStack ? 0.18 : 1
+      );
+      slot.lbl.setAlpha(hasStack ? 1.0 : 0.38);
+      slot.cntTxt.setAlpha(hasStack ? 1.0 : 0.38);
+      if (isFreinOn) {
+        slot.lbl.setColor('#00FFFF');
+        slot.cntTxt.setColor('#00FFFF');
+      } else {
+        slot.lbl.setColor(slot.def.hexCol);
+        slot.cntTxt.setColor('#FFFFFF');
+      }
+    }
+  }
+
+  _activateBonus(key) {
+    if (this.isGameOver || this.isAnimating) return;
+    SFX.init();
+    if (this.bonusStacks[key] <= 0) {
+      this.spawnFloatingText(this.W / 2, this.gridY + this.gridH * 0.5, 'PAS DE CHARGE !', '#FF4D6D');
+      return;
+    }
+    switch (key) {
+      case 'purge': this._activatePurgeBonus(); break;
+      case 'clean': this.triggerCleanAll();     break;
+      case 'frein': this._activateFrein();      break;
+    }
+  }
+
+  _activatePurgeBonus() {
+    // Choisit automatiquement la couleur la plus présente pour simplifier l'UX mobile
+    const counts = new Array(CONFIG.NODES.length).fill(0);
+    for (let r = 0; r < CONFIG.ROWS; r++)
+      for (let c = 0; c < CONFIG.COLS; c++) {
+        const n = this.grid[r][c];
+        if (n && !n.isLocked && !n.isPanic) counts[n.type]++;
+      }
+    let best = -1, bestCount = 0;
+    for (let i = 0; i < this.activeColorCount; i++) {
+      if (counts[i] > bestCount) { bestCount = counts[i]; best = i; }
+    }
+    if (best === -1) {
+      this.spawnFloatingText(this.W / 2, this.gridY + this.gridH / 2, 'AUCUN NŒUD !', '#FF4D6D');
+      return;
+    }
+    this.bonusStacks.purge = Math.max(0, this.bonusStacks.purge - 1);
+    this.triggerPurgeColor(best);
+    this._updateDockHUD();
+  }
+
+  _activateFrein() {
+    this.bonusStacks.frein = Math.max(0, this.bonusStacks.frein - 1);
+    this.freinActive = true;
+    this.freinTimer  = CONFIG.BONUS_FREIN_DURATION;
+    SFX.frein(); vibrate([20, 10, 30]);
+    this.showBanner('❄ FREIN THERMIQUE\nPoussée −40 % (5s)', '#00E5FF');
+    this.freinTimerText.setText('❄ FREIN 5.0s').setAlpha(1);
+    this._updateDockHUD();
+  }
+
+  // ── GAINS DE BONUS ACTIFS (appelés depuis la logique jeu) ─
+  _grantBonus(key, reason) {
+    if (this.bonusStacks[key] >= CONFIG.BONUS_MAX_STACK) return;
+    this.bonusStacks[key]++;
+    SFX.bonusGain();
+    const labels = { purge: '🎨 PURGE +1', clean: '✨ CLEAN +1', frein: '❄ FREIN +1' };
+    this.spawnFloatingText(this.W / 2, this.gridY + this.gridH * 0.42,
+      labels[key] + (reason ? `\n${reason}` : ''), '#FFFFFF');
+    this._updateDockHUD();
+  }
+
+  // ── AUTO-BONUS : SURVOLTAGE ───────────────────────────────
+  _triggerSurvoltage() {
+    if (this.survoltageActive) return;
+    this.survoltageActive = true;
+    this.survoltageTimer  = CONFIG.SURVOLAGE_DURATION;
+    SFX.survoltage(); vibrate([30, 15, 50, 15, 70]);
+    this.cameras.main.flash(180, 255, 170, 0, false);
+    this.showBanner('⚡ SURVOLTAGE !\nSNAP ×2 (5s)', '#FFAA00');
+    this._showAutoBonusLabel('⚡ SURVOLTAGE ×2  5s', '#FFAA00');
+  }
+
+  // ── AUTO-BONUS : SCORE ×2 ─────────────────────────────────
+  _triggerScore2x() {
+    if (this.score2xActive) {
+      this.score2xTimer = CONFIG.SCORE2X_DURATION; // renouveler
+      return;
+    }
+    this.score2xActive = true;
+    this.score2xTimer  = CONFIG.SCORE2X_DURATION;
+    SFX.score2x(); vibrate([20, 10, 20, 10, 40]);
+    this.cameras.main.flash(140, 0, 230, 120, false);
+    this.showBanner('💚 SCORE ×2 !\n6 secondes', '#00E676');
+    this._showAutoBonusLabel('💚 SCORE ×2  6s', '#00E676');
+  }
+
+  // ── AUTO-BONUS : ONDE DE CHOC ─────────────────────────────
+  _triggerOndeChoc(panicNode) {
+    SFX.ondeChoc(); vibrate([40, 20, 60]);
+    this.cameras.main.flash(120, 100, 200, 255, false);
+    this.cameras.main.shake(200, 0.012);
+    // Fissure ou détruit les verrous adjacents
+    let affected = 0;
+    if (panicNode) {
+      const neighbors = getNeighbors8(panicNode.col, panicNode.row);
+      const tempSet = new Set();
+      for (const [nc, nr] of neighbors) {
+        const nb = this.grid[nr][nc];
+        if (!nb) continue;
+        if (nb.isLocked) {
+          this._hitLockedNode(nb, tempSet);
+          affected++;
+        } else if (!nb.isPanic) {
+          this._removeOverchargeText(nb);
+          this.spawnBurst(nb.x, nb.y, CONFIG.NODES[nb.type].color, 7, null);
+          this.grid[nr][nc] = null;
+          affected++;
+        }
+      }
+    }
+    // Si rien d'adjacent, détruit la ligne du bas
+    if (affected === 0) {
+      for (let c = 0; c < CONFIG.COLS; c++) {
+        const n = this.grid[CONFIG.ROWS - 1][c];
+        if (n && !n.isLocked) {
+          this._removeOverchargeText(n);
+          this.spawnBurst(n.x, n.y, n.isPanic ? PAL.GOLD : CONFIG.NODES[n.type].color, 7, null);
+          this.grid[CONFIG.ROWS - 1][c] = null;
+          affected++;
+        }
+      }
+    }
+    this.spawnFloatingText(this.W / 2, this.gridY + this.gridH * 0.5,
+      `💥 ONDE DE CHOC ×${affected}`, '#00E5FF');
+    this.applyGravity();
+    this.updateHUD();
+  }
+
+  _showAutoBonusLabel(txt, color) {
+    this.autoBonusLabel.setText(txt).setColor(color).setAlpha(1);
+    this.tweens.killTweensOf(this.autoBonusLabel);
+    this.tweens.add({ targets: this.autoBonusLabel, alpha: 0, duration: 400,
+      delay: Math.max(CONFIG.SURVOLAGE_DURATION, CONFIG.SCORE2X_DURATION) - 500 });
   }
 
   // ── MICRO-OBJECTIF ───────────────────────────────────────
@@ -740,7 +995,6 @@ class GameScene extends Phaser.Scene {
     const last = this.chain[this.chain.length - 1];
     if (node === last) return;
 
-    // Retour arrière
     if (this.chain.length >= 2 && node === this.chain[this.chain.length - 2]) {
       this.chain.pop();
       this.isLoopClosed = false;
@@ -749,7 +1003,6 @@ class GameScene extends Phaser.Scene {
       return;
     }
 
-    // Fermeture boucle
     if (this.chain.length >= 4 && node === this.chain[0] && isAdjacent8(last, node)) {
       if (!this.isLoopClosed) { this.isLoopClosed = true; SFX.loopReady(); vibrate(18); }
       return;
@@ -831,7 +1084,6 @@ class GameScene extends Phaser.Scene {
           suckedCount++;
         }
       }
-      // Onde de choc si boucle trop serrée
       if (suckedCount === 0 && interior.length === 0) {
         for (const n of chainNodes)
           for (const [nc, nr] of getNeighbors8(n.col, n.row)) {
@@ -841,7 +1093,6 @@ class GameScene extends Phaser.Scene {
       }
     }
 
-    // SNAP simple : impacte verrous adjacents d'1 cran
     if (!isLoop) {
       for (const n of chainNodes) {
         for (const [nc, nr] of getNeighbors8(n.col, n.row)) {
@@ -853,12 +1104,10 @@ class GameScene extends Phaser.Scene {
       }
     }
 
-    // Exclure verrous encore verrouillés
     for (const n of [...toClear]) {
       if (n.isLocked) toClear.delete(n);
     }
 
-    // Surcharges dans la chaîne
     const toActuallyRemove = new Set();
     for (const n of toClear) {
       if (chainNodes.includes(n) && n.isOvercharge) {
@@ -881,13 +1130,11 @@ class GameScene extends Phaser.Scene {
     let lockedInClear = 0;
     for (const n of toActuallyRemove) { if (n.isLocked) lockedInClear++; }
 
-    // Barycentre
     let cx = 0, cy = 0;
     toActuallyRemove.forEach(n => { cx += n.x; cy += n.y; });
     if (toActuallyRemove.size > 0) { cx /= toActuallyRemove.size; cy /= toActuallyRemove.size; }
     else { cx = chainNodes[0].x; cy = chainNodes[0].y; }
 
-    // Combo
     if (this.comboTimer > 0) {
       this.combo = Math.min(this.combo + 1, 8);
     } else {
@@ -898,11 +1145,15 @@ class GameScene extends Phaser.Scene {
     if (isLoop) { this.loopStreak++; this.loopsClosedRun++; }
     if (chainNodes.length > this.longestChain) this.longestChain = chainNodes.length;
 
-    // Score
+    // Score de base
     const basePts   = chainNodes.length * 25 + suckedCount * 55 + lockedInClear * 80;
     const loopMult  = isLoop ? 2.0 : 1.0;
     const comboMult = 1 + (this.combo - 1) * 0.25;
-    const gained    = Math.round(basePts * loopMult * comboMult);
+    // Survoltage double les compteurs de SNAP (toActuallyRemove.size)
+    const survoltMult = this.survoltageActive ? 2.0 : 1.0;
+    // Score ×2 si actif
+    const score2Mult  = this.score2xActive ? 2.0 : 1.0;
+    let gained = Math.round(basePts * loopMult * comboMult * survoltMult * score2Mult);
     this.score += gained;
     if (toActuallyRemove.size > this.maxClearedRun) this.maxClearedRun = toActuallyRemove.size;
     if (isLoop && toActuallyRemove.size >= 6) this.bigVortexDone = true;
@@ -919,6 +1170,19 @@ class GameScene extends Phaser.Scene {
     if (this.activeColorCount === 3 && this.score >= CONFIG.FOURTH_COLOR_SCORE) {
       this.activeColorCount = 4;
       this.showBanner('⚡ 4e COULEUR\nDÉBLOQUÉE !', '#FFAA00');
+    }
+
+    // ── Gains de bonus actifs ──
+    // Chaîne 6+ → Purge
+    if (chainNodes.length >= 6) this._grantBonus('purge', 'Chaîne 6+');
+    // Chaîne 8+ → Frein
+    if (chainNodes.length >= 8) this._grantBonus('frein', 'Chaîne 8+');
+    // Vortex 6+ → Purge supplémentaire
+    if (isLoop && toActuallyRemove.size >= 6) this._grantBonus('purge', 'Vortex 6+');
+
+    // ── Score ×2 auto : 5+ verrous détruits simultanément ──
+    if (lockedInClear >= CONFIG.SCORE2X_LOCKS_THRESHOLD) {
+      this._triggerScore2x();
     }
 
     // ── Aspiration Vortex (220ms) ──
@@ -971,7 +1235,6 @@ class GameScene extends Phaser.Scene {
       });
 
     } else {
-      // SNAP simple
       toActuallyRemove.forEach(n => {
         const col = n.isPanic ? PAL.GOLD : CONFIG.NODES[n.type].color;
         this.spawnBurst(n.x, n.y, col, 6, null);
@@ -1024,6 +1287,7 @@ class GameScene extends Phaser.Scene {
     }
 
     this.applyGravity();
+    // Chaîne 6+ → spawn PANIC NODE si conditions remplies
     if (chainNodes.length >= 6) this.spawnPanicStar();
     this.checkObjective();
     this.updateHUD();
@@ -1083,7 +1347,6 @@ class GameScene extends Phaser.Scene {
         const n = this.grid[r][c];
         if (n && n.isOvercharge) this._syncOverchargeText(n);
       }
-    // Nettoyer les orphelins
     for (const [node, txt] of this._overchargeTexts) {
       if (!node.isOvercharge || this.grid[node.row][node.col] !== node) {
         txt.destroy();
@@ -1092,12 +1355,9 @@ class GameScene extends Phaser.Scene {
     }
   }
 
-  // ── PANIC STAR — fenêtre minimale 8 poussées ─────────────
+  // ── PANIC STAR ───────────────────────────────────────────
   spawnPanicStar() {
-    // Vérifier la fenêtre minimale entre deux PANIC NODEs
     if (this.pushCountSinceLastPanic < CONFIG.PANIC_NODE_MIN_PUSH_WINDOW) return;
-
-    // Vérifier qu'il n'y a pas déjà un PANIC NODE actif
     for (let r = 0; r < CONFIG.ROWS; r++)
       for (let c = 0; c < CONFIG.COLS; c++)
         if (this.grid[r][c] && this.grid[r][c].isPanic) return;
@@ -1116,6 +1376,12 @@ class GameScene extends Phaser.Scene {
     SFX.panicSpawn(); vibrate(60);
     this.spawnBurst(pick.x, pick.y, PAL.GOLD, 14, null);
     this.spawnFloatingText(pick.x, pick.y - 20, '★ PANIC NODE!', '#FFD600');
+
+    // Auto-bonus : Onde de choc lors de l'activation d'un PANIC NODE
+    this._triggerOndeChoc(pick);
+
+    // Gain bonus Frein via PANIC NODE
+    this._grantBonus('frein', 'PANIC NODE!');
   }
 
   // ── OVERDRIVE ────────────────────────────────────────────
@@ -1125,15 +1391,24 @@ class GameScene extends Phaser.Scene {
     this.overdriveActive = true;
     this.overdriveTimer  = CONFIG.OVERDRIVE_DURATION;
     this.overdriveUsed++;
+    this._overdriveCountForSurvoltage++;
     SFX.overdriveTrigger(); vibrate([40, 15, 40, 15, 70]);
     this.cameras.main.flash(200, 0, 245, 255, false);
     this.showBanner('⚡ OVERDRIVE !\nPoussée gelée 3.5s', '#00F5FF');
+
+    // Gain bonus Clean via 2 overdrives consécutifs (simulé ici avec le compteur total)
+    if (this.overdriveUsed % 2 === 0) this._grantBonus('clean', '2 Overdrives!');
+
+    // Auto : Survoltage après 3 overdrives
+    if (this._overdriveCountForSurvoltage >= CONFIG.SURVOLAGE_THRESHOLD) {
+      this._overdriveCountForSurvoltage = 0;
+      this._triggerSurvoltage();
+    }
   }
 
   // ── BONUS : PURGE COULEUR ─────────────────────────────────
   triggerPurgeColor(targetType) {
     if (this.isGameOver || this.isAnimating) return;
-    // Sécurité : vérifier que targetType est valide
     if (targetType < 0 || targetType >= CONFIG.NODES.length) return;
 
     const toPurge = [];
@@ -1156,6 +1431,10 @@ class GameScene extends Phaser.Scene {
       this.spawnBurst(n.x, n.y, col, 10, null);
       pts += CONFIG.PURGE_COLOR_BONUS_PTS;
     }
+    // Survoltage double le score de purge
+    if (this.survoltageActive) pts *= 2;
+    // Score ×2 si actif
+    if (this.score2xActive) pts *= 2;
     this.score += pts;
     this.cameras.main.flash(120, 255, 180, 0, false);
     this.cameras.main.shake(160, 0.010);
@@ -1172,6 +1451,7 @@ class GameScene extends Phaser.Scene {
   // ── BONUS : CLEAN COMPLET ─────────────────────────────────
   triggerCleanAll() {
     if (this.isGameOver || this.isAnimating) return;
+    this.bonusStacks.clean = Math.max(0, this.bonusStacks.clean - 1);
     SFX.cleanAll(); vibrate([50, 20, 80, 20, 60]);
     this.cameras.main.flash(260, 200, 255, 50, false);
     this.cameras.main.shake(280, 0.020);
@@ -1186,10 +1466,12 @@ class GameScene extends Phaser.Scene {
           pts += CONFIG.CLEAN_BONUS_PTS;
         }
       }
+    if (this.score2xActive) pts *= 2;
     this.score += pts;
     this._triggerGridPulse();
     this.showBanner(`⚡ CLEAN TOTAL\n+${pts} pts`, '#C8FF00');
     this.pushElapsed = 0;
+    // Gravité pour s'assurer qu'aucun nœud ne flotte après Clean Complet
     this.applyGravity();
     this.updateHUD();
     this.inDanger = false;
@@ -1197,6 +1479,7 @@ class GameScene extends Phaser.Scene {
       this.bestScore = this.score;
       localStorage.setItem('surge_best', String(this.bestScore));
     }
+    this._updateDockHUD();
   }
 
   // ── MALUS : ACCÉLÉRATION TEMPORAIRE ──────────────────────
@@ -1219,7 +1502,6 @@ class GameScene extends Phaser.Scene {
     for (let c = 0; c < CONFIG.COLS - 1; c++)
       for (let r = 0; r < CONFIG.ROWS; r++) this.grid[r][c] = this.grid[r][c + 1];
     for (let r = 0; r < CONFIG.ROWS; r++) this.grid[r][CONFIG.COLS - 1] = tempCol[r];
-
     for (let r = 0; r < CONFIG.ROWS; r++)
       for (let c = 0; c < CONFIG.COLS; c++) {
         const n = this.grid[r][c];
@@ -1288,7 +1570,6 @@ class GameScene extends Phaser.Scene {
     this.shiftRowsUp();
     SFX.pushRow(); vibrate(12);
 
-    // Compteur pour la fenêtre PANIC NODE
     this.pushCountSinceLastPanic++;
 
     let filled = 0, highestRow = CONFIG.ROWS, hasPanic = false;
@@ -1316,7 +1597,6 @@ class GameScene extends Phaser.Scene {
   }
 
   shiftRowsUp() {
-    // Nettoyer tous les textes Surcharge avant le shift
     for (const [, txt] of this._overchargeTexts) txt.destroy();
     this._overchargeTexts.clear();
 
@@ -1363,7 +1643,6 @@ class GameScene extends Phaser.Scene {
     this.overlayGroup = this.add.container(0, 0).setDepth(50);
     const bg = this.add.rectangle(0, 0, W, H, PAL.BG, 0.94).setOrigin(0).setInteractive();
 
-    // Titre — ombre dure décalée Néo-Brutalisme
     const tbW = Math.floor(W * 0.80), tbH = Math.floor(H * 0.11);
     const tbX = (W - tbW) / 2, tbY = H * 0.18;
     const tbShad = this.add.rectangle(tbX + 7, tbY + 7, tbW, tbH, PAL.SHADOW, 1).setOrigin(0);
@@ -1453,6 +1732,19 @@ class GameScene extends Phaser.Scene {
     this.accelMalusActive   = false;
     this.accelMalusTimer    = 0;
 
+    // Reset bonus timers
+    this.freinActive        = false;
+    this.freinTimer         = 0;
+    this.survoltageActive   = false;
+    this.survoltageTimer    = 0;
+    this.score2xActive      = false;
+    this.score2xTimer       = 0;
+
+    // Reset textes HUD bonus
+    if (this.freinTimerText)  this.freinTimerText.setAlpha(0).setText('');
+    if (this.autoBonusLabel)  this.autoBonusLabel.setAlpha(0).setText('');
+    if (this.accelLabel)      this.accelLabel.setAlpha(0).setText('');
+
     // Nettoyage strict de tous les textes Surcharge
     for (const [, txt] of this._overchargeTexts) txt.destroy();
     this._overchargeTexts.clear();
@@ -1473,6 +1765,7 @@ class GameScene extends Phaser.Scene {
     this.inDanger = false;
     SFX.panicSpawn();
     this.showBanner('⚡ REPRISE !', '#00E676');
+    this._updateDockHUD();
   }
 
   // ── EFFETS VISUELS ───────────────────────────────────────
@@ -1541,7 +1834,7 @@ class GameScene extends Phaser.Scene {
     if (this.hitstopTimer > 0) { this.hitstopTimer -= delta; return; }
     const dt = delta / 1000;
 
-    // Score défilant — interpolé dans update(), zéro setInterval
+    // Score défilant
     if (this.displayScore < this.score) {
       this.displayScore = Math.min(
         this.score,
@@ -1564,6 +1857,58 @@ class GameScene extends Phaser.Scene {
       this.overdrivePenaltyMs = Math.max(0, this.overdrivePenaltyMs - delta);
     }
 
+    // Frein thermique timer
+    if (this.freinActive) {
+      this.freinTimer -= delta;
+      if (this.freinTimer <= 0) {
+        this.freinActive = false;
+        this.freinTimer  = 0;
+        this.freinTimerText.setAlpha(0).setText('');
+        this._updateDockHUD();
+        this.showBanner('FIN FREIN THERMIQUE', '#00E5FF');
+      } else {
+        const sec = (this.freinTimer / 1000).toFixed(1);
+        this.freinTimerText.setText(`❄ FREIN ${sec}s`).setAlpha(1);
+      }
+    }
+
+    // Survoltage timer
+    if (this.survoltageActive) {
+      this.survoltageTimer -= delta;
+      if (this.survoltageTimer <= 0) {
+        this.survoltageActive = false;
+        this.survoltageTimer  = 0;
+        this.showBanner('FIN SURVOLTAGE', '#FFAA00');
+        if (!this.score2xActive) {
+          this.tweens.killTweensOf(this.autoBonusLabel);
+          this.autoBonusLabel.setAlpha(0);
+        }
+      }
+    }
+
+    // Score ×2 timer
+    if (this.score2xActive) {
+      this.score2xTimer -= delta;
+      if (this.score2xTimer <= 0) {
+        this.score2xActive = false;
+        this.score2xTimer  = 0;
+        this.showBanner('FIN SCORE ×2', '#00E676');
+        if (!this.survoltageActive) {
+          this.tweens.killTweensOf(this.autoBonusLabel);
+          this.autoBonusLabel.setAlpha(0);
+        }
+      }
+    }
+
+    // Label auto-bonus en cours (mise à jour dynamique)
+    if (this.survoltageActive || this.score2xActive) {
+      let txt = '';
+      if (this.survoltageActive) txt += `⚡ SURV. ${(this.survoltageTimer/1000).toFixed(1)}s  `;
+      if (this.score2xActive)    txt += `💚 ×2 ${(this.score2xTimer/1000).toFixed(1)}s`;
+      const col = this.survoltageActive ? '#FFAA00' : '#00E676';
+      this.autoBonusLabel.setText(txt.trim()).setColor(col).setAlpha(1);
+    }
+
     // Malus accélération
     if (this.accelMalusActive) {
       this.accelMalusTimer -= delta;
@@ -1574,14 +1919,15 @@ class GameScene extends Phaser.Scene {
       }
     }
 
-    // Poussée temporelle
+    // Poussée temporelle — Frein thermique ralentit de 40%
     if (!this.isGameOver && !this.ghostActive && !this.isAnimating && !this.overdriveActive) {
-      const interval = CONFIG.getPushInterval(this.score, this.overdrivePenaltyMs, this.accelMalusActive);
+      const interval = CONFIG.getPushInterval(
+        this.score, this.overdrivePenaltyMs, this.accelMalusActive, this.freinActive);
       this.pushElapsed += delta;
       const ratio = Math.min(this.pushElapsed / interval, 1);
       this.pushBarFill.width = this.gridW * ratio;
-      this.pushBarFill.fillColor = this.accelMalusActive ? PAL.OVERCHARGE
-        : (this.inDanger ? PAL.DANGER : PAL.ACCENT_COB);
+      this.pushBarFill.fillColor = this.freinActive ? PAL.BONUS_FREIN
+        : (this.accelMalusActive ? PAL.OVERCHARGE : (this.inDanger ? PAL.DANGER : PAL.ACCENT_COB));
       if (this.pushElapsed >= interval) { this.pushElapsed = 0; this.pushNewRow(); }
     } else if (this.overdriveActive) {
       this.pushBarFill.fillColor = PAL.OVERDRIVE;
@@ -1602,7 +1948,6 @@ class GameScene extends Phaser.Scene {
         this.comboBarBg.fillStyle(PAL.GRID_LINE, 1);
         this.comboBarBg.fillRect(bX, bY - 4, bW, 8);
         const fillW = bW * (this.comboTimer / CONFIG.COMBO_DURATION);
-        // Ombre dure décalée Néo-Brutalisme sur la barre combo
         this.comboBarFg.fillStyle(PAL.SHADOW, 0.6);
         this.comboBarFg.fillRect(bX + 2, bY + 3, fillW, 8);
         this.comboBarFg.fillStyle(PAL.GOLD, 1);
@@ -1682,7 +2027,6 @@ class GameScene extends Phaser.Scene {
 
     const bx = interior.reduce((s, n) => s + n.x, 0) / interior.length;
     const by = interior.reduce((s, n) => s + n.y, 0) / interior.length;
-    // Nombre de nœuds intérieurs + indicateur verrous
     const lockCount = interior.filter(n => n.isLocked).length;
     g.fillStyle(PAL.GOLD, 0.90);
     g.fillCircle(bx, by, 13);
@@ -1697,7 +2041,6 @@ class GameScene extends Phaser.Scene {
     const g = this.nodeGfx;
     g.clear();
 
-    // Ligne de danger
     const dangerY     = this.gridY + this.cellSize * CONFIG.DANGER_ROW;
     const dangerAlpha = this.inDanger
       ? (0.5 + 0.5 * Math.abs(Math.sin(this.dangerPulse)))
@@ -1713,7 +2056,6 @@ class GameScene extends Phaser.Scene {
 
     this.dangerLabel.setAlpha(this.inDanger ? dangerAlpha : 0.45);
 
-    // Near-miss
     if (this.nearMissNode && this.nearMissTimer > 0) {
       const a = this.nearMissTimer / 700;
       g.lineStyle(4, PAL.DANGER, a);
@@ -1731,13 +2073,11 @@ class GameScene extends Phaser.Scene {
         const selected    = this.chain.includes(node);
         const isStartHint = this.chain.length >= 3 && node === this.chain[0];
 
-        // Shake Verrou refusé
         let shakeOffsetX = 0;
         if (this.lockedShakeNode === node && this.lockedShakeTimer > 0) {
           shakeOffsetX = Math.sin(this.lockedShakePhase * 1.8) * 5 * (this.lockedShakeTimer / 320);
         }
 
-        // Respiration organique — baseScale = 1.0
         const bs = this.nodeBaseScale;
         let radius = this.nodeR * bs * (selected ? 1.13 : 1.0);
         if (!selected && !node.isPanic) {
@@ -1754,7 +2094,6 @@ class GameScene extends Phaser.Scene {
         const nx = node.x + shakeOffsetX;
         const ny = node.y;
 
-        // Halo nœud de départ (or pulsant)
         if (isStartHint) {
           const pulse = bs * (1.38 + 0.16 * Math.sin(time * 0.015));
           g.fillStyle(PAL.SHADOW, 0.45);
@@ -1764,7 +2103,6 @@ class GameScene extends Phaser.Scene {
           g.lineStyle(canCloseLoop ? 4.5 : 2.5, PAL.GOLD, canCloseLoop ? 1.0 : 0.65);
           g.strokeCircle(nx, ny, this.nodeR * pulse);
         } else {
-          // Ombre dure décalée Néo-Brutalisme sur chaque nœud
           g.fillStyle(PAL.SHADOW, 0.55);
           g.fillCircle(nx + 3, ny + 3, radius * 1.3);
           g.fillStyle(baseColor, selected ? 0.35 : 0.14);
@@ -1783,7 +2121,6 @@ class GameScene extends Phaser.Scene {
       }
     }
 
-    // Sync positions textes Surcharge
     for (const [node, txt] of this._overchargeTexts) {
       txt.setPosition(node.x + this.nodeR * 0.72, node.y - this.nodeR * 0.72);
     }
@@ -1793,7 +2130,6 @@ class GameScene extends Phaser.Scene {
 
   // ── DESSIN FORMES — Néo-Brutalisme aplats francs ─────────
   drawShape(g, shape, x, y, r, color, selected) {
-    // Ombre décalée aplat sombre
     g.fillStyle(PAL.SHADOW, 0.70);
     if (shape === 'circle') {
       g.fillCircle(x + 3, y + 3, r * 0.88);
@@ -1815,15 +2151,12 @@ class GameScene extends Phaser.Scene {
       ], true);
     }
 
-    // Aplat de couleur franc
     g.fillStyle(color, selected ? 1 : 0.95);
-    // Bordure nette et sombre (Néo-Brutalisme)
     g.lineStyle(3, PAL.SHADOW, selected ? 1.0 : 0.80);
 
     if (shape === 'circle') {
       g.fillCircle(x, y, r * 0.88);
       g.strokeCircle(x, y, r * 0.88);
-      // Reflet gloss interne
       g.fillStyle(PAL.WHITE, 0.28);
       g.fillCircle(x - r * 0.26, y - r * 0.28, r * 0.26);
     } else if (shape === 'square') {
@@ -1851,7 +2184,6 @@ class GameScene extends Phaser.Scene {
   }
 
   drawStar(g, cx, cy, spikes, outerR, innerR, color) {
-    // Ombre décalée
     g.fillStyle(PAL.SHADOW, 0.70);
     const pts0 = [];
     let rot0 = -Math.PI / 2;
@@ -1876,15 +2208,12 @@ class GameScene extends Phaser.Scene {
     g.strokePoints(pts, true);
   }
 
-  // Nœud Surcharge : forme colorée + anneau orange clignotant + badge éclair
   drawOvercharge(g, node, x, y, r, selected, time) {
     this.drawShape(g, CONFIG.NODES[node.type].shape, x, y, r, CONFIG.NODES[node.type].color, selected);
     const flicker = 0.72 + 0.28 * Math.abs(Math.sin(time * 0.008));
     const isLow   = node.overchargeCount <= 1;
-    // Anneau externe clignotant — aplat franc Néo-Brutalisme
     g.lineStyle(4, isLow ? PAL.DANGER : PAL.OVERCHARGE, flicker);
     g.strokeCircle(x, y, r * 1.28);
-    // Badge éclair
     g.fillStyle(isLow ? PAL.DANGER : PAL.OVERCHARGE, 0.95);
     const bSize = r * 0.28;
     g.fillTriangle(
@@ -1899,16 +2228,12 @@ class GameScene extends Phaser.Scene {
     );
   }
 
-  // Nœud Verrouillé : forme colorée + cadenas + hachures orange si fissuré
-  // Affordance lisible en 1 seconde (spec DA Néo-Brutalisme)
   drawLocked(g, node, x, y, r, selected) {
-    // Dessine la forme originale (couleur d'origine conservée)
     this.drawShape(g, CONFIG.NODES[node.type].shape, x, y, r, CONFIG.NODES[node.type].color, selected);
 
     const isCracked = node.lockedCrans <= 1;
     const lkColor   = isCracked ? PAL.LOCKED_CRACK : PAL.LOCKED;
 
-    // Corps du cadenas — aplat sombre avec bordure nette
     g.fillStyle(PAL.SHADOW, 0.75);
     g.fillRoundedRect(x - r * 0.44 + 3, y - r * 0.14 + 3, r * 0.88, r * 0.68, 5);
     g.fillStyle(isCracked ? 0x1A0A00 : 0x0A0A1A, 0.88);
@@ -1916,32 +2241,27 @@ class GameScene extends Phaser.Scene {
     g.lineStyle(3, lkColor, 1.0);
     g.strokeRoundedRect(x - r * 0.44, y - r * 0.14, r * 0.88, r * 0.68, 5);
 
-    // Anse du cadenas
     g.lineStyle(3, lkColor, 1.0);
     g.beginPath();
     g.arc(x, y - r * 0.14, r * 0.30, Math.PI, 0, false);
     g.strokePath();
 
-    // Rond intérieur
     g.fillStyle(lkColor, 0.95);
     g.fillCircle(x, y + r * 0.14, r * 0.13);
 
     if (isCracked) {
-      // Hachures orange vives — affordance fissuré très distincte
       g.lineStyle(2.5, PAL.LOCKED_CRACK, 1.0);
       g.lineBetween(x - r * 0.22, y - r * 0.32, x + r * 0.12, y + r * 0.22);
       g.lineBetween(x + r * 0.06, y - r * 0.30, x - r * 0.12, y + r * 0.20);
-      // Bordure externe orange pour accentuer l'état fissuré
       g.lineStyle(2, PAL.LOCKED_CRACK, 0.60);
       g.strokeCircle(x, y, r * 1.22);
     } else {
-      // Barre grise — état verrouillé intact
       g.lineStyle(2.5, lkColor, 0.55);
       g.lineBetween(x - r * 0.20, y + r * 0.44, x + r * 0.20, y + r * 0.44);
     }
   }
 
-  // ── RENDU CHAÎNE — opacité renforcée pour diagonales ─────
+  // ── RENDU CHAÎNE ─────────────────────────────────────────
   renderChain() {
     const g = this.lineGfx;
     g.clear();
@@ -1950,15 +2270,12 @@ class GameScene extends Phaser.Scene {
       ? PAL.ACCENT_LIME
       : (this.chainColor !== null ? CONFIG.NODES[this.chainColor].color : PAL.GOLD);
 
-    // Couche 1 : ombre décalée épaisse (Néo-Brutalisme)
     g.lineStyle(this.isLoopClosed ? 18 : 14, PAL.SHADOW, 0.55);
     this.strokeChainPath(g, this.isLoopClosed, 3, 3);
 
-    // Couche 2 : halo coloré renforcé (opacité 0.55 au lieu de 0.28)
     g.lineStyle(this.isLoopClosed ? 14 : 10, col, 0.55);
     this.strokeChainPath(g, this.isLoopClosed, 0, 0);
 
-    // Couche 3 : ligne blanche centrale nette
     g.lineStyle(this.isLoopClosed ? 5.5 : 4, PAL.WHITE, 1.0);
     this.strokeChainPath(g, this.isLoopClosed, 0, 0);
   }

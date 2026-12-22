@@ -5451,3 +5451,32 @@ Cette spec doit guider Claude Dev pour maintenir l'intégrité et la lisibilité
 
 ### Résumé Claude
 Résumé technique (3 lignes) : Cycle #24 applique la spec chirurgicale DA Néo-Brutalisme avec verrous 2 temps (fissuré→libéré via badge hachures orange), PANIC NODE limité à 1 par fenêtre de 8 poussées, opacité chaîne diagonale renforcée, `_syncAllOverchargeTexts()` garanti post-gravité, `triggerPurgeColor` sécurisé contre crash grille vide. Code mort supprimé, palette et ombres HUD durcies pour lisibilité mobile immédiate.
+
+
+---
+## Cycle #25 [DEV] (2026-12-22 18:54)
+✅ `index.html` mis à jour automatiquement (syntaxe OK).
+
+### Spec GD (OpenAI)
+### 1. Règles exactes et chiffrées
+- **Bonus Actifs :**
+  - **Purge Couleur :** Gain via chaînage de 6+ ou capture d'un Nœud Vortex. Déclenchement : 1 tap sur le dock. Chaque charge permet de détruire tous les nœuds d'une couleur.
+  - **Clean Complet :** Rare, obtenu via 2 captures consécutives de Nœud Bonus. Vide la grille avec une pause de 1s. Déclenchement: 1 tap sur le dock.
+  - **Frein Thermique :** Acquis lors de chaînes de 8+ ou PANIC NODE activé. Ralentissement de 40% pendant 5s. Déclenchement: 1 tap sur le dock.
+- **Bonus Auto-déclenchés :**
+  - **Onde de Choc :** Activé lors de l'activation d'un PANIC NODE, fissure immédiate des verrous adjacents ou détruit 1 ligne.
+  - **Survoltage :** Initialisé automatiquement après 3 overdrives, chaque SNAP compte double durée : 5s.
+  - **Score ×2 :** Augmentation des points durant 6s après une capture difficile (p. ex., 5+ verrous détruits simultanément).
+
+### 2. Affordance Néo-Brutaliste codable
+- **Bouton 'JOUER':** Taille police: 24px, couleur: #FFFFFF, bordure: #000000 4px, ombre: offset (4px, 4px). 
+- **Grille et orbes:** Bordures noires 3px, aplats couleur (#FFD600 pour PANIC NODE).
+- **HUD/Bonus Dock:** Aplats nets, écrans par couches avec ombre dure (offset 3px).
+  
+### 3. 3 cas limites à sécuriser
+1. **Gravité:** Assurer gravité opérationnelle après activation de Clean Complet. Vérification post-activation pour éviter flottement résiduel.
+2. **Nettoyage HUD/Textes:** Réinitialisation des textes et compteurs bonus après `scene.restart()` et lors de `resumeAfterAd()`, assurant affichage clair sans résidu.
+3. **Reset des Timers:** Garantir la remise à zéro des timers (Frein, Survoltage, Score ×2) sur restart, évitant accumulation ou déface de l’état de partie.
+
+### Résumé Claude
+**Résumé technique :** Ajout d'un dock Bonus Actifs (3 slots : Purge Couleur, Clean Complet, Frein Thermique) sous la grille sans modifier ses dimensions, de 3 Bonus Auto-déclenchés (Onde de Choc sur PANIC NODE, Survoltage après 3 overdrives, Score ×2 sur 5+ verrous détruits), reset propre de tous les stacks/timers sur `scene.restart()` et `resumeAfterAd()`, bouton JOUER agrandi avec ombre dure décalée Néo-Brutaliste.
