@@ -1,44 +1,21 @@
-# Rapport QA — Cycle #17 (2026-12-22 15:30)
+# Rapport QA — Cycle #18 (2026-12-22 15:52)
 
-🛑 `index.html` conservé intact (non écrasé). Candidat rejeté sauvegardé dans `docs/index_candidat.html` pour inspection.
+⚠️ `index.html` mis à jour en MODE TEST (syntaxe OK, 3 remarque(s) QA ignorée(s)).
 
 ### Audit QA OpenAI — Passe #1
 - **Verdict QA :** `A_CORRIGER`
 - **Vérification syntaxe (`node --check`) :** OK (HTML + node --check)
-- **Résumé :** Le build est fonctionnel mais présente quelques problèmes critiques avec les états d'animation et les sprites orphelins. Quelques ajustements mineurs sont également nécessaires pour améliorer l'expérience graphique.
+- **Résumé :** Le code a des erreurs majeures nécessitant correction pour les textures et le cycle d'animation. Code fonctionnel, mais avec des problèmes clairs qui doivent être réglés.
 
 #### Bugs bloquants
-1. **`makeVortex`** — Verrou isAnimating non relâché correctement *(Correctif : Assurez-vous d'appeler 'isAnimating = false' dans le 'onComplete' de chaque tween ou ajoutez un garde-fou temporel.)*
-2. **`Map synchronization`** — Sprites orphelins possible dans nodeImages *(Correctif : Vérifiez et nettoyez nodeImages lors de 'applyGravity', 'shiftRowsUp' et 'resumeAfterAd'.)*
+1. **`initialisation Phaser`** — Erreur due à l'absence de méthode `addRenderTexture`. *(Correctif : Utiliser `textures.addCanvas` pour ajouter et créer la texture du canvas.)*
+2. **`vortex animation`** — Entrées non verrouillées pendant l'animation de spirale. *(Correctif : Appliquer et relâcher un verrou `this.isAnimating` pendant l'animation pour bloquer les actions utilisateurs inattendues.)*
+3. **`map synchronisation`** — Sprites orphelins potentiels dans `shiftRowsUp`, `applyGravity`, et `resumeAfterAd`. *(Correctif : Vérifier et nettoyer la structure de données après chaque opération.)*
 
 #### Points mineurs
-1. **`drawStar`** — Lignes du star finies plates *(Suggestion : Utiliser un 'strokePath()' correct avec un épaisseur suffisante.)*
-2. **`specialNodes rendering`** — Label d'overload caché *(Suggestion : Assurez-vous que le label d'overload est visible au-dessus des autres éléments graphiques.)*
+1. **`canvas taille et rendering`** — Textures peuvent apparaître floues sans un `setDisplaySize` correct. *(Suggestion : Garder les tailles de canvas doublées et utiliser `setDisplaySize` avec `baseScale` ajusté.)*
 
 #### Propositions d'équilibrage
 | Paramètre | Actuel | Proposé | Raison |
 |---|---|---|---|
-| `getPushInterval()` | 3500 | 3000 | Pour une montée en tension plus rapide et palpable au joueur. |
-
----
-
-### Audit QA OpenAI — Passe #2
-- **Verdict QA :** `A_CORRIGER`
-- **Vérification syntaxe (`node --check`) :** OK (HTML + node --check)
-- **Résumé :** Plusieurs problèmes de performance et de logique à résoudre. Besoin d'améliorer certains mécanismes de feedback visuels et de gameplay.
-
-#### Bugs bloquants
-1. **`GameScene.create`** — La double échelle n'est pas correctement appliquée aux tweens et animations. *(Correctif : Stocke `baseScale = displaySize / (size * 2)` et utilise partout `baseScale` pour les animations de scale.)*
-2. **`makeVignetteTexture`** — La vignette rouge devient invisible car l'opacité ne démarre pas assez tôt. *(Correctif : Dans la vignette, commence le dégradé transparent vers W * 0.40 et monte l'opacité rouge jusqu'à maxR.)*
-3. **`GameScene._resolveChain`** — Aspiration des nœuds orphelins laissée incomplète lors de l'aspiration vortex. *(Correctif : Assure un nettoyage complet de `nodeImages` et vérifie que `isAnimating` est relâché correctement dans `onComplete`.)*
-4. **`GameScene.updateHUD`** — Le score doit défiler proprement et pas instamment. *(Correctif : Interpole `displayScore` vers `score` dans `update()` sans utiliser `setInterval`.)*
-
-#### Points mineurs
-1. **`Respiration organique`** — Respiration gérée avec tweens infinis. *(Suggestion : Utilise `Math.sin` pour une respiration subtile dans `update()` sans tweens infinis.)*
-2. **`BOOT Scene`** — Textures d'orbes inutilisées depuis `BootScene`. *(Suggestion : Réutiliser les textures des orbes pour économiser la mémoire et le temps de chargement.)*
-
-#### Propositions d'équilibrage
-| Paramètre | Actuel | Proposé | Raison |
-|---|---|---|---|
-| `getPushInterval` | score < 500 ? 5200 | score < 500 ? 4800 | Accélération initiale pour augmenter la tension dès le début. |
-| `loop multiplier` | 2.2 | 2.0 | Réduit légèrement le bonus de boucle pour équilibrer le jeu. |
+| `getPushInterval` | 1600 ms | 1800 ms | Offrir une meilleure montée en difficulté en retardant légèrement la poussée des rangées à haut score. |

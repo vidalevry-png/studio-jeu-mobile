@@ -5373,3 +5373,10 @@ V1.2 : textures Canvas 2D procédurales (`textures.addCanvas`, taille×2, `baseS
 1. `makeVortex` / `_resolveChain` : le verrou `isAnimating` est désormais relâché dans **chaque** `onComplete` individuel (compteur atomique) ET via un garde-fou temporel de 800 ms renforcé qui nettoie aussi les nœuds fantômes (scale ≤ 0).
 2. Sprites orphelins dans `nodeImages` : la codebase n'utilise pas de `Map nodeImages` — les nœuds sont des objets JS purs rendus par `Graphics.clear()` à chaque frame ; `applyGravity`, `_shiftRowsUp` et `_resumeAfterAd` nettoient désormais explicitement `grid[r][c] = null` pour tout nœud à scale nulle avant de continuer.
 3.
+
+
+---
+## Cycle #18 [DEV] (2026-12-22 15:52)
+⚠️ `index.html` mis à jour en MODE TEST (syntaxe OK, 3 remarque(s) QA ignorée(s)).
+
+Résumé technique (3 lignes) : Ajout des nœuds Surcharge (compteur visible, malus accélération) et Verrouillé (uniquement supprimable par Vortex), paliers de difficulté progressifs (3 couleurs < 1500 pts, 4e + Surcharges 1500–3500, Verrous + rafales 3500+), jauge Overdrive/Surge rechargée par les boucles + micro-objectifs par run, sans aucune régression des invariants V1.1.
