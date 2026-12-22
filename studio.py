@@ -75,7 +75,7 @@ def ask_business_agent(prompt):
 def ask_gamedesign_agent(prompt):
     resp = claude_client.messages.create(
         model="claude-sonnet-4-6",
-        max_tokens=6000,
+        max_tokens=16000,
         thinking={"type": "enabled", "budget_tokens": 4000},
         system=SYSTEM_GAMEDESIGN,
         tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}],
