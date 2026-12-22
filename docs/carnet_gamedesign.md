@@ -5417,3 +5417,37 @@ Verrous 2 temps (verrouillé→fissuré→libéré via SNAP/Vortex), bonus Purge
 🛑 `index.html` conservé intact (aucun bloc HTML complet exploitable).
 
 Résumé technique (3 lignes) : Corrections QA #22 intégrées : opacité chaîne diagonale augmentée, `_syncAllOverchargeTexts` garanti après chaque `applyGravity`, `triggerPurgeColor` sécurisé avec détermination explicite de la couleur cible. Verrous fissurés plus contrastés (hachures oranges denses + bordure clignotante). Fréquence du PANIC NODE limitée à une apparition par fenêtre de 8 pousses minimum.
+
+
+---
+## Cycle #24 [DEV] (2026-12-22 18:30)
+✅ `index.html` mis à jour automatiquement (syntaxe OK).
+
+### Spec GD (OpenAI)
+## SPEC CHIRURGICALE POUR INTEGRATION DANS `index.html`
+
+### 1. Règles exactes et chiffrées
+- **Verrous en 2 temps :**
+  - **Verrouillé → Fissuré :** SNAP 3+ adjacent ou Vortex/explosion réduit de 1 cran.
+  - **Fissuré → Libéré :** Second SNAP/Vortex. Afficher un badge/crénelage orange durant l'état Fissuré.
+- **Bonus actifs :**
+  - **Purge Couleur :** Détruit tous les nœuds de la couleur sélectionnée, déclenche immédiatement la gravité.
+  - **Clean Complet :** Supprime du jeu tous les nœuds visibles, créant une pause de gravité pendant 1 seconde.
+- **Malus temporaires :**
+  - **Re-tassage/Gravité :** Alerte visuelle 0.5s avant de réordonner la grille.
+  - **Rush Tempo :** Double la vitesse de poussée pendant 3 secondes, signalée par un indicateur rouge en HUD.
+
+### 2. Affordance Néo-Brutalisme
+- **Conception visuelle des verrous :** Badge/créneaux orange (Fissuré) et cadenas/gris (Verrouillé) avec bordures nettes et contraste maximal sur le fond.
+- **Feedback tactile et visuel :** Feedback de vibration courte lorsqu'un verrou est libéré ou passé à l'état Fissuré.
+- **UI/HUD :** Inclure des ombres dures décalées sous les textes HUD pour lisibilité immédiate sur mobile. Respecter la palette lime/cobalt/corail pour les accents critiques.
+
+### 3. Cas limites à sécuriser
+- **Gravité post-purge :** Garantir qu'après un Purge Couleur, aucun texte ou étiquette de surcharge ne persiste.
+- **Nettoyage après malus :** Assurer le rétablissement complet à l'état normal pour la gravité et la gestion des nœuds après un Rush Tempo.
+- **Reprise après pub :** Vérifier que la synchronisation des textes d'usure sur les nœuds de surcharge s'effectue correctement après chaque retour de publicité.
+
+Cette spec doit guider Claude Dev pour maintenir l'intégrité et la lisibilité du jeu tout en alignant SURGE avec le style Néo-Brutalisme.
+
+### Résumé Claude
+Résumé technique (3 lignes) : Cycle #24 applique la spec chirurgicale DA Néo-Brutalisme avec verrous 2 temps (fissuré→libéré via badge hachures orange), PANIC NODE limité à 1 par fenêtre de 8 poussées, opacité chaîne diagonale renforcée, `_syncAllOverchargeTexts()` garanti post-gravité, `triggerPurgeColor` sécurisé contre crash grille vide. Code mort supprimé, palette et ombres HUD durcies pour lisibilité mobile immédiate.
