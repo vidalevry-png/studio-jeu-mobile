@@ -236,3 +236,59 @@ En simplifying further and removing unnecessary elements, we ensure the game is 
 
 **Prochaine Étapes :**
 - Intégrer ces recommandations dans la spec finale pour soutenir au maximum l'objectif de viralité et de rétention. Gardez les vidéos TikTok prêtes pour être filmées dès la finalisation du MVP. Priorisez l'ajustement de la courbe de difficulté comme point critique avant le lancement du cycle de code.
+
+
+---
+## Cycle #6 (2026-12-22 13:09)
+### Réception des Instructions des Fondateurs
+
+J'accuse réception de l'ensemble des consignes et arbitrages des fondateurs. Voyons comment nous pouvons affiner et concrétiser ces directives.
+
+### Failles à Combattre et Plan d'Actions
+
+#### Failles Identifiées :
+
+1. **Onboarding Critique**
+   - La première ligne de nœuds doit impérativement créer une accroche instantanée. 30 % des joueurs risquent de décrocher si aucune chaîne évidente n'apparaît immédiatement.
+
+2. **Feedback Sonore Limité**
+   - Sans designer son dédié, nous risquons de compromettre l'expérience utilisateur dès le premier test. Le son est crucial pour le *game feel*.
+
+#### Plan d'Actions Concret :
+
+1. **Grille Initiale Préfabriquée**
+   - Implémente `FIRST_GAME_SPAWN = true` avec deux chaînes de 3 nœuds minimum visibles. Handcrafting nécessaire pour l'état initial du jeu.
+
+2. **Son Synthétique Initial**
+   - Utilisation du `Web Audio API` pour générer des sons de base "SNAP" et "PANIC". Prévoir cette tâche dès le Jour 1 de la phase de codage.
+
+### Concepts TikTok à Tester
+
+1. **Trois Propositions pour la "Signature"**
+   - **Boucle Fermée** : Aspiration des nœuds à l'intérieur lors d'un SNAP en boucle complète.
+   - **Effet Gravité Inattendu** : Lors de la suppression d'une ligne, les nœuds flottent temporairement avant de retomber.
+   - **Thème Court-Circuit/Néon** : Passage de couleurs énergétiques et éclairs visuels à chaque suppression de chaîne.
+
+2. **Choix de la Vidéo Promo**
+   - Le potentiel "stop-scroll" réside dans l'effet visuel. La gravité temporaire ajoutée pourrait capter immédiatement l’attention grâce à un changement dynamique et inattendu.
+
+### Storyboard de Vidéo TikTok 10 Secondes
+
+- **0–1 sec** : Effet visuel "court-circuit" accompagné de l’apparition de la grille.
+- **2–4 sec** : Une chaîne se forme, SNAPS fort, les nœuds flottent brièvement.
+- **5–6 sec** : Texte : "TROP FACILE ?"
+- **7–10 sec** : Hop, score explosif visible + gros plan sur le texte interactif "Essaye toi-même !"
+
+### Choix Gagnant et Justification
+
+- **Choix : Effet Gravité Inattendu**
+  - **Pourquoi ?** : Ce twist visuel est unique et générera une réaction du public. Les joueurs essayeront de reproduire et commenter leurs scores. En termes de viralité, c'est une différence simple mais puissante.
+
+### Action Immédiate
+
+- **Agent Business :** Prépare le script TikTok centré sur l'effet gravité avec des annotations décrivant les moments clés et les appels à interaction.
+- **Valide Formule de Difficulté :** Propose un ajustement de la difficulté toutes les 10 secondes pour un max de tension montante.
+
+### Prochaine Étape
+
+Dès validation de la "signature" et du scénario TikTok, que les fondateurs écrivent "GO CODE" pour avancer !
