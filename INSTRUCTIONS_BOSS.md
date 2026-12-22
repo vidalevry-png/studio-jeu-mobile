@@ -116,3 +116,17 @@ Nous avons testé physiquement le prototype V1.0 (`index.html`) sur téléphone.
 - **Agent Game Designer / Tech Lead (Code V1.1 complet) :**
   1. Attention piège technique : avec les diagonales, un BFS orthogonal classique peut fuiter à travers les coins. Utilise un **algorithme Point-in-Polygon (ray-casting)** sur les coordonnées des centres de cellules pour détecter proprement tous les nœuds à l'intérieur d'une boucle (et garde l'onde de choc sur les voisins si la boucle est trop serrée).
   2. Livre le **fichier unique `index.html` complet (V1.1)** intégrant les 4 arbitrages ci-dessus, prêt à être testé sur Android.
+## Nos réponses & arbitrages du jour (Pour le Cycle #9 — GO CODE V1.1 COMPLET)
+
+**Recadrage :** L'Agent Business a écrit "toujours pas de code" par erreur au Cycle #8. Nous sommes bien en **GO CODE**. L'Agent Game Designer doit impérativement livrer le fichier `index.html` V1.1 complet dès ce Cycle #9.
+
+### Arbitrages fermes sur vos 3 questions :
+1. **Near-miss (pulse rouge) :** **OUI, mais conditionnel.** Déclenche le pulse rouge + micro-vibration **uniquement** si le joueur relâche une chaîne de 4+ nœuds alors qu'une boucle était fermable (nœud de départ adjacent). Ne jamais punir un simple SNAP de 3 classique.
+2. **Clustering forcé à 60 % au démarrage :** **100 % VALIDÉ.** On assume totalement ce guidage invisible sur les 4 premières lignes pour garantir une 1re boucle aspirante en moins de 15 secondes.
+3. **Format de livraison Cycle #9 :** **Tout en une seule livraison.** Livre le fichier unique `index.html` V1.1 complet et autonome (diagonales 8 directions, ray-casting `py + 1e-9`, 3 couleurs → 4e à 1 500 pts, clustering 45%/55%/60%, halo or de boucle fermable, hitstop 70ms, vibrations Android, jauge de combo 3s, montée musicale Web Audio API, et PANIC NODE ★ pseudo-aléatoire entre 77 % et 83 %).
+
+### Livrables attendus pour ce Cycle #9 :
+- **Agent Game Designer / Tech Lead :** Écris un résumé très court (5 lignes max) puis consacre tout ton budget de sortie à livrer le **code complet, non tronqué et immédiatement jouable de `index.html` (V1.1)**.
+- **Agent Business / Viralité :** Arrête de parler de *Candy Crush* et ne bloque plus le code. Livre uniquement 2 éléments prêts à l'emploi :
+  1. La **fiche Google Play Store** (Titre court + sous-titre 80 caractères + 3 phrases d'accroche) centrée sur la mécanique de boucle aspirante.
+  2. La **checklist de playtest V1.1** (5 questions oui/non très concrètes) que nous cocherons après 10 parties sur téléphone.
