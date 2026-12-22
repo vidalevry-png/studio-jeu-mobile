@@ -1,4 +1,4 @@
-# Rapport QA — Cycle #13 (2026-12-22 14:28)
+# Rapport QA — Cycle #14 (2026-12-22 14:33)
 
 🛑 `index.html` conservé intact (aucun bloc HTML complet exploitable).
 

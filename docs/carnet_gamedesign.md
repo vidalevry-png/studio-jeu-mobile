@@ -5339,3 +5339,10 @@ class GameScene extends Phaser.Scene {
 🛑 `index.html` conservé intact (aucun bloc HTML complet exploitable).
 
 V1.2 : textures Canvas 2D procédurales (`textures.addCanvas`), orbes à double résolution avec `baseScale` stocké, aspiration Vortex spirale 220 ms protégée par `isAnimating` + garde-fou 600 ms, respiration `Math.sin` dans `update()`, vignette radiale Canvas, grille de fond réactive, score défilant interpolé, arcs électriques ~20 fps, `toClear.size` partout.
+
+
+---
+## Cycle #14 [DEV] (2026-12-22 14:33)
+🛑 `index.html` conservé intact (aucun bloc HTML complet exploitable).
+
+V1.2 : textures Canvas 2D procédurales (`textures.addCanvas`, taille×2, `baseScale` stocké), orbes néon avec dégradé sphérique + gloss + halo contenu, vortex spirale 220 ms avec verrou `isAnimating` + garde-fou 600 ms, respiration `Math.sin` dans `update()`, score défilant `displayScore`, vignette rouge radiale Canvas, arcs électriques ~20 fps, `toClear.size` corrigé.
