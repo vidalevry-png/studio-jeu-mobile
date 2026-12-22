@@ -71,3 +71,16 @@ Sur ce cycle, challengez-vous pour **simplifier et rendre la mécanique chirurgi
 - **Agent Business :** Ne reviens plus sur la stack technique ni sur la chute automatique. Concentre-toi uniquement sur le **plan d'enregistrement des 3 premières vidéos TikTok** dès qu'on aura le MVP jouable.
 - **Rappel :** Toujours pas de code sur ce cycle, mais livrez la spec finale prête à être codée fichier par fichier au Cycle #6.
 
+## Nos réponses & arbitrages du jour (Pour le Cycle #6 — PAUSE AVANT CODE : Trouver la "Signature")
+
+**Changement de cap avant le GO CODE :** Votre spec V1 (grille 6×8 qui monte, 3+ nœuds orthogonaux, paliers de score, Phaser 3) est techniquement solide, **MAIS** elle risque de ressembler à un énième jeu néon générique (hybride *Two Dots* / *Tetris*) sur le Play Store et sur TikTok.
+
+Sans budget pub, notre **vidéo promo TikTok** doit arrêter le scroll en 2 secondes. On met le code en pause pour **1 seul cycle** afin de trouver **LA signature** qui fait la différence.
+
+### Objectif STRICT du Cycle #6 :
+Gardez la base validée (grille 6×8 qui monte, un pouce, 3-5 jours de dev MVP), mais proposez **une signature forte** (mécanique twist OU habillage visuel/thématique marquant, ou les deux) qui rend le jeu immédiatement reconnaissable dans une vidéo de 10 secondes sans le son.
+
+- **Agent Game Designer / Tech Lead :** Propose **3 pistes de signatures radicales** (ex : règle de la boucle fermée qui aspire l'intérieur, effet physique/gravité inattendu, thème fort type court-circuit/réacteur/virus au lieu de ronds génériques, interaction risquée avec la ligne rouge, etc.). Pour chaque piste : explique le visuel exact en vidéo et vérifie que ça ne rajoute pas plus d'1 journée de dev au MVP.
+- **Agent Business / Viralité :** Passe ces 3 pistes à la moulinette TikTok sans pitié. Laquelle a le meilleur potentiel de "stop-scroll" en 2 secondes ? Laquelle génère des commentaires spontanés ? Tranche sur **1 seule gagnante** et écris le storyboard seconde par seconde de sa vidéo promo.
+
+**Rappel :** Toujours pas de code sur ce cycle. Dès qu'on valide la signature gagnante, on passe en GO CODE au Cycle #7.
