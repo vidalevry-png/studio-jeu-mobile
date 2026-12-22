@@ -1,4 +1,6 @@
+import json
 import os
+import shutil
 import threading
 import time
 from functools import partial
@@ -24,8 +26,16 @@ def start_server():
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
+
+    # Conserve le gameplay du cycle précédent pour le comparatif Avant / Après
+    curr_gp = os.path.join(OUT_DIR, "02_gameplay.png")
+    prev_gp = os.path.join(OUT_DIR, "02_gameplay_prev.png")
+    if os.path.exists(curr_gp):
+        shutil.copyfile(curr_gp, prev_gp)
+
     server = start_server()
     errors = []
+    telemetry = {"fps_estimate": None, "canvas": None, "error_count": 0}
 
     try:
         with sync_playwright() as p:
@@ -45,28 +55,4 @@ def main():
                 else None,
             )
 
-            page.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="networkidle", timeout=20000)
-            time.sleep(2.5)
-            page.screenshot(path=os.path.join(OUT_DIR, "01_title.png"))
-
-            # Tente de lancer une partie (tap centre + bas-centre)
-            page.mouse.click(195, 520)
-            time.sleep(0.8)
-            page.mouse.click(195, 422)
-            time.sleep(2.0)
-            page.screenshot(path=os.path.join(OUT_DIR, "02_gameplay.png"))
-
-            browser.close()
-    except Exception as e:
-        errors.append(f"CAPTURE_EXCEPTION: {e}")
-    finally:
-        server.shutdown()
-
-    with open(os.path.join(OUT_DIR, "console_errors.txt"), "w", encoding="utf-8") as f:
-        f.write("\n".join(errors) if errors else "Aucune erreur console détectée.")
-
-    print(f"Captures terminées dans {OUT_DIR} ({len(errors)} erreur(s) console).")
-
-
-if __name__ == "__main__":
-    main()
+            # ?qa=1 est ignoré si non géré, et
