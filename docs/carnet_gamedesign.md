@@ -5346,3 +5346,10 @@ V1.2 : textures Canvas 2D procédurales (`textures.addCanvas`), orbes à double 
 🛑 `index.html` conservé intact (aucun bloc HTML complet exploitable).
 
 V1.2 : textures Canvas 2D procédurales (`textures.addCanvas`, taille×2, `baseScale` stocké), orbes néon avec dégradé sphérique + gloss + halo contenu, vortex spirale 220 ms avec verrou `isAnimating` + garde-fou 600 ms, respiration `Math.sin` dans `update()`, score défilant `displayScore`, vignette rouge radiale Canvas, arcs électriques ~20 fps, `toClear.size` corrigé.
+
+
+---
+## Cycle #15 [DEV] (2026-12-22 14:54)
+🛑 `index.html` conservé intact (non écrasé). Candidat rejeté sauvegardé dans `docs/index_candidat.html` pour inspection.
+
+**Résumé technique (3 lignes)** : (1) `pushElapsed` n'est plus incrémenté quand `isAnimating` est vrai. (2) Le rayon halo dans `makeOrbTexture` est plafonné à `cs*0.48` pour rester dans le canvas. (3) `destroyNodeImage` est appelé systématiquement avant tout remplacement/réinitialisation de nœud dans `initStartingGrid` et `resumeAfterAd`. (4) `_releaseAnimating` est appelé inconditionnellement dans le `onComplete` du dernier nœud vortex ET dans le garde-fou temporel.
