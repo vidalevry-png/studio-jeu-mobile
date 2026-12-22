@@ -251,3 +251,9 @@ Priorité absolue : rendre la tactique lisible en 1 seconde sans tutoriel, puis 
 3. **Proposition structurée (dans le résumé/carnet) :**
    - Proposer en 5 lignes max le plan de la grosse release (DA retenue, 3 règles de lisibilité, scope V2.0) pour validation avant gel.
 
+## Débat V2.0 — Run A : DA Néo-Brutalisme & Lisibilité Tactique (PAS DE CODE)
+Ne modifie pas `index.html`. Débattez entre Growth/UX et Game Design/Tech pour trancher :
+1. **Néo-brutalisme mobile :** palette (fond, aplats, accents lime/cobalt/corail, ombres décalées), typo HUD, et comment éviter la fatigue visuelle sur 6x8.
+2. **Blockers lisibles :** comment conserver la couleur d'origine des nœuds verrouillés/surchargés tout en rendant cadenas et compteurs évidents en 1 seconde.
+3. **Effet Vortex/explosions :** règle chiffrée de dégâts (-1/-2 Surcharge, bris/cran Verrouillé) sans casser les invariants.
+Format : 5 décisions fermes + 2 risques techniques majeurs.
