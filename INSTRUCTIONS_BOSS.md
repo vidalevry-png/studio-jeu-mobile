@@ -257,3 +257,13 @@ Ne modifie pas `index.html`. Débattez entre Growth/UX et Game Design/Tech pour 
 2. **Blockers lisibles :** comment conserver la couleur d'origine des nœuds verrouillés/surchargés tout en rendant cadenas et compteurs évidents en 1 seconde.
 3. **Effet Vortex/explosions :** règle chiffrée de dégâts (-1/-2 Surcharge, bris/cran Verrouillé) sans casser les invariants.
 Format : 5 décisions fermes + 2 risques techniques majeurs.
+
+## Débat V2.0-B — Menaces évolutives, Bonus temporaires & Mode Boss (PAS DE CODE)
+Ne modifie pas `index.html`. Débattez entre DA/UX et GD/Tech Lead pour proposer un design complet et chiffré :
+
+1. **Verrou en 2 temps (référence) :** valider la boucle *fissuré (via SNAP 3+ adjacent ou Vortex/explosion) -> libéré en nœud normal -> supprimable*, et définir l'affordance visuelle exacte.
+2. **Catalogue progressif par secteur (S1 à S5+) :** proposer 2–3 menaces supplémentaires (ex. Relais, Brouilleur, Gel) avec leur règle de neutralisation et leur coût de lisibilité sur mobile.
+3. **Bonus temporaires nerveux :** proposer 3 bonus courts (durée en secondes, déclenchement, feedback HUD) qui créent des pics de risque/récompense.
+4. **Rythme & Mode Boss :** comment coupler `getPushInterval`, taux d'apparition des menaces/bonus et un **mode boss cyclique** (événement de secteur, pas une fin de campagne).
+5. **Découpage dev :** livrer un plan en 2 cycles max (socle mécaniques vs polish/juice) + 3 critères d'acceptation.
+
