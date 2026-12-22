@@ -130,3 +130,24 @@ Nous avons testé physiquement le prototype V1.0 (`index.html`) sur téléphone.
 - **Agent Business / Viralité :** Arrête de parler de *Candy Crush* et ne bloque plus le code. Livre uniquement 2 éléments prêts à l'emploi :
   1. La **fiche Google Play Store** (Titre court + sous-titre 80 caractères + 3 phrases d'accroche) centrée sur la mécanique de boucle aspirante.
   2. La **checklist de playtest V1.1** (5 questions oui/non très concrètes) que nous cocherons après 10 parties sur téléphone.
+
+## Retour Playtest V1.1 & Mission Cycle #10 — REFONTE VISUELLE & JUICE (V1.2)
+
+**Constat playtest V1.1 :** Le gameplay fonctionne enfin (diagonales, boucles aspirantes, gravité, reprise -3 lignes). **MAIS** le rendu fait encore « vieillot / jeu Flash » (formes géométriques plates) et les animations sont trop mécaniques (les nœuds disparaissent en 1 frame au lieu d'être aspirés, zéro rebond organique).
+
+Avant d'ajouter le Défi du Jour ou l'APK Android, on consacre le Cycle #10 à faire passer le visuel et les sensations au niveau **Top 10 Play Store / TikTok-ready**.
+
+### Mission de l'Agent Business / Viralité (DA & Benchmarks) :
+- Oublie la monétisation sur ce cycle. Benchmarke les codes visuels des puzzle-games mobiles modernes qui arrêtent le scroll sur TikTok (profondeur, effets de matière type verre/néon/plasma, mise en scène des combos, fond réactif).
+- Livre une **checklist concrète de 5 upgrades visuels** qui rendent une capture d'écran de 3 secondes immédiatement « premium » et satisfaisante.
+
+### Mission de l'Agent Game Designer / Tech Lead (Spec Technique Polish V1.2) :
+Ne code pas encore tout le fichier sur ce cycle (on veut d'abord verrouiller la refonte graphique proprement), mais livre la **spec technique exacte et les snippets Phaser 3** pour passer de la V1.1 à la V1.2 (sans aucun asset externe) :
+1. **Rendu « Orbes / Condensateurs » en textures procédurales Canvas 2D :** dégradé radial, reflet brillant (glass/gloss), halo lumineux en `Phaser.BlendModes.ADD`, formes anti-daltoniens toujours lisibles mais stylisées.
+2. **Animation d'aspiration réelle du Vortex (220 ms) :** les nœuds encerclés sont tirés en spirale vers le barycentre de la boucle (scale 1 → 0 + rotation) avant l'explosion finale + onde de choc lumineuse.
+3. **Animations organiques (anti-mécanique) :**
+   - Respiration subtile décalée sur chaque nœud au repos.
+   - Rebond élastique (`Back.easeOut`) à la sélection de chaque nœud + ligne électrique dynamique avec arcs secondaires.
+   - Gravité avec léger décalage en cascade par colonne + *squash & stretch* à l'atterrissage.
+4. **Ambiance & HUD moderne :** vignette rouge pulsante sur les bords de l'écran en zone de danger, typographie propre et animée (compteur de score qui défile au lieu de sauter brutalement), fond avec grille subtile qui réagit aux explosions.
+
