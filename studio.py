@@ -13,9 +13,10 @@ from pptx.util import Pt
 # ============================================================================
 # CONFIGURATION DU STUDIO (modifiable ici ou via variables d'environnement)
 # ============================================================================
-MODE = os.environ.get("STUDIO_MODE", "dev").strip().lower()  # "dev" ou "launch"
+MODE = os.environ.get("STUDIO_MODE", "dev").strip().lower()  # "dev" | "debate" | "launch"
 QA_PUBLISH_MODE = os.environ.get("QA_PUBLISH_MODE", "test").strip().lower()  # "test" | "strict" | "candidate_only"
 AUTO_FIX_PASS = os.environ.get("AUTO_FIX_PASS", "0") == "1"  # En mode "dev" : passe corrective auto si bug BLOQUANT
+
 MAX_FIX_ATTEMPTS = 1    # Plafond coût API : max 1 correction par cycle
 
 # Claude — Développeur principal
@@ -598,6 +599,71 @@ def run_launch_cycle(cycle, now_str, instructions):
         f"Copiez-collez ce fichier dans ChatGPT ou Gemini pour préparer vos réponses à mettre dans `INSTRUCTIONS_BOSS.md`.\n"
         f"{entree_journal}",
     )
+# ============================================================================
+# WORKFLOW MODE DEBATE : ARBITRAGE DA / ARCHI / V2.0 (ZÉRO MODIF index.html)
+# ============================================================================
+def run_debate_cycle(cycle, now_str, instructions):
+    print(f"Cycle #{cycle} [MODE=debate] : Débat OpenAI + Claude (sans toucher à index.html)")
+    carnet_b = read_file("docs/carnet_business.md")[-3000:]
+    carnet_gd = read_file("docs/carnet_gamedesign.md")[-3000:]
+    journal = read_file("docs/JOURNAL_DEBATS.md")[-4000:]
+    last_qa = read_file(QA_REPORT_PATH)[-2000:]
+
+    debate_sys_a = (
+        "Tu es Directeur Artistique & UX mobile senior (Néo-brutalisme, lisibilité 6x8, zéro tuto). "
+        "Tu débats avec le Tech Lead/Game Designer pour trancher des décisions concrètes et chiffrées. "
+        "Interdiction de modifier ou réécrire `index.html`. Réponds en français."
+    )
+    debate_sys_b = (
+        "Tu es Game Designer & Tech Lead Phaser 3.60 (fichier unique `index.html`, 6x8, 8 directions, ray-casting). "
+        "Tu challenges la DA pour protéger les FPS, la lisibilité des blockers et la non-régression. "
+        "Interdiction de réécrire `index.html`. Réponds en français."
+    )
+
+    res_a = ask_openai(
+        prompt=(
+            f"Instructions du Boss (PRIORITAIRES) — Cycle #{cycle} :\n{instructions}\n\n"
+            f"Dernier QA :\n{last_qa}\n\n"
+            f"Carnet GD récent :\n{carnet_gd}\n\n"
+            f"Journal récent :\n{journal}\n\n"
+            "Livre une prise de position structurée (décisions, règles visuelles, risques) pour préparer la V2.0."
+        ),
+        system_prompt=debate_sys_a,
+        model=OPENAI_LAUNCH_MODEL,
+        max_output_tokens=OPENAI_MAX_TOKENS_LAUNCH,
+        use_web_search=False,
+        use_reasoning=False,
+    )
+
+    res_b, _ = ask_claude(
+        prompt=(
+            f"Instructions du Boss (PRIORITAIRES) — Cycle #{cycle} :\n{instructions}\n\n"
+            f"Carnet Business/QA récent :\n{carnet_b}\n\n"
+            f"Position de ton binôme :\n{res_a}\n\n"
+            "Réponds frontalement, tranche les arbitrages et propose le découpage exact en runs de dev "
+            "(avec critères d'acceptation et garde-fous)."
+        ),
+        system_prompt=debate_sys_b,
+        thinking_budget=CLAUDE_THINKING_LAUNCH,
+        use_web_search=False,
+    )
+
+    append_file("docs/carnet_business.md", f"\n\n---\n## Cycle #{cycle} [DEBATE-A] ({now_str})\n{res_a}\n")
+    append_file("docs/carnet_gamedesign.md", f"\n\n---\n## Cycle #{cycle} [DEBATE-B] ({now_str})\n{res_b}\n")
+
+    entree_journal = (
+        f"\n\n---\n## Cycle #{cycle} [MODE=debate] ({now_str})\n\n"
+        f"### Position A (DA / UX)\n{res_a}\n\n"
+        f"### Arbitrage B (GD / Tech Lead)\n{res_b}\n"
+    )
+    append_file("docs/JOURNAL_DEBATS.md", entree_journal)
+
+    write_file(
+        "docs/QUESTIONS_POUR_LE_BOSS.md",
+        f"# Synthèse Débat — Cycle #{cycle} [MODE=debate] ({now_str})\n\n"
+        f"Copiez-collez ce fichier pour valider le découpage avant de repasser en `MODE=dev`.\n"
+        f"{entree_journal}",
+    )
 
 
 # ============================================================================
@@ -611,8 +677,11 @@ def main():
 
     if MODE == "launch":
         run_launch_cycle(cycle, now_str, instructions)
+    elif MODE == "debate":
+        run_debate_cycle(cycle, now_str, instructions)
     else:
         run_dev_cycle(cycle, now_str, instructions)
+
 
     state["cycle"] = cycle
     save_state(state)
