@@ -282,3 +282,23 @@ Repars de `index.html` (Cycle #21) en conservant 6×8, 8 directions, ray-casting
    - **Accélération temporaire** : fenêtre courte de poussée plus rapide avec signal HUD clair, puis retour au rythme normal.
 4. **Hygiène :** resynchroniser/détruire les textes Surcharge après `applyGravity()`, `shiftRowsUp()` et `resumeAfterAd()`.
 
+## Mission Cycle #24 — V2.0 Tactique, Da Néo-Brutalisme & Reprise #23 (SURGE)
+
+Objectif : faire passer SURGE d'un prototype fonctionnel à un vrai puzzle arcade nerveux, lisible en 1 seconde sur mobile, et visuellement assumé (Néo-Brutalisme).
+
+### 1. Rôle OpenAI (Game Designer — Spec en amont)
+Définis des règles chiffrées, propres et équilibrées pour :
+- **Verrous en 2 temps :** couleur d'origine conservée ; état 1 (Verrouillé) -> SNAP 3+ adjacent ou Vortex/explosion -> état 2 (Fissuré, visuel très distinct : hachures orange + bordure vive) -> 2e impact ou SNAP direct -> libéré en nœud normal supprimable.
+- **Bonus actifs :**
+  - *Purge Couleur* (détruit tous les nœuds d'une couleur cible explicite, jamais de crash si grille vide).
+  - *Clean Complet* (purge quasi-totale de la grille + respiration de la poussée).
+- **Malus temporaires :**
+  - *Re-tassage / Gravité* (bouscule la grille avec alerte courte avant exécution).
+  - *Rush Tempo* (accélération temporaire de la poussée avec signal HUD clair, réversible au restart/resume).
+- **Direction Artistique Néo-Brutalisme :** donne des directives visuelles fermes pour casser l'aspect "poussif/néon générique" (aplats francs, bordures sombres nettes, ombres dures décalées sur le HUD, contraste grille/orbes irréprochable sur écran mobile).
+
+### 2. Rôle Claude (Dev — Exécution & Hygiène)
+Repars de `index.html` (Cycle #22) en conservant tous les invariants (6×8, 8 directions, ray-casting, reprise après pub, `isAnimating`) :
+- Applique la spec d'OpenAI ci-dessus.
+- Reprends les correctifs perdus du Cycle #23 : opacité chaîne diagonale augmentée, `_syncAllOverchargeTexts()` garanti après chaque `applyGravity()`, `triggerPurgeColor` sécurisé, PANIC NODE limité à 1 par fenêtre de 8 poussées minimum.
+- **Compactage :** supprime le code mort et les commentaires verbeux pour garder un fichier léger et propre.
