@@ -14,14 +14,15 @@ from pptx.util import Pt
 # CONFIGURATION DU STUDIO (modifiable ici ou via variables d'environnement)
 # ============================================================================
 MODE = os.environ.get("STUDIO_MODE", "dev").strip().lower()  # "dev" ou "launch"
-AUTO_FIX_PASS = True    # En mode "dev" : 1 passe corrective auto si bug BLOQUANT
+QA_PUBLISH_MODE = os.environ.get("QA_PUBLISH_MODE", "test").strip().lower()  # "test" | "strict" | "candidate_only"
+AUTO_FIX_PASS = os.environ.get("AUTO_FIX_PASS", "0") == "1"  # En mode "dev" : passe corrective auto si bug BLOQUANT
 MAX_FIX_ATTEMPTS = 1    # Plafond coût API : max 1 correction par cycle
 
 # Claude — Développeur principal
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-6")
 CLAUDE_MAX_TOKENS = 32000
 CLAUDE_THINKING_DEV = 0         # Zéro thinking en dev = 100 % du budget pour le code
-CLAUDE_THINKING_FIX = 0    # Passe corrective ciblée : encore plus de marge      # Passe corrective ciblée : encore plus de marge
+CLAUDE_THINKING_FIX = 0         # Passe corrective ciblée : encore plus de marge
 CLAUDE_THINKING_LAUNCH = 4000
 
 # OpenAI — Auditeur QA (dev) / Growth & TikTok (launch)
@@ -122,6 +123,8 @@ POINTS D'AUDIT PRIORITAIRES :
 CLASSEMENT :
 - `bloquants` : crash, erreur JS/Phaser, soft-lock, Game Over instantané, absence de gravité, bug majeur d'échelle ou de rendu (orbes géants, vignette invisible, sprites orphelins), régression d'invariant, fuite de timer au restart.
 - `mineurs` : micro-imperfection visuelle, lisibilité, propreté du code.
+
+RÈGLE ANTI-FAUX POSITIF : ne cite JAMAIS un identifiant, une Map ou une fonction absente du code fourni (ex. n'invente pas `nodeImages` s'il n'existe pas). Si un point n'est pas prouvé ligne/fonction dans le HTML, classe-le en `mineurs` ou omets-le.
 
 FORMAT DE SORTIE : UNIQUEMENT un objet JSON valide (sans texte avant ni après) respectant exactement cette structure :
 {{
@@ -307,13 +310,13 @@ def ask_claude(prompt, system_prompt, thinking_budget=CLAUDE_THINKING_DEV, use_w
     }
     if thinking_budget and thinking_budget >= 1024:
         kwargs["thinking"] = {"type": "enabled", "budget_tokens": thinking_budget}
-        
+
     if use_web_search:
         kwargs["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}]
 
     with claude_client.messages.stream(**kwargs) as stream:
         resp = stream.get_final_message()
-        
+
     text_parts = [block.text for block in resp.content if block.type == "text"]
     return "\n".join(text_parts), resp.stop_reason
 
@@ -382,13 +385,16 @@ def generate_pptx(cycle, slides_data):
 # WORKFLOW MODE DEV : CLAUDE CODE -> NODE --CHECK -> OPENAI QA -> (FIX AUTO)
 # ============================================================================
 def run_dev_cycle(cycle, now_str, instructions):
-    print(f"Cycle #{cycle} [MODE=dev] : Claude code -> node --check -> OpenAI QA ({OPENAI_QA_MODEL})")
+    print(f"Cycle #{cycle} [MODE=dev, QA_PUBLISH_MODE={QA_PUBLISH_MODE}] : Claude code -> node --check -> OpenAI QA ({OPENAI_QA_MODEL})")
     current_html = read_file(INDEX_PATH)
     last_qa = read_file(QA_REPORT_PATH)[-2500:]
 
     dev_prompt = (
-        f"Instructions des Fondateurs pour ce Cycle #{cycle} :\n{instructions}\n\n"
-        + (f"Dernier rapport QA (pour ne pas répéter d'anciennes erreurs) :\n{last_qa}\n\n" if last_qa else "")
+        f"DIRECTIVES IMPÉRATIVES DU BOSS (PRIORITÉ ABSOLUE SUR L'HISTORIQUE QA) — Cycle #{cycle} :\n"
+        f"{instructions}\n\n"
+        "Règle : applique ces instructions en direct. Ne réécris pas l'architecture si un symbole n'existe pas "
+        "dans le code actuel.\n\n"
+        + (f"Dernier rapport QA (référence secondaire, ne pas bloquer les directives Boss) :\n{last_qa}\n\n" if last_qa else "")
         + (
             f"### CODE ACTUEL DE index.html (À FAIRE ÉVOLUER SANS RÉGRESSION) :\n```html\n{current_html}\n```"
             if current_html
@@ -408,10 +414,11 @@ def run_dev_cycle(cycle, now_str, instructions):
     dev_summary = res_claude.split("```html")[0].strip()[:600]
     candidate_html = extract_html_block(res_claude)
     accepted = False
+    syntax_ok = False
+    qa = {"verdict": "SKIPPED", "bloquants": [], "mineurs": [], "equilibrage": [], "resume": ""}
     fix_count = 0
 
     if stop_reason == "max_tokens" or not candidate_html:
-        syntax_ok = False
         syntax_msg = (
             f"ÉCHEC : sortie tronquée (`stop_reason={stop_reason}`) ou bloc ```html ... </html>``` introuvable."
         )
@@ -452,8 +459,8 @@ def run_dev_cycle(cycle, now_str, instructions):
             )
             fix_prompt = (
                 f"Voici les bugs BLOQUANTS détectés sur ton `index.html` :\n{blockers_txt}\n\n"
-                "Corrige UNIQUEMENT ces problèmes (sans supprimer de fonctionnalités saines) et renvoie "
-                "le fichier complet dans un seul bloc ```html <!DOCTYPE html> ... </html> ```.\n\n"
+                "Corrige UNIQUEMENT ces problèmes (sans supprimer de fonctionnalités saines ni contredire les "
+                "directives du Boss) et renvoie le fichier complet dans un seul bloc ```html <!DOCTYPE html> ... </html> ```.\n\n"
                 f"```html\n{candidate_html}\n```"
             )
             res_fix, fix_stop = ask_claude(
@@ -472,18 +479,28 @@ def run_dev_cycle(cycle, now_str, instructions):
             candidate_html = fixed_html
             dev_summary = res_fix.split("```html")[0].strip()[:600]
 
-    # Décision d'écriture protégée : on n'écrase jamais un index.html sain avec un build cassé
-    if accepted and candidate_html:
+    # Décision d'écriture selon QA_PUBLISH_MODE
+    can_publish = bool(candidate_html) and (
+        (QA_PUBLISH_MODE == "strict" and accepted)
+        or (QA_PUBLISH_MODE == "test" and syntax_ok)
+    )
+
+    if can_publish:
         write_file(INDEX_PATH, candidate_html)
         if os.path.exists(CANDIDATE_PATH):
             os.remove(CANDIDATE_PATH)
-        status_line = "✅ `index.html` mis à jour automatiquement (syntaxe OK + 0 bug bloquant OpenAI)."
+        if accepted:
+            status_line = "✅ `index.html` mis à jour automatiquement (syntaxe OK + 0 bug bloquant OpenAI)."
+        else:
+            status_line = (
+                f"⚠️ `index.html` mis à jour en MODE TEST (syntaxe OK, {len(qa['bloquants'])} remarque(s) QA ignorée(s))."
+            )
     else:
         if candidate_html:
             write_file(CANDIDATE_PATH, candidate_html)
             status_line = (
-                f"🛑 `index.html` conservé intact (non écrasé). "
-                f"Candidat rejeté sauvegardé dans `{CANDIDATE_PATH}` pour inspection."
+                f"🛑 `index.html` conservé intact (mode={QA_PUBLISH_MODE}, syntaxe_ok={syntax_ok}). "
+                f"Candidat sauvegardé dans `{CANDIDATE_PATH}`."
             )
         else:
             status_line = "🛑 `index.html` conservé intact (aucun bloc HTML complet exploitable)."
