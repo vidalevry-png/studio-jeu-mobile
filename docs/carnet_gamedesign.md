@@ -5380,3 +5380,10 @@ V1.2 : textures Canvas 2D procédurales (`textures.addCanvas`, taille×2, `baseS
 ⚠️ `index.html` mis à jour en MODE TEST (syntaxe OK, 3 remarque(s) QA ignorée(s)).
 
 Résumé technique (3 lignes) : Ajout des nœuds Surcharge (compteur visible, malus accélération) et Verrouillé (uniquement supprimable par Vortex), paliers de difficulté progressifs (3 couleurs < 1500 pts, 4e + Surcharges 1500–3500, Verrous + rafales 3500+), jauge Overdrive/Surge rechargée par les boucles + micro-objectifs par run, sans aucune régression des invariants V1.1.
+
+
+---
+## Cycle #19 [DEV] (2026-12-22 16:04)
+⚠️ `index.html` mis à jour en MODE TEST (syntaxe OK, 3 remarque(s) QA ignorée(s)).
+
+**Résumé technique (3 lignes) :** Affordance lisible en 1 s : cadenas animé + shake refusé sur Verrou hors Vortex, compteur numérique Surcharge via `Phaser.GameObjects.Text` attaché au nœud (plus de `_drawDigit` fragile), étiquette "SURGE ⚡" avec micro-tooltip au premier tap. Contraste rehaussé (fond grille `0x0D0E18`, orbes opaques à 0.95, HUD textes renforcés). Plan V2.0 en fin de résumé.
