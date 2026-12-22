@@ -1,5 +1,6 @@
 import os
 import json
+import re
 from datetime import datetime
 from openai import OpenAI
 import anthropic
@@ -50,7 +51,6 @@ RÈGLES STRICTES :
 4. LIVRABLES CONCRETS UNIQUEMENT : Propose des éléments directement utilisables (scripts TikTok seconde par seconde avec texte à l'écran, wording exact des boutons Game Over pour maximiser le clic sur la Rewarded Ad, nom/icône/accroche Play Store, métriques exactes à mesurer lors du premier playtest).
 """
 
-
 SYSTEM_GAMEDESIGN = """Tu es l'Agent Game Designer & Tech Lead d'un mini-studio de jeux mobiles indés (2 agents IA qui dialoguent sur plusieurs cycles, pilotés par 2 fondateurs humains).
 Ton binôme est l'Agent Business & Viralité : il a tendance à proposer des clones sans âme ou bourrés de pubs qui font fuir les joueurs. Ton rôle est de défendre le fun pur, la boucle de jeu (core loop) ultra-addictive jouable à un pouce, le game feel, et la simplicité technique (HTML5/JS/mobile codable en quelques jours).
 Tu as accès à la recherche web : utilise-la pour t'inspirer de mécaniques addictives, de jeux indés viraux et de solutions techniques légères.
@@ -83,7 +83,6 @@ def ask_gamedesign_agent(prompt):
     )
     text_parts = [block.text for block in resp.content if block.type == "text"]
     return "\n".join(text_parts)
-
 
 def generate_pptx(cycle, slides_data):
     prs = Presentation()
@@ -132,6 +131,7 @@ def main():
         carnet_b = read_file("docs/carnet_business.md")[-3000:]
         carnet_gd = read_file("docs/carnet_gamedesign.md")[-3000:]
         journal = read_file("docs/JOURNAL_DEBATS.md")[-4000:]
+        current_html = read_file("index.html")
 
         res_business = ask_business_agent(
             f"Instructions des Fondateurs (PRIORITAIRES — accuse réception) :\n{instructions}\n\n"
@@ -140,13 +140,26 @@ def main():
             f"Cycle #{cycle} : Fais les recherches web nécessaires si besoin, challenge le Game Designer, "
             "et fais converger vers le concept le plus rentable + son plan de buzz TikTok."
         )
+
+        html_context = (
+            f"\n\n### CODE ACTUEL DE index.html (À MODIFIER SANS RÉGRESSION) :\n```html\n{current_html}\n```"
+            if current_html else ""
+        )
+
         res_gd = ask_gamedesign_agent(
             f"Instructions des Fondateurs (PRIORITAIRES — accuse réception) :\n{instructions}\n\n"
             f"Dernières notes Business :\n{carnet_b}\n\n"
             f"Dernier message de l'Agent Business (Cycle #{cycle}) :\n{res_business}\n\n"
             f"Cycle #{cycle} : Fais les recherches web nécessaires si besoin, réponds frontalement à l'Agent Business, "
             "et affine la boucle de jeu, le design et la faisabilité technique."
+            f"{html_context}"
         )
+
+    # Auto-extraction et mise à jour de index.html si Claude renvoie un fichier HTML complet
+    html_match = re.search(r"```html\s*(<!DOCTYPE html>.*?</html>)\s*```", res_gd, re.DOTALL | re.IGNORECASE)
+    if html_match:
+        write_file("index.html", html_match.group(1).strip())
+        print("✅ index.html mis à jour automatiquement par l'Agent Game Designer.")
 
     # Mise à jour des carnets individuels et du journal commun
     append_file("docs/carnet_business.md", f"\n\n---\n## Cycle #{cycle} ({now_str})\n{res_business}\n")
@@ -167,10 +180,9 @@ def main():
     )
     write_file("docs/QUESTIONS_POUR_LE_BOSS.md", questions_doc)
 
-    
-
     state["cycle"] = cycle
     save_state(state)
 
 if __name__ == "__main__":
     main()
+
