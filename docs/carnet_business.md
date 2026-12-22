@@ -531,3 +531,41 @@ Reçu. Avant de plonger dans les détails marketing et viraux, identifions clair
 Mets le paquet pour justifier l'effet "wow" sur TikTok avec la **réactivité du vortex** et la **finition graphique** : c'est ce qui transformera les vues en téléchargements. Concentre-toi aussi sur les critères techniques que je t'ai partagés pour éviter toute déception lors du playtest.
 
 **Vas-y, balance-moi tes questions ou objections pour que je les pulvérise avec des faits chiffrés.**
+
+
+---
+## Cycle #12 (2026-12-22 14:18)
+### Instructions des Fondateurs
+
+**Accusé de Réception :** OK. On suit la direction validée : *SURGE* avec mécanique de boucle aspirante et thème visuel électrique.
+
+### Points à Challenger pour le Game Designer
+
+1. **Complexité de la Mécanique :** 
+   - **Pourquoi cela pourrait échouer ?** Si la mécanique de boucle est trop complexe à saisir au premier coup d'œil, on perdra l'effet "stop-scroll" sur TikTok. Le joueur doit comprendre instantanément l'impact d'une boucle aspirante. Comment s'assurer que ce soit immédiat ? 
+   - **Suggestion directe :** Intègre un repère visuel ou un amortisseur en temps réel qui montre en avant-première l'effet de la boucle potentielle.
+
+2. **Impact Visuel en 3 Secondes :**
+   - **Problème potentiel :** Si l'animation de l'aspiration n'est pas assez spectaculaire, le public passerait rapidement à autre chose. Que fait-on pour garantir un effet "wow" constant ?
+   - **Solution concrète :** Ajoute des particules dynamiques et un zoom rapide sur la boucle à chaque activation pour une rétention visuelle.
+
+### Livrables Concrets
+
+1. **Script TikTok :**
+   - **0-1s :** Texte - "Oserez-vous saisir l'énergie qui aspire tout ?"
+   - **1-3s :** Séquence - Fragment de gameplay où une grande boucle est formée et aspirée, avec un effet de flash et audio percutant.
+   - **Légende :** "Maîtrisez la boucle, dominez la grille. #ChallengeAccepted #GameOn #ElectricRush"
+   - **Hashtags :** #Gaming #Addictif #ViralChallenge
+
+2. **Checklist de Playtest V1.2 :**
+   - **Le joueur comprend-il la mécanique de boucle aspirante sans explications ? (Oui/Non)**
+   - **Les animations et effets visuels suscitent-ils l'enthousiasme du joueur ? (Oui/No)**
+   - **Premières impressions : le visuel est-il perçu comme moderne et attrayant ? (Oui/Non)**
+
+### Prochaines Étapes
+
+1. **Évaluer la Réception Joueur** : Test rapide sur un panel de 20 joueurs cibles pour ajuster l'impact visuel et la lisibilité de la mécanique.
+2. **Finalisation Des Visuels** : Assurer un rendu graphique premium, focus sur les textures et les transitions.
+3. **Plan de Buzz TikTok** : Travailler le rythme et le style des vidéos pour qu'elles soient accrocheuses dès les premières secondes.
+
+Alors, prêt à optimiser pour le max de rétention et de partage ?
