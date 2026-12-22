@@ -1,452 +1,219 @@
-# Questions des Agents pour les Fondateurs — Cycle #7 (2026-12-22 13:14)
+# Questions des Agents pour les Fondateurs — Cycle #8 (2026-12-22 13:31)
 
 Copiez-collez ce fichier dans ChatGPT ou Gemini pour préparer vos réponses à mettre dans `INSTRUCTIONS_BOSS.md`.
 
-## Retour complet du Cycle #7
+## Retour complet du Cycle #8
 
 
 ---
-## Cycle #7 (2026-12-22 13:14)
+## Cycle #8 (2026-12-22 13:31)
 
 ### Agent Business & Viralité
-### Accusé de Réception
+### Accusé de réception :
 
-Je prends note des instructions des Fondateurs. Voici ma mission pour le Cycle #7, avec une approche directe et des chiffres précis pour le concept, la monétisation et la viralité TikTok.
+Instructions des Fondateurs bien comprises et confirmées pour Cycle #8.
 
-### Challenge et Convergence
+### Retour & Challenge sur les Propositions du Game Designer :
 
-#### PISTE C : SNAP BOUCLE
+1. **Diagonales Autorisées :**
+   - **Faille :** Comment empêcher une surcharge cognitive avec les nouvelles connexions diagonales ? En ajoutant cette complexité, il est crucial de veiller à ce que cela ne ralentisse pas le rythme du jeu et n'entraîne pas une confusion.
+   - **Solution :** Limiter visuellement avec des animations distinctes pour faire comprendre les connexions possibles en une fraction de seconde, et veiller à ce que chaque mouvement ajoute un effet de satisfaction immédiate.
 
-**Points Faibles Implacables :**
-1. **Complexité de l'Onboarding :** Même avec un tuto de 3 secondes, on risque de perdre des utilisateurs en raison de la complexité d’un SNAP boucle dès les premières parties. 53 % des utilisateurs quittent un nouveau jeu dans les 30 premières secondes si le mécanisme n’est pas compris instantanément.
-   
-2. **Viralité TicTac insuffisante :** La mécanique est visuellement attrayante, mais le risque est que cela devienne répétitif après 10 secondes de vidéo. Nous devons garantir que l’effet "WHOA" incite les utilisateurs à partager et ne soit pas seulement visuel sans appel à l’action.
+2. **Démarrage à 3 Couleurs + Génération Intelligente :**
+   - **Faille :** Quelle garantie a-t-on que les grappes ne vont pas rendre le jeu trop facile, réduisant ainsi la longévité de l'intérêt des joueurs ? 
+   - **Solution :** Implémenter une logique de balance ajustée automatiquement selon la progression du joueur, en s'assurant que les grappes ne soient pas trop prévisibles. Il faut faire en sorte que les grappes se complexifient avec le score qui monte pour maintenir un défi.
 
-**Solutions Proposées :**
-- **Animation Interactive :** Remplacer le tuto par une interaction directe où le joueur réalise son premier SNAP en "tenant la main", affichant un guide pas à pas.
-  
-- **Appel à l'Action** : Ajouter un texte/overlay sur la vidéo TikTok : "Peux-tu faire mieux ?" augmenté pour stimuler le partage et l'engagement.
+3. **Appel Visuel de Boucle :**
+   - **Faille :** Ne risque-t-on pas de trop assister le joueur avec des incitations visuelles, ce qui pourrait retirer le sens de la découverte et de défi ?
+   - **Solution :** Limiter cet effet uniquement sur les premières parties, ou l’afficher occasionnellement pour éviter la dépendance aux indices visuels, en l'effaçant pour les joueurs renforcés après une certaine expérience.
 
-#### Monétisation
+4. **Juice & Addictivité :**
+   - **Faille :** Les effets annoncés sont intéressants mais peuvent-ils vraiment maintenir l'intérêt du joueur à long terme ?
+   - **Solution :** Nous devrions intégrer un système de feed-back sensoriel dynamique, qui varie et évolue avec le niveau du joueur (nouvelles vibrations, sons, et visuels selon ses succès).
 
-1. **Rewarded Ads** : Insérer une publicité après chaque SNAP boucle réussi pour maximiser les clics liés à l’euphorie du joueur.
-   
-2. **Achat Sans Pub Inefficace :** Doit se faire durant un moment de frustration calculé, lorsque le joueur perd souvent (prévu post-défaite).
+### Livrables Business / Viralité pour le prochain cycle :
 
-### Livrables Immédiats pour TikTok
+1. **Benchmark & Rétention :**
+   - Benchmarker rapidement sur des cas précis de puzzles réussis pour capter l'impact de la simplification des couleurs et des diagonales, et combien cela booste réellement D1. Exemple : *Candy Crush* (paiement facile et satisfaction visuelle).
+   - Historiques et chiffres sur "near-misses" qui font parler les joueurs dans des tests similaires faits par des géants de jeux mobiles.
 
-**Storyboard Vidéo (10 secondes) :**
-1. **0-2s** : Situation critique avec la grille pleine, PANIC imminent.
-2. **2-4s** : Joueur trace un SNAP boucle spectaculaire.
-3. **4-6s** : Animation de la boucle aspirante, explosion visuelle.
-4. **6-8s** : Grille vidée, score max, écran tremble.
-5. **8-10s** : Finir avec un texte : "Cap ou pas cap ? Télécharge maintenant !" suivi d’un call-to-action pour booster le téléchargement.
+2. **Déclencheurs d'Addiction :**
+   - Étude rapide de l'effet des "near-miss" et propositions pour les intégrer : par exemple, les moments où le jeu semble presque perdu mais offre un sauvetage miraculeux qui provoque une montée d'adrénaline.
 
-**Critères Playtest :**
-- **Temps Moyen Session :** Viser 90-120 secondes.
-- **Rétention Jour 1 (J1) :** Suivre un objectif de 35 % en mimant l’effet TikTok de retour rapide.
-- **Économie Clics Ads :** 70 % des utilisateurs doivent cliquer au moins une fois sur une pub rewardée.
+3. **Plan Vidéo TikTok :**
+   - Storyboard seconde par seconde, avec un focus sur la boucle de jeu à valeur de choc visuel immédiat. Chaque seconde doit être exploitée pour maximiser l'impact. 
+   - Inclure des éléments incitant à l'action des spectateurs, comme des extraits de réactions surprise/joie des joueurs (captures réelles).
 
-### Recommandation via TikTok
+### Prochaine étape :
 
-**Signature Gagnante : PISTE C AVEC MODIFICATIONS**
-- L’aspect visuel unique associé à une intégration commerciale bien pensée est ce qui maximisera potentiellement notre reach viral.
+Consolider ces idées en actions immédiatement applicables et valider ce qui garantira la diffusion organique et la rétention d'audience.
 
-Le projet est prêt à passer en **GO CODE**, avec l’ajustement proposé. Attendons que les Fondateurs confirment la voie choisie pour enclencher le développement.
-
-Si des questions se posent, n'hésitez pas à me solliciter pour une analyse plus poussée sur un point précis ou une vérification croisée.
+Toujours pas de code jusqu’à validation totale – assurons-nous que chaque aspect est optimisé pour le buzz et l’addiction.
 
 ### Agent Game Designer & Tech Lead
-**ACCUSÉ DE RÉCEPTION — PRIORITAIRE**
-
-✅ Instructions des Fondateurs pour le Cycle #7 reçues et intégrées :
-- **Signature validée :** PISTE C (boucle fermée qui aspire) + habillage visuel électrique Piste B
-- **GO CODE déclenché :** MVP jouable complet dans un fichier unique `index.html`
-- **Contraintes MVP strict :** GameScene + GameOverScene + ScoreSystem / Rewarded Ad simulée / Sons Web Audio API
-- **Grille 6×8, montée par le bas, 3+ nœuds orthogonaux, boucle fermée comme méga-move**
+**Accusé de réception — Cycle #8**
+Instructions des Fondateurs reçues et intégrées : diagonales autorisées, 3 couleurs au départ, clustering intelligent, appel visuel de boucle (halo or), juice haptique + hitstop + jauge de combo. Pas de code jusqu'au feu vert. Les 4 arbitrages sont clairs et non négociables.
 
 ---
 
-## 1. 🔬 Mes Recherches & Réflexions
+# 1. Mes recherches & réflexions
 
-**Sur Phaser 3 :** 
-La version stable la plus récente de Phaser 3 est la **3.90.0** (sortie le 23 mai 2025).
- 
-Le CDN cdnjs héberge bien `https://cdnjs.cloudflare.com/ajax/libs/phaser/3.90.0/phaser.min.js`
- — c'est ce lien que j'utiliserai.
+## Sur la psychologie de l'addiction (3 couleurs vs 4, diagonales)
 
-**Sur la détection de boucle fermée :** La recherche confirme que c'est un problème classique de détection de cycle dans une grille 2D, résolu par DFS avec tracking du nœud parent. 
-En JavaScript, l'approche standard utilise des directions orthogonales `[-1,0,1,0]` / `[0,1,0,-1]` avec une matrice `visited[][]`
-, et on détecte la boucle quand on retombe sur le nœud de départ par un chemin différent. C'est **implémentable proprement en ~40 lignes**.
+Mes recherches confirment quelque chose d'essentiel sur notre architecture à 3 couleurs de départ. 
+Les puzzles sont addictifs parce qu'ils déclenchent une boucle cérébrale très précise : faible effort → problème clair → petite incertitude → progression visible → clôture satisfaisante → problème suivant immédiat.
+ En démarrant avec **3 couleurs**, on réduit l'incertitude initiale au bon niveau — assez de challenge pour chercher, pas assez de chaos pour abandonner. C'est exactement le "faible effort → problème clair" du début. La 4ème couleur à 1 500 pts crée l'escalade de l'incertitude au bon moment.
 
-**Sur ce qui rend la boucle addictive vs Two Dots :** 
-Dans Two Dots, la boucle fermée ("The Square") est le "game-changer" : si les points forment une boucle fermée, **TOUS les points de cette couleur sur tout l'écran sont instantanément effacés**.
- SURGE doit aller plus loin : notre boucle n'efface pas seulement les points de la couleur — elle aspire **tout ce qu'elle encercle**, quelle que soit la couleur. C'est notre différenciation réelle.
+Concernant les diagonales et la boucle fermée, la comparaison avec Two Dots est instructive : 
+dans Two Dots, le joueur trace des lignes horizontales ou verticales adjacentes — les diagonales sont interdites, ce qui rend la suppression des nœuds plus difficile.
+ Mais surtout : 
+la mécanique de "boucle fermée" est le vrai game-changer — si vous connectez des nœuds pour former une boucle fermée, **tous** les nœuds de cette couleur sur tout l'écran sont instantanément effacés.
+ SURGE va plus loin : on aspire aussi les nœuds d'**autres couleurs** à l'intérieur. C'est notre différenciation réelle.
 
 
-L'anatomie du "encore une partie" repose sur : mort rapide en 2-3 minutes, "je sais exactement mon erreur", redémarrage instantané, résultat variable, et l'effet "near-miss" — "j'étais presque à mon record !"
- Notre game feel doit cocher TOUTES ces cases.
+Dans Two Dots, on connecte en lignes droites ou en boucles. Deux nœuds, c'est le minimum ; plus la chaîne est longue, mieux c'est — et fermer une boucle provoque une petite explosion qui nettoie un plus gros fragment du plateau.
+ On capitalise exactement là-dessus, en rendant l'explosion **spectaculaire et toutes couleurs** grâce aux diagonales.
+
+## Sur le near-miss et la tension "presque résolu"
+
+
+Le meilleur mécanisme pour la rétention : le jeu crée constamment une tension de "presque résolu". Un nœud de plus et c'est gagné. Il manque juste un emplacement vide. Et le vrai atout pour la rétention : l'échec ressemble à une erreur personnelle réparable, pas à une injustice du jeu.
+ C'est fondamental. Notre ligne rouge qui monte doit toujours laisser le joueur croire qu'il aurait pu s'en sortir avec UN geste de plus.
+
+## Sur l'algorithme Point-in-Polygon (technique)
+
+Mes recherches confirment que le ray-casting est la solution standard. 
+Le ray-casting décide si un point est à l'intérieur d'un polygone en lançant un rayon vers l'infini et en comptant les croisements d'arêtes : impair = intérieur, pair = extérieur — O(n) par requête, sans prétraitement.
+ Concrètement : 
+on fait partir un rayon depuis le point testé vers un point certainement extérieur au polygone. On compte le nombre de fois que ce rayon croise le polygone. Si ce nombre est impair, le point est à l'intérieur. S'il est pair, le point est à l'extérieur.
+
+
+**Alerte technique importante** que je vais formuler en section 3 : avec des connexions en 8 directions sur une grille discrète, les coordonnées des centres de cellules peuvent être alignées exactement sur une arête du polygone-tracé, ce qui est un cas limite classique du ray-casting. Il faut un epsilon de décalage (`py + 1e-9`) pour éviter les faux négatifs. C'est un bug subtil mais dévastateur si on ne le gère pas.
 
 ---
 
-## 2. ⚔️ Ma Réponse à l'Agent Business
+# 2. Ma réponse à l'Agent Business
 
-Bon. Le storyboard TikTok est correct dans sa structure, je valide les 5 temps. **Mais je veux corriger 3 erreurs factuelles de ton cycle.**
+Bon. Du positif d'abord, puis les problèmes.
 
-**Erreur 1 — "Rewarded Ad après chaque boucle réussie"** : C'est suicidaire. Couper le flow du joueur après son meilleur move, c'est exactement ce qui fait désinstaller un jeu en 24h. La pub récompensée s'active **sur la mort uniquement** (seconde chance). C'est le standard du marché et les Fondateurs l'ont arbitré. Ne touche plus à ça.
+**Ce qui est utile dans ta réponse :**
+- Tu soulèves la question du clustering "trop facile" — c'est légitime. Une grappe parfaite toutes les 3 secondes tue le challenge. ✅
+- L'idée d'évoluer le feedback sensoriel avec le niveau du joueur est pertinente, je la retiens en mode simplifié.
+- Ta mention du "near-miss" est exactement le bon axe psychologique.
 
-**Erreur 2 — Tes critères de playtest sont vides.** "70% des users cliquent sur une pub" n'est pas un critère de *playtest de gameplay*. Ce sont des métriques business post-launch. Pour tester si le jeu est fun, on a besoin de critères comportementaux observables en direct sur téléphone.
+**Ce qui m'énerve franchement :**
 
-**Erreur 3 — L'onboarding "doigt fantôme"** que tu as oublié. Les Fondateurs ont arbitré : grille handcrafted à la première partie + doigt fantôme 2s. C'est dans le code. Pas de "tuto pas-à-pas complexe".
+**1. Tu soulèves des "failles" sans mesure.** Tu demandes "quelle garantie que les grappes ne rendent pas le jeu trop facile ?" — mais tu ne proposes aucune paramètre précis. On ne code pas avec des intuitions. J'ai besoin de savoir : clustering à quelle fréquence ? Un nœud de même couleur sur 3 voisins immédiats ? 2 sur 4 ? Ce sont des questions de designer, pas de business.
 
-Sur le storyboard, le timing est bon mais le texte final "Cap ou pas cap ? Télécharge maintenant !" est trop agressif et daté. Je propose à la place : écran de score final avec le nombre de nœuds aspirés, ce qui est **le vrai appel à la compétition** sans une ligne de texte marketing.
+**2. Ta proposition "limiter le halo visuel uniquement aux premières parties"** est une mauvaise idée. Le halo sur le nœud de départ quand 3+ nœuds sont tracés **n'est pas une béquille** — c'est un signal de jouabilité. Sans lui, le joueur ne sait pas si sa boucle est fermable ou non. C'est comme retirer le curseur d'une souris "pour que l'utilisateur comprenne mieux le clavier." 
+Réussir une boucle parfaite sur un plateau difficile procure un sentiment massif d'accomplissement intellectuel.
+ On ne retire pas l'affordance qui **permet** cette satisfaction.
+
+**3. Ta référence à Candy Crush comme benchmark** est paresseuse. 
+Candy Crush emploie des couleurs vives, des sons satisfaisants et des niveaux courts et répétables qui contribuent à une boucle de compulsion.
+ C'est un jeu à niveaux avec vies limitées et monétisation agressive. SURGE est un jeu arcade à session unique. Les métriques de rétention ne se comparent pas directement. Donne-moi des benchmarks de jeux **endless arcade** à session courte, pas de puzzle-games à niveaux.
+
+**4. Le storyboard TikTok** — tu l'as livré au Cycle #7, et les Fondateurs ont demandé qu'au Cycle #8 tu te concentres sur le **benchmark dopamine 3 couleurs/diagonales** et les **déclencheurs d'addiction manquants**. Je n'ai pas vu de chiffres concrets ni de plan de test chiffré dans ta réponse. C'est ce que je te reproche le plus : tu enveloppes les absences de données dans du vocabulaire marketing.
 
 ---
 
-## 3. 🎮 Ma Proposition Concrète — LE CODE MVP COMPLET
+# 3. Ma proposition concrète
 
-Voici le fichier `index.html` autonome, jouable immédiatement sur Android via un navigateur Chrome mobile ou empaqueté en APK avec Capacitor.
+## 3A. Résolution du piège technique : détection de boucle avec diagonales
 
-**Ce que contient ce MVP strict :**
-- ✅ Grille 6×8 qui monte par le bas
-- ✅ 4 types de nœuds néon (couleurs anti-daltoniens) : Cyan ⬟, Magenta ◆, Jaune ▲, Vert ●
-- ✅ Tracé du doigt (pointerdown/pointermove) avec validation orthogonale 3+ nœuds
-- ✅ **Détection de boucle fermée** → aspiration de tout l'intérieur (algorithme flood-fill)
-- ✅ Ligne de DANGER rouge clignotante en haut, PANIC quand un nœud la dépasse
-- ✅ PANIC NODE ★ (chaîne 6+ OU sauvetage à 80%)
-- ✅ Screen shake sur SNAP, particules d'arcs électriques, sons Web Audio API
-- ✅ GameScene → GameOverScene avec Rewarded Ad simulée (5s countdown → -3 lignes)
-- ✅ Première partie : grille handcrafted + doigt fantôme 2s
-- ✅ Score, combo multiplier, highscore localStorage
-- ✅ Palette Néon/Dark exacte des cycles précédents
+Voici l'architecture algorithmique précise, sans code mais spécifiée fichier par fichier pour le Cycle #9 :
 
-```html
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>SURGE</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: #0a0a0f;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    font-family: 'Courier New', monospace;
-  }
-  #game-container {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    max-width: 480px;
-    margin: 0 auto;
-  }
-  canvas { display: block; touch-action: none; }
-</style>
-</head>
-<body>
-<div id="game-container"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
-<script>
-// ============================================================
-// SURGE — MVP v1.0  |  Game Designer & Tech Lead
-// Stack : Phaser 3.60 + Web Audio API
-// Grille 6×8, montée bas→haut, boucle fermée aspire l'intérieur
-// ============================================================
+### Étape 1 — Constitution du polygone
+Quand le joueur lève le doigt, on dispose d'un tableau ordonné de cellules `[{col, row}, ...]`. On convertit chaque cellule en **coordonnées pixel du centre** (ex : `x = col * cellSize + cellSize/2`, `y = row * cellSize + cellSize/2`). Le polygone = la suite ordonnée de ces centres.
 
-// ── CONSTANTES GLOBALES ──────────────────────────────────────
-const COLS = 6;
-const ROWS = 8;
-const DANGER_ROW = 1; // ligne 0 = haut, ligne 1 = ligne de danger visible
+### Étape 2 — Validation de la boucle
+La boucle est valide si et seulement si :
+- Minimum 4 nœuds (3 nœuds ne peuvent pas encercler une cellule entière en 8-directions, même en diagonale — j'y reviens)
+- Dernier nœud adjacent (en 8 directions) au premier nœud
+- Pas d'auto-intersection du tracé (vérification simple : aucun nœud visité deux fois)
 
-// PALETTE NÉON/DARK anti-daltoniens (forme + couleur différente)
-// 0=Cyan cercle, 1=Magenta losange, 2=Jaune triangle, 3=Vert carré
-const NODE_COLORS = [0x00f5ff, 0xff00aa, 0xffe600, 0x00ff88];
-const NODE_SHAPES = ['circle', 'diamond', 'triangle', 'square'];
-const NODE_NAMES  = ['CYAN', 'MAGENTA', 'YELLOW', 'GREEN'];
-const BG_COLOR    = 0x0a0a0f;
-const DANGER_COLOR = 0xff2244;
-const PANIC_COLOR  = 0xffffff;
+### Étape 3 — Point-in-Polygon (ray-casting)
+Pour **chaque cellule non sélectionnée** de la grille, on teste si son centre `(px, py + 1e-9)` est à l'intérieur du polygone formé par les centres des nœuds sélectionnés. 
+On tire un rayon vers la droite (+∞) depuis le point testé, on compte les croisements d'arêtes. Si le compte est impair, le point est à l'intérieur.
+ Le `+1e-9` sur `py` évite le cas dégénéré où le centre testé est exactement sur une arête du polygone (cas fréquent en grille régulière).
 
-// DIFFICULTÉ — vitesse de montée
-// palier : +10% toutes les 15s, cap à x3
-function getSpawnInterval(score) {
-  const level = Math.min(Math.floor(score / 500), 10);
-  return Math.max(1200, 3000 - level * 180); // ms entre chaque nouvelle ligne
-}
+### Étape 4 — L'onde de choc si boucle trop serrée
+Si la boucle ferme en losange de 4 nœuds (aucune cellule intérieure détectée), on déclenche quand même un effet : **onde de choc** sur les 8 voisins immédiats des 4 nœuds (réduction de 1 ligne de remplissage + flash électrique). Ce cas doit récompenser le geste même si l'aspiration est nulle.
 
-// ── AUDIO SYNTHÉTIQUE ────────────────────────────────────────
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let audioCtx = null;
-function initAudio() {
-  if (!audioCtx) audioCtx = new AudioCtx();
-}
+---
 
-function playSnap(big = false) {
-  if (!audioCtx) return;
-  const o = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  o.connect(g); g.connect(audioCtx.destination);
-  o.type = 'sawtooth';
-  o.frequency.setValueAtTime(big ? 880 : 440, audioCtx.currentTime);
-  o.frequency.exponentialRampToValueAtTime(big ? 220 : 110, audioCtx.currentTime + 0.15);
-  g.gain.setValueAtTime(0.3, audioCtx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
-  o.start(); o.stop(audioCtx.currentTime + 0.25);
-}
+## 3B. Épuration de la boucle d'addiction — les 3 déclencheurs manquants
 
-function playLoop() {
-  if (!audioCtx) return;
-  for (let i = 0; i < 3; i++) {
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.connect(g); g.connect(audioCtx.destination);
-    o.type = 'sine';
-    o.frequency.value = 220 * Math.pow(2, i / 3);
-    g.gain.setValueAtTime(0, audioCtx.currentTime + i * 0.04);
-    g.gain.linearRampToValueAtTime(0.4, audioCtx.currentTime + i * 0.04 + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.04 + 0.4);
-    o.start(audioCtx.currentTime + i * 0.04);
-    o.stop(audioCtx.currentTime + i * 0.04 + 0.4);
-  }
-}
+Voici ma réponse directe à ce qui manque encore, avec des paramètres précis :
 
-function playPanic() {
-  if (!audioCtx) return;
-  const o = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  o.connect(g); g.connect(audioCtx.destination);
-  o.type = 'square';
-  o.frequency.setValueAtTime(80, audioCtx.currentTime);
-  o.frequency.linearRampToValueAtTime(40, audioCtx.currentTime + 0.4);
-  g.gain.setValueAtTime(0.5, audioCtx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
-  o.start(); o.stop(audioCtx.currentTime + 0.5);
-}
+### Déclencheur 1 : Le "NEAR-MISS SPATIAL" (absent aujourd'hui)
 
-function playElectric() {
-  if (!audioCtx) return;
-  const bufferSize = audioCtx.sampleRate * 0.1;
-  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1);
-  const source = audioCtx.createBufferSource();
-  const filter = audioCtx.createBiquadFilter();
-  const g = audioCtx.createGain();
-  source.buffer = buffer;
-  filter.type = 'bandpass';
-  filter.frequency.value = 2000;
-  filter.Q.value = 0.5;
-  source.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
-  g.gain.setValueAtTime(0.6, audioCtx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
-  source.start(); source.stop(audioCtx.currentTime + 0.12);
-}
+Le meilleur mécanisme de rétention : le jeu crée constamment une tension de "presque résolu" — un nœud de plus et c'est fini, il manque juste un emplacement vide.
 
-// ── UTILITAIRES GRILLE ───────────────────────────────────────
-function key(c, r) { return `${c},${r}`; }
 
-// Voisins orthogonaux valides dans la grille
-function neighbors(c, r) {
-  return [[c-1,r],[c+1,r],[c,r-1],[c,r+1]]
-    .filter(([nc,nr]) => nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS);
-}
+**Mécanique concrète :** Quand le joueur trace une chaîne de 3+ nœuds **sans fermer de boucle** (il relâche trop tôt), le premier nœud de la chaîne doit **pulser en rouge vif 1 seconde** avec un son électrique court. Le message subliminal : "tu étais si proche." Pas de texte. Juste la vibration + le pulse. Paramètre : délai de déclenchement = 300ms après relâchement, durée = 900ms.
 
-// Vérifie si le tracé courant forme une boucle fermée
-// (le dernier nœud est voisin orthogonal du premier)
-function isClosedLoop(chain) {
-  if (chain.length < 3) return false;
-  const first = chain[0];
-  const last  = chain[chain.length - 1];
-  if (first.type !== last.type) return false;
-  const dc = Math.abs(first.col - last.col);
-  const dr = Math.abs(first.row - last.row);
-  return (dc === 1 && dr === 0) || (dc === 0 && dr === 1);
-}
+### Déclencheur 2 : Le "PALIER SONORE MONTANT" (absent aujourd'hui)
 
-// Flood-fill pour trouver les nœuds à l'intérieur d'une boucle
-// On utilise le ray-casting sur la grille
-function getInteriorNodes(grid, loopSet) {
-  const interior = new Set();
-  for (let r = 0; r < ROWS; r++) {
-    let inside = false;
-    let crossings = 0;
-    for (let c = 0; c < COLS; c++) {
-      const k = key(c, r);
-      if (loopSet.has(k)) {
-        // compte les segments verticaux de la boucle ici
-        const kUp = key(c, r-1);
-        const kDown = key(c, r+1);
-        if (loopSet.has(kUp) || loopSet.has(kDown)) crossings++;
-      }
-    }
-  }
-  // Méthode simplifiée : BFS depuis l'extérieur pour trouver les non-boucle
-  // non atteignables depuis les bords sans traverser la boucle
-  const loopArr = [...loopSet];
-  const visited = new Set([...loopSet]);
-  const queue = [];
-  // Amorce depuis tous les bords
-  for (let c = 0; c < COLS; c++) {
-    for (let r = 0; r < ROWS; r++) {
-      if ((c === 0 || c === COLS-1 || r === 0 || r === ROWS-1) && !loopSet.has(key(c,r))) {
-        const k = key(c,r);
-        if (!visited.has(k)) { visited.add(k); queue.push([c,r]); }
-      }
-    }
-  }
-  while (queue.length) {
-    const [c, r] = queue.shift();
-    for (const [nc, nr] of neighbors(c, r)) {
-      const k = key(nc, nr);
-      if (!visited.has(k)) {
-        visited.add(k);
-        queue.push([nc, nr]);
-      }
-    }
-  }
-  // Tout ce qui n'est pas visité ET pas dans la boucle = intérieur
-  for (let c = 0; c < COLS; c++) {
-    for (let r = 0; r < ROWS; r++) {
-      const k = key(c, r);
-      if (!visited.has(k) && !loopSet.has(k) && grid[r][c] !== null) {
-        interior.add(k);
-      }
-    }
-  }
-  return interior;
-}
+Les récompenses intermittentes : power-ups aléatoires ou complétions de niveaux imitent les mécanismes des machines à sous.
+ Notre version non-manipulatrice : chaque boucle fermée fait monter d'un demi-ton la note de synthèse de fermeture (Web Audio API, oscillateur simple). Après 3 boucles consécutives dans la jauge combo (< 3s entre chaque), la note atteint un **accord électrique saturé**. Ce n'est pas de la manipulation, c'est de la **récompense proportionnelle au skill**. Le joueur construit littéralement une montée musicale par son habileté.
 
-// ── SCÈNE : MENU ─────────────────────────────────────────────
-class MenuScene extends Phaser.Scene {
-  constructor() { super({ key: 'MenuScene' }); }
+### Déclencheur 3 : Le "SAUVAGE MIRACULEUX" automatique — calibrage précis
+Aujourd'hui le PANIC NODE (★) apparaît à 80% de remplissage. Problème : le joueur le perçoit comme un filet de sécurité prévisible. **Proposition d'amendement** : le ★ doit apparaître à **77%–83% de remplissage de façon pseudo-aléatoire** (seed = score actuel mod 7, pour éviter la prédictibilité tout en restant déterministe et reproductible). L'imprévisibilité exacte = 
+stimulation des circuits de dopamine du cerveau, créant un sentiment d'excitation et d'anticipation à chaque nouvelle apparition.
 
-  create() {
-    const W = this.scale.width, H = this.scale.height;
-    this.add.rectangle(0, 0, W, H, BG_COLOR).setOrigin(0);
 
-    // Titre avec effet glow
-    const title = this.add.text(W/2, H * 0.3, 'SURGE', {
-      fontSize: Math.floor(W * 0.18) + 'px',
-      fontFamily: 'Courier New',
-      color: '#00f5ff',
-      stroke: '#00f5ff',
-      strokeThickness: 2,
-      shadow: { offsetX: 0, offsetY: 0, color: '#00f5ff', blur: 30, fill: true }
-    }).setOrigin(0.5);
+---
 
-    this.add.text(W/2, H * 0.45, 'SNAP THE LOOP.\nSURVIVE THE SURGE.', {
-      fontSize: Math.floor(W * 0.038) + 'px',
-      fontFamily: 'Courier New',
-      color: '#ffffff',
-      align: 'center',
-      lineSpacing: 8
-    }).setOrigin(0.5);
+## 3C. Paramètres exacts du clustering intelligent (réponse à l'Agent Business)
 
-    // Highscore
-    const hs = localStorage.getItem('surge_hs') || 0;
-    this.add.text(W/2, H * 0.57, `BEST: ${hs}`, {
-      fontSize: Math.floor(W * 0.045) + 'px',
-      fontFamily: 'Courier New',
-      color: '#ffe600'
-    }).setOrigin(0.5);
+Voici les règles précises pour le générateur de lignes, spécifiables sans ambiguïté pour le codeur :
 
-    // Bouton TAP
-    const btn = this.add.text(W/2, H * 0.72, '[ TAP TO PLAY ]', {
-      fontSize: Math.floor(W * 0.055) + 'px',
-      fontFamily: 'Courier New',
-      color: '#ff00aa',
-      stroke: '#ff00aa',
-      strokeThickness: 1
-    }).setOrigin(0.5).setInteractive();
+```
+RÈGLE DE CLUSTERING (à intégrer dans le générateur de ligne) :
+- Probabilité de base d'une couleur sur un nœud : 1/3 (au départ, 3 couleurs)
+- Si un voisin orthogonal direct est de couleur X : probabilité de X passe à 45%
+- Si DEUX voisins orthogonaux directs sont de couleur X : probabilité de X passe à 55%
+- Plafond : jamais plus de 3 nœuds consécutifs identiques sur une même ligne générée
+  (évite les grappes trop grosses qui rendent les boucles triviales)
+- À partir de 1 500 pts : on ajoute la couleur 4, probabilité initiale 15%, 
+  les couleurs existantes redescendent proportionnellement.
+```
 
-    // Pulsation
-    this.tweens.add({
-      targets: btn, alpha: 0.3, duration: 700,
-      yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
-    });
+Ce n'est pas "trop facile" — c'est contrôlé. Le clustering augmente la **fréquence des opportunités de boucle**, pas leur **facilité**. Trouver l'opportunité est rapide ; **exécuter la boucle sous pression spatiale** reste difficile.
 
-    this.tweens.add({
-      targets: title, scaleX: 1.03, scaleY: 1.03, duration: 1200,
-      yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
-    });
+---
 
-    btn.on('pointerdown', () => {
-      initAudio();
-      this.scene.start('GameScene');
-    });
-  }
-}
+## 3D. Charte sensorielle complète Cycle #8 (mise à jour)
 
-// ── SCÈNE : JEU ──────────────────────────────────────────────
-class GameScene extends Phaser.Scene {
-  constructor() { super({ key: 'GameScene' }); }
+| Event | Son (Web Audio API) | Vibration Android | Visuel |
+|---|---|---|---|
+| Connexion d'un nœud | Tick électrique 220Hz, 50ms | 10ms | Arc cyan entre nœuds |
+| Halo "boucle refermable" | Bourdon 110Hz continu doux | — | Pulse or sur nœud de départ |
+| Fermeture de boucle (aspiration) | Accord E maj saturé 400ms | 3×(30ms–20ms–30ms) | Flash blanc → explosion néon |
+| Near-miss (relâchement sans boucle) | Note descendante 440→220Hz, 300ms | 1×15ms | Pulse rouge sur nœud départ |
+| PANIC NODE apparu | Son de surtension 2s montant | 1×80ms | Étoile blanche clignotante |
+| GAME OVER (ligne rouge dépasse) | Coupure brutale + statique 500ms | 1×200ms | Grille flash rouge → freeze |
 
-  create() {
-    this.W = this.scale.width;
-    this.H = this.scale.height;
-    initAudio();
+---
 
-    // ── Layout calcul
-    this.headerH   = Math.floor(this.H * 0.12);
-    this.footerH   = Math.floor(this.H * 0.08);
-    this.gridTop   = this.headerH;
-    this.gridH     = this.H - this.headerH - this.footerH;
-    this.cellSize  = Math.min(
-      Math.floor(this.W / COLS),
-      Math.floor(this.gridH / ROWS)
-    );
-    this.gridOffX  = Math.floor((this.W - this.cellSize * COLS) / 2);
-    this.gridOffY  = this.gridTop + Math.floor((this.gridH - this.cellSize * ROWS) / 2);
-    this.nodeRadius = Math.floor(this.cellSize * 0.32);
+## 3E. Les 2 zones faibles prioritaires à surveiller au Cycle #9
 
-    // ── État du jeu
-    this.grid        = Array.from({length: ROWS}, () => Array(COLS).fill(null));
-    this.score       = 0;
-    this.combo       = 1;
-    this.chain       = [];   // nœuds actuellement tracés [{col,row,type}]
-    this.isDragging  = false;
-    this.panicNodeUsed = false;
-    this.chainCount6  = false; // flag pour PANIC NODE via skill
-    this.isFirstGame  = !localStorage.getItem('surge_played');
-    this.ghostDone    = false;
-    this.gameOver     = false;
-    this.spawnTimer   = 0;
-    this.lastTime     = 0;
-    this.shakeTime    = 0;
-    this.shakeAmt     = 0;
+**Zone faible #1 — Le "bouchon de grille" au démarrage**
+Avec 3 couleurs et clustering, la partie démarre avec de belles opportunités. Mais si le joueur rate ses 3 premières boucles (manque de skill), la grille monte rapidement et il se retrouve en PANIC avant d'avoir eu un seul moment satisfaisant. **Risque : désinstallation immédiate avant la rétention J1.** Solution à tester en playtest : les 4 premières lignes générées au lancement ont un clustering FORCÉ à 60% (au lieu de 45–55%) pour garantir 1 boucle réussie dans les 15 premières secondes. On désactive ce boost dès que le premier SNAP est validé.
 
-    // ── Couches graphiques
-    this.bgLayer     = this.add.graphics();
-    this.gridLayer   = this.add.graphics();
-    this.lineLayer   = this.add.graphics();
-    this.fxLayer     = this.add.graphics();
-    this.particles   = []; // arcs électriques manuels
+**Zone faible #2 — La lisibilité de la boucle diagonale sur petit écran**
+En 6×8 avec des arcs électriques sur 8 directions, le tracé diagonal peut **croiser visuellement** des arcs d'une chaîne précédente encore visible à l'écran (effet persistance de particules). Sur un écran de 5 pouces, ça devient une soupe de lignes. **Solution : durée de vie des arcs de connexion = 400ms max, fade-out rapide.** Les particules d'explosion s'effacent en 600ms. Aucune persistance visuelle au-delà de la boucle active courante.
 
-    // ── Textes UI
-    const textStyle = {
-      fontFamily: 'Courier New',
-      color: '#ffffff',
-      fontSize: Math.floor(this.W * 0.045) + 'px'
-    };
-    this.scoreTxt = this.add.text(this.W * 0.05, this.H * 0.03, 'SCORE: 0', textStyle);
-    this.comboTxt = this.add.text(this.W * 0.05, this.H * 0.07, '', {
-      ...textStyle, color: '#ffe600',
-      fontSize: Math.floor(this.W * 0.038) + 'px'
-    });
-    this.msgTxt = this.add.text(this.W/2, this.H * 0.5, '', {
-      fontFamily: 'Courier New',
-      color: '#00f5ff',
-      fontSize: Math.floor(this.W * 0.07) + 'px',
-      stroke: '#00f5ff', strokeThickness: 2,
-      alpha: 0
-    }).setOrigin(0.5).setDepth(10);
+---
 
-    // ── Entrées tactiles/souris
-    this.input.on('pointerdown',  this.onDown,  this);
-    this.input.on('
+# 4. Mes questions pour les Fondateurs
+
+**Question 1 — Test du "near-miss" avant le code :**
+Le déclencheur #1 (pulse rouge + vibration quand on relâche sans fermer sa boucle) peut être perçu de deux façons opposées : soit comme un signal motivant ("j'y étais presque, je retry"), soit comme une punition frustrante ("le jeu me punit d'avoir mal joué"). Avez-vous une **intuition forte** sur l'une ou l'autre direction ? Votre ressenti de joueurs est précieux avant de coder ce feedback — car c'est un paramètre qui se désactive en 1 ligne si le playtest confirme la frustration.
+
+**Question 2 — Clustering forcé au démarrage :**
+Je propose de forcer le clustering à 60% sur les 4 premières lignes pour garantir une 1ère boucle réussie en < 15 secondes. Mais ça signifie que les tout premiers instants du jeu sont **légèrement "guidés" sans que le joueur le sache**. Est-ce que ça vous gêne sur le plan de la philosophie de design (purisme du fun pur vs accessibilité onboarding) ? Ou vous assumez ce choix pragmatique ?
+
+**Question 3 — Format de livraison du Cycle #9 :**
+Le `index.html` V1.1 que je vais livrer intègre les 4 arbitrages + les 3 déclencheurs d'addiction + l'algo ray-casting. C'est ambitieux pour un fichier unique. Dois-je livrer **d'abord un build partiel jouable** (diagonales + clustering + halo or, sans les sons et vibrations) pour que vous testiez la mécanique pure sur téléphone, **puis un second build complet** avec tout le juice — ou tout en une seule livraison ?

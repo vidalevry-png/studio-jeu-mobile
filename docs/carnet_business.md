@@ -342,3 +342,47 @@ Je prends note des instructions des Fondateurs. Voici ma mission pour le Cycle #
 Le projet est prêt à passer en **GO CODE**, avec l’ajustement proposé. Attendons que les Fondateurs confirment la voie choisie pour enclencher le développement.
 
 Si des questions se posent, n'hésitez pas à me solliciter pour une analyse plus poussée sur un point précis ou une vérification croisée.
+
+
+---
+## Cycle #8 (2026-12-22 13:31)
+### Accusé de réception :
+
+Instructions des Fondateurs bien comprises et confirmées pour Cycle #8.
+
+### Retour & Challenge sur les Propositions du Game Designer :
+
+1. **Diagonales Autorisées :**
+   - **Faille :** Comment empêcher une surcharge cognitive avec les nouvelles connexions diagonales ? En ajoutant cette complexité, il est crucial de veiller à ce que cela ne ralentisse pas le rythme du jeu et n'entraîne pas une confusion.
+   - **Solution :** Limiter visuellement avec des animations distinctes pour faire comprendre les connexions possibles en une fraction de seconde, et veiller à ce que chaque mouvement ajoute un effet de satisfaction immédiate.
+
+2. **Démarrage à 3 Couleurs + Génération Intelligente :**
+   - **Faille :** Quelle garantie a-t-on que les grappes ne vont pas rendre le jeu trop facile, réduisant ainsi la longévité de l'intérêt des joueurs ? 
+   - **Solution :** Implémenter une logique de balance ajustée automatiquement selon la progression du joueur, en s'assurant que les grappes ne soient pas trop prévisibles. Il faut faire en sorte que les grappes se complexifient avec le score qui monte pour maintenir un défi.
+
+3. **Appel Visuel de Boucle :**
+   - **Faille :** Ne risque-t-on pas de trop assister le joueur avec des incitations visuelles, ce qui pourrait retirer le sens de la découverte et de défi ?
+   - **Solution :** Limiter cet effet uniquement sur les premières parties, ou l’afficher occasionnellement pour éviter la dépendance aux indices visuels, en l'effaçant pour les joueurs renforcés après une certaine expérience.
+
+4. **Juice & Addictivité :**
+   - **Faille :** Les effets annoncés sont intéressants mais peuvent-ils vraiment maintenir l'intérêt du joueur à long terme ?
+   - **Solution :** Nous devrions intégrer un système de feed-back sensoriel dynamique, qui varie et évolue avec le niveau du joueur (nouvelles vibrations, sons, et visuels selon ses succès).
+
+### Livrables Business / Viralité pour le prochain cycle :
+
+1. **Benchmark & Rétention :**
+   - Benchmarker rapidement sur des cas précis de puzzles réussis pour capter l'impact de la simplification des couleurs et des diagonales, et combien cela booste réellement D1. Exemple : *Candy Crush* (paiement facile et satisfaction visuelle).
+   - Historiques et chiffres sur "near-misses" qui font parler les joueurs dans des tests similaires faits par des géants de jeux mobiles.
+
+2. **Déclencheurs d'Addiction :**
+   - Étude rapide de l'effet des "near-miss" et propositions pour les intégrer : par exemple, les moments où le jeu semble presque perdu mais offre un sauvetage miraculeux qui provoque une montée d'adrénaline.
+
+3. **Plan Vidéo TikTok :**
+   - Storyboard seconde par seconde, avec un focus sur la boucle de jeu à valeur de choc visuel immédiat. Chaque seconde doit être exploitée pour maximiser l'impact. 
+   - Inclure des éléments incitant à l'action des spectateurs, comme des extraits de réactions surprise/joie des joueurs (captures réelles).
+
+### Prochaine étape :
+
+Consolider ces idées en actions immédiatement applicables et valider ce qui garantira la diffusion organique et la rétention d'audience.
+
+Toujours pas de code jusqu’à validation totale – assurons-nous que chaque aspect est optimisé pour le buzz et l’addiction.
