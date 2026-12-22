@@ -310,7 +310,8 @@ def ask_claude(prompt, system_prompt, thinking_budget=CLAUDE_THINKING_DEV, use_w
     if use_web_search:
         kwargs["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}]
 
-    resp = claude_client.messages.create(**kwargs)
+        with claude_client.messages.stream(**kwargs) as stream:
+        resp = stream.get_final_message()
     text_parts = [block.text for block in resp.content if block.type == "text"]
     return "\n".join(text_parts), resp.stop_reason
 
