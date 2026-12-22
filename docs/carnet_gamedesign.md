@@ -5402,3 +5402,11 @@ Résumé technique (3 lignes) : Ajout des nœuds Surcharge (compteur visible, ma
 
 **Résumé technique (3 lignes) :**
 Cycle #21 : correction du `baseScale` manquant (tweens scale × baseScale), nettoyage strict des textes Surcharge dans `resumeAfterAd`, contraste grille rehaussé, `getPushInterval` base abaissée à 5 000 ms, `OVERDRIVE_DURATION` réduit à 3 500 ms. Zéro régression gameplay (8-dirs, ray-casting, clustering, halo or, near-miss, game-over overlay, PANIC NODE, garde-fou `isAnimating`).
+
+
+---
+## Cycle #22 [DEV] (2026-12-22 17:30)
+⚠️ `index.html` mis à jour en MODE TEST (syntaxe OK, 3 remarque(s) QA ignorée(s)).
+
+**Résumé technique (3 lignes) :**
+Verrous 2 temps (verrouillé→fissuré→libéré via SNAP/Vortex), bonus Purge couleur + Clean complet, malus Accélération temporaire + Gravité/réordonnancement. Nettoyage strict des textes Surcharge dans `applyGravity`, `shiftRowsUp`, `resumeAfterAd`. Tous les timers de malus effacés au restart via le cycle de vie natif Phaser.

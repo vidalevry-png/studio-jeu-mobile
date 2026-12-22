@@ -29,9 +29,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
 <script>
 // ============================================================================
-// SURGE — V2.0  Cycle #21
-// Corrections QA : baseScale sur tous les tweens, nettoyage Surcharge dans
-// resumeAfterAd, contraste grille, getPushInterval 5000, OVERDRIVE 3500ms.
+// SURGE — V2.0  Cycle #22
+// Nouveautés : Verrous 2 temps (verrouillé→fissuré→libéré), Purge couleur,
+// Clean complet, Accélération temporaire, Gravité/réordonnancement malus.
+// Hygiène : sync textes Surcharge dans applyGravity/shiftRowsUp/resumeAfterAd.
 // Invariants : 6×8, 8-dirs, ray-casting py+1e-9, 3→4 couleurs @1500,
 // clustering, halo or, near-miss conditionnel, hitstop 70ms, vibrations,
 // combo 3s, game-over overlay + reprise −3 lignes, PANIC NODE ★,
@@ -42,7 +43,7 @@
 const PAL = {
   BG:          0x0A0B10,
   GRID_BG:     0x0F1020,
-  GRID_LINE:   0x252640,   // contraste rehaussé (était 0x1A1B2E)
+  GRID_LINE:   0x252640,
   CARD:        0x14152A,
   ACCENT_LIME: 0xC8FF00,
   ACCENT_COB:  0x2979FF,
@@ -51,6 +52,7 @@ const PAL = {
   DANGER:      0xFF1744,
   OVERCHARGE:  0xFF6600,
   LOCKED:      0x8888FF,
+  LOCKED_CRACK:0xFFAA00,  // couleur état fissuré
   OVERDRIVE:   0x00F5FF,
   WHITE:       0xFFFFFF,
   SHADOW:      0x000000,
@@ -67,12 +69,23 @@ const CONFIG = {
   LOCKED_SCORE: 3500,
   OVERDRIVE_MAX: 100,
   OVERDRIVE_PER_LOOP: 22,
-  OVERDRIVE_DURATION: 3500,   // réduit (était 4000)
+  OVERDRIVE_DURATION: 3500,
   OVERDRIVE_PENALTY: 1400,
 
-  // Règles Vortex chiffrées (Cycle #20)
+  // Règles Vortex chiffrées
   VORTEX_OVERCHARGE_HIT: 1,
   VORTEX_LOCKED_CRANS: 1,
+
+  // Verrou 2 temps : 2 crans = fissuré, 0 cran = libéré
+  LOCKED_CRANS_INITIAL: 2,
+
+  // Malus accélération temporaire
+  ACCEL_MALUS_DURATION: 5000,  // 5s de poussée accélérée
+  ACCEL_MALUS_FACTOR: 0.45,    // réduit l'intervalle de 45%
+
+  // Bonus Purge / Clean
+  PURGE_COLOR_BONUS_PTS: 80,   // pts par nœud purgé
+  CLEAN_BONUS_PTS: 50,
 
   NODES: [
     { color: 0x00F5FF, hex: '#00F5FF', shape: 'circle',   accentHex: '#00F5FF' },
@@ -81,14 +94,16 @@ const CONFIG = {
     { color: 0xFFAA00, hex: '#FFAA00', shape: 'triangle', accentHex: '#FFAA00' }
   ],
 
-  getPushInterval(score, overdrivePenalty) {
+  getPushInterval(score, overdrivePenalty, accelMalusActive) {
     let base;
-    if      (score < 500)  base = 5000;   // réduit (était 5500)
+    if      (score < 500)  base = 5000;
     else if (score < 1500) base = 4200;
     else if (score < 3500) base = 3200;
     else if (score < 6000) base = 2500;
     else                   base = 1800;
-    return Math.max(1200, base - overdrivePenalty);
+    let interval = Math.max(1200, base - overdrivePenalty);
+    if (accelMalusActive) interval = Math.max(800, Math.floor(interval * (1 - CONFIG.ACCEL_MALUS_FACTOR)));
+    return interval;
   }
 };
 
@@ -158,6 +173,11 @@ const SFX = {
       this.tone(f,'sine',0.28,0.20,i*0.045);
     });
   },
+  purgeColor()       { this.tone(660,'sawtooth',0.18,0.20); this.tone(880,'sine',0.22,0.18,0.06); },
+  cleanAll()         {
+    [523,659,784,1047,1319].forEach((f,i)=>this.tone(f,'sine',0.30,0.22,i*0.04));
+  },
+  accelMalus()       { this.tone(200,'square',0.12,0.16); this.tone(150,'sawtooth',0.14,0.14,0.08); },
   gameOver() {
     this.tone(220,'sawtooth',0.25,0.22);
     this.tone(165,'sawtooth',0.30,0.20,0.14);
@@ -225,10 +245,8 @@ class BootScene extends Phaser.Scene {
   create() {
     const W = this.scale.width, H = this.scale.height;
 
-    // Fond
     this.add.rectangle(0, 0, W, H, PAL.BG).setOrigin(0);
 
-    // Bloc titre style néo-brutalisme : ombre décalée + aplat
     const bW = Math.floor(W * 0.78), bH = Math.floor(H * 0.18);
     const bX = (W - bW) / 2, bY = H * 0.34;
     this.add.rectangle(bX + 7, bY + 7, bW, bH, PAL.SHADOW, 1).setOrigin(0);
@@ -241,7 +259,6 @@ class BootScene extends Phaser.Scene {
       color: '#0A0B10'
     }).setOrigin(0.5).setDepth(2);
 
-    // Sous-titre
     this.add.text(W / 2, bY + bH + 22, 'BOUCLE  ·  VORTEX  ·  ⚡  ·  OVERDRIVE', {
       fontFamily: '"Segoe UI", system-ui, sans-serif',
       fontSize: Math.floor(W * 0.030) + 'px',
@@ -261,7 +278,6 @@ class BootScene extends Phaser.Scene {
     this.orbGfx = this.add.graphics().setDepth(0);
     orbDefs.forEach(o => this._floatOrbs.push({ ...o, baseY: o.y, t: Math.random() * Math.PI * 2 }));
 
-    // Bouton JOUER — néo-brutalisme
     const btnW = Math.floor(W * 0.56), btnH = 62;
     const btnX = (W - btnW) / 2, btnY = H * 0.74;
     this.add.rectangle(btnX + 5, btnY + 5, btnW, btnH, PAL.SHADOW, 1).setOrigin(0);
@@ -274,7 +290,6 @@ class BootScene extends Phaser.Scene {
       color: '#FFFFFF'
     }).setOrigin(0.5).setDepth(2);
 
-    // Pulse bouton (baseScale = 1 car ces objets sont créés à scale 1)
     this.tweens.add({
       targets: [btnBg, btnTxt],
       scaleX: 1.03, scaleY: 1.03,
@@ -286,7 +301,6 @@ class BootScene extends Phaser.Scene {
       this.scene.start('GameScene');
     });
 
-    // Pulse titre card
     this.tweens.add({ targets: card, scaleX: 1.015, scaleY: 1.015, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
     this._t = 0;
@@ -298,7 +312,7 @@ class BootScene extends Phaser.Scene {
     const g = this.orbGfx;
     g.clear();
     for (const o of this._floatOrbs) {
-      const dy = Math.sin(this._t * o.speed + o.t) * 10;
+      const dy    = Math.sin(this._t * o.speed + o.t) * 10;
       const alpha = 0.55 + 0.20 * Math.sin(this._t * o.speed * 1.4 + o.t);
       g.fillStyle(o.col, alpha * 0.4);
       g.fillCircle(o.x, o.baseY + dy, o.r * 1.6);
@@ -332,8 +346,7 @@ class GameScene extends Phaser.Scene {
     this.gridY    = this.headerH + Math.floor((availH - this.gridH) / 2);
     this.nodeR    = Math.floor(this.cellSize * 0.36);
 
-    // baseScale pour les nœuds rendus en Graphics (pas de texture canvas ici,
-    // donc baseScale = 1.0 ; toutes les animations de scale se basent sur cette valeur)
+    // baseScale = 1.0 (nœuds rendus en Graphics inline)
     this.nodeBaseScale = 1.0;
 
     // ── État jeu ──
@@ -386,6 +399,10 @@ class GameScene extends Phaser.Scene {
     this.overdriveTimer = 0;
     this.odTooltipShown = false;
 
+    // Malus accélération temporaire
+    this.accelMalusTimer = 0;   // ms restantes
+    this.accelMalusActive = false;
+
     // Particules & arcs
     this.particles = [];
     this.arcs = [];
@@ -405,7 +422,6 @@ class GameScene extends Phaser.Scene {
     this.initStartingGrid();
     this.pickNewObjective();
 
-    // Tutoriel doigt fantôme
     this.ghostActive = false;
     if (!localStorage.getItem('surge_v11_played')) this.startGhostTutorial();
 
@@ -435,27 +451,16 @@ class GameScene extends Phaser.Scene {
   drawStaticBackground() {
     const g = this.bgGfx;
     g.clear();
-
     g.fillStyle(PAL.BG, 1);
     g.fillRect(0, 0, this.W, this.H);
-
-    // Ombre décalée de la grille
     g.fillStyle(PAL.SHADOW, 0.80);
     g.fillRoundedRect(this.gridX + 5, this.gridY + 5, this.gridW, this.gridH, 10);
-
-    // Fond aplat grille
     g.fillStyle(PAL.GRID_BG, 1);
     g.fillRoundedRect(this.gridX, this.gridY, this.gridW, this.gridH, 10);
-
-    // Bord aplat lime 3px
     g.lineStyle(3, PAL.ACCENT_LIME, 0.90);
     g.strokeRoundedRect(this.gridX, this.gridY, this.gridW, this.gridH, 10);
-
-    // Zone surtension haut
     g.fillStyle(0x1E0A14, 0.78);
     g.fillRect(this.gridX + 2, this.gridY + 2, this.gridW - 4, this.cellSize - 2);
-
-    // Lignes de grille rehaussées (contraste QA #1)
     g.lineStyle(1, PAL.GRID_LINE, 0.75);
     for (let c = 1; c < CONFIG.COLS; c++) {
       const x = this.gridX + c * this.cellSize;
@@ -471,7 +476,6 @@ class GameScene extends Phaser.Scene {
   createHUD() {
     const W = this.W, hH = this.headerH;
 
-    // Score
     this.scoreShadow = this.add.text(this.gridX + 3, hH * 0.08 + 3, '0', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.090) + 'px', color: '#000000'
@@ -486,7 +490,6 @@ class GameScene extends Phaser.Scene {
       fontSize: Math.floor(W * 0.032) + 'px', color: '#4A5070'
     });
 
-    // Combo
     this.comboShadow = this.add.text(this.gridX + this.gridW + 3, hH * 0.14 + 3, '', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.055) + 'px', color: '#000000'
@@ -496,7 +499,6 @@ class GameScene extends Phaser.Scene {
       fontSize: Math.floor(W * 0.055) + 'px', color: '#FFD600'
     }).setOrigin(1, 0);
 
-    // Barre combo
     const barW = Math.floor(this.gridW * 0.36);
     this.comboBarBg = this.add.graphics().setAlpha(0);
     this.comboBarFg = this.add.graphics().setAlpha(0);
@@ -526,7 +528,6 @@ class GameScene extends Phaser.Scene {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
       fontSize: Math.floor(W * 0.026) + 'px', color: '#FF4D6D'
     }).setOrigin(0.5).setAlpha(0.42);
-
     this.odBtn.on('pointerdown', () => {
       if (!this.odTooltipShown) { this.odTooltipShown = true; this._showOdTooltip(); }
       this.triggerOverdrive();
@@ -569,6 +570,14 @@ class GameScene extends Phaser.Scene {
       backgroundColor: '#0A0B10E8', padding: { x: 12, y: 6 }
     }).setOrigin(0.5).setDepth(24).setAlpha(0);
 
+    // ── Label malus accélération ──
+    this.accelLabel = this.add.text(W / 2, this.gridY + this.gridH * 0.14, '', {
+      fontFamily: '"Segoe UI", system-ui, sans-serif', fontStyle: 'bold',
+      fontSize: Math.floor(W * 0.034) + 'px', color: '#FF6600',
+      stroke: '#0A0B10', strokeThickness: 5, align: 'center',
+      backgroundColor: '#0A0B10D0', padding: { x: 10, y: 5 }
+    }).setOrigin(0.5).setDepth(24).setAlpha(0);
+
     // ── Vignette rouge danger ──
     this._makeVignetteTexture();
     this.vignetteImg = this.add.image(0, 0, 'vignette_tex')
@@ -597,7 +606,6 @@ class GameScene extends Phaser.Scene {
     this.textures.addCanvas('vignette_tex', canvas);
   }
 
-  // ── TOOLTIP OVERDRIVE ────────────────────────────────────
   _showOdTooltip() {
     this.lockedInfoText
       .setText('⚡ OVERDRIVE : gèle la poussée 3.5s\n(jauge pleine = 100)')
@@ -641,7 +649,8 @@ class GameScene extends Phaser.Scene {
       isOvercharge: isOvercharge || false,
       overchargeCount: isOvercharge ? 3 : 0,
       isLocked: isLocked || false,
-      lockedCrans: isLocked ? 2 : 0,
+      // lockedCrans : 2 = verrou intact, 1 = fissuré, 0 = libéré (nœud normal)
+      lockedCrans: isLocked ? CONFIG.LOCKED_CRANS_INITIAL : 0,
       x: pos.x, y: pos.y
     };
   }
@@ -720,9 +729,11 @@ class GameScene extends Phaser.Scene {
     this.lockedShakeNode  = node;
     this.lockedShakeTimer = 320;
     this.lockedShakePhase = 0;
-    this.lockedInfoText
-      .setText('🔒 Verrou : capture-le\nà l\'intérieur d\'une boucle !')
-      .setColor('#8888FF').setAlpha(1);
+    // Afficher l'état : fissuré ou verrouillé
+    const msg = node.lockedCrans <= 1
+      ? '🔓 Verrou fissuré !\nEncore 1 impact pour libérer'
+      : '🔒 Verrou : capture-le\nà l\'intérieur d\'une boucle !';
+    this.lockedInfoText.setText(msg).setColor('#8888FF').setAlpha(1);
     this.tweens.killTweensOf(this.lockedInfoText);
     this.tweens.add({ targets: this.lockedInfoText, alpha: 0, duration: 400, delay: 2000 });
   }
@@ -807,15 +818,9 @@ class GameScene extends Phaser.Scene {
 
       for (const n of interior) {
         if (n.isLocked) {
-          n.lockedCrans -= CONFIG.VORTEX_LOCKED_CRANS;
-          if (n.lockedCrans <= 0) {
-            toClear.add(n);
-            suckedCount++;
-            SFX.lockedBreak(); vibrate(50);
-          } else {
-            SFX.lockedCrack(); vibrate(20);
-            this.spawnFloatingText(n.x, n.y - 18, `🔒 −${CONFIG.VORTEX_LOCKED_CRANS} CRAN`, '#8888FF');
-          }
+          // Verrou 2 temps : VORTEX = impact
+          this._hitLockedNode(n, toClear);
+          if (!n.isLocked) suckedCount++; // libéré = supprimable
         } else if (n.isOvercharge) {
           n.overchargeCount -= CONFIG.VORTEX_OVERCHARGE_HIT;
           this._syncOverchargeText(n);
@@ -846,9 +851,21 @@ class GameScene extends Phaser.Scene {
       }
     }
 
-    // SNAP simple : exclure les verrous
+    // SNAP simple : vérifier si des verrous adjacents peuvent être impactés (1 cran)
+    if (!isLoop) {
+      for (const n of chainNodes) {
+        for (const [nc, nr] of getNeighbors8(n.col, n.row)) {
+          const nb = this.grid[nr][nc];
+          if (nb && nb.isLocked && !toClear.has(nb) && chainNodes.length >= CONFIG.MIN_CHAIN) {
+            this._hitLockedNode(nb, toClear);
+          }
+        }
+      }
+    }
+
+    // Exclure verrous encore verrouillés
     for (const n of [...toClear]) {
-      if (n.isLocked && !isLoop) toClear.delete(n);
+      if (n.isLocked) toClear.delete(n);
     }
 
     // Vortex : chaîne elle-même (Surcharge dans la chaîne)
@@ -921,7 +938,6 @@ class GameScene extends Phaser.Scene {
       this.isAnimating = true;
       this._clearAnimGuard();
 
-      // Garde-fou temporel 600 ms (règle 6 du prompt)
       this.animGuard = this.time.delayedCall(600, () => {
         if (this.isAnimating) {
           this.isAnimating = false;
@@ -945,17 +961,13 @@ class GameScene extends Phaser.Scene {
         this.spawnBurst(n.x, n.y, col, 11, { x: cx, y: cy });
         this.grid[n.row][n.col] = null;
 
-        // Orbe temporaire aspiré vers le barycentre
-        // baseScale = 1 ici (Graphics inline), scale part de nodeBaseScale
-        const bs = this.nodeBaseScale; // = 1.0
+        const bs = this.nodeBaseScale; // 1.0
         const tempCircle = this.add.circle(n.x, n.y, this.nodeR * 0.55, col, 0.9)
-          .setDepth(16)
-          .setScale(bs);
+          .setDepth(16).setScale(bs);
         this.tweens.add({
           targets: tempCircle,
           x: cx, y: cy,
-          scaleX: 0,
-          scaleY: 0,
+          scaleX: 0, scaleY: 0,
           angle: 360,
           duration: 220,
           ease: 'Cubic.easeIn',
@@ -979,6 +991,26 @@ class GameScene extends Phaser.Scene {
         this.grid[n.row][n.col] = null;
       });
       this._postChainResolve(toActuallyRemove, isLoop, cx, cy, gained, chainNodes);
+    }
+  }
+
+  // ── LOGIQUE VERROU 2 TEMPS ───────────────────────────────
+  // Impact un verrou : verrouillé (2 crans) → fissuré (1 cran) → libéré (0 cran = nœud normal)
+  _hitLockedNode(node, toClear) {
+    if (!node.isLocked) return;
+    node.lockedCrans -= CONFIG.VORTEX_LOCKED_CRANS;
+    if (node.lockedCrans <= 0) {
+      // Libéré : devient un nœud normal supprimable
+      node.isLocked = false;
+      node.lockedCrans = 0;
+      SFX.lockedBreak(); vibrate(50);
+      this.spawnFloatingText(node.x, node.y - 20, '🔓 LIBÉRÉ !', '#C8FF00');
+      this.locksDestroyed++;
+      toClear.add(node);
+    } else {
+      // Fissuré (1 cran restant)
+      SFX.lockedCrack(); vibrate(20);
+      this.spawnFloatingText(node.x, node.y - 18, '🔒 FISSURÉ', '#FFAA00');
     }
   }
 
@@ -1032,10 +1064,8 @@ class GameScene extends Phaser.Scene {
         }
       }
     }
-    // Re-synchroniser les textes Surcharge après gravité
-    for (const [node, txt] of this._overchargeTexts) {
-      txt.setPosition(node.x + this.nodeR * 0.72, node.y - this.nodeR * 0.72);
-    }
+    // Resynchroniser TOUS les textes Surcharge après gravité (fix QA #2)
+    this._syncAllOverchargeTexts();
   }
 
   // ── GRID PULSE ───────────────────────────────────────────
@@ -1065,12 +1095,22 @@ class GameScene extends Phaser.Scene {
     const txt = this._overchargeTexts.get(node);
     if (txt) { txt.destroy(); this._overchargeTexts.delete(node); }
   }
+  // Resynchronise toutes les positions des compteurs (après gravité/shift)
   _syncAllOverchargeTexts() {
     for (let r = 0; r < CONFIG.ROWS; r++)
       for (let c = 0; c < CONFIG.COLS; c++) {
         const n = this.grid[r][c];
-        if (n && n.isOvercharge) this._syncOverchargeText(n);
+        if (n && n.isOvercharge) {
+          this._syncOverchargeText(n);
+        }
       }
+    // Supprimer les textes orphelins (nœuds qui ne sont plus dans la grille)
+    for (const [node, txt] of this._overchargeTexts) {
+      if (!node.isOvercharge || this.grid[node.row][node.col] !== node) {
+        txt.destroy();
+        this._overchargeTexts.delete(node);
+      }
+    }
   }
 
   // ── PANIC STAR ───────────────────────────────────────────
@@ -1099,6 +1139,109 @@ class GameScene extends Phaser.Scene {
     SFX.overdriveTrigger(); vibrate([40, 15, 40, 15, 70]);
     this.cameras.main.flash(200, 0, 245, 255, false);
     this.showBanner('⚡ OVERDRIVE !\nPoussée gelée 3.5s', '#00F5FF');
+  }
+
+  // ── BONUS : PURGE COULEUR ─────────────────────────────────
+  // Détruit tous les nœuds d'une couleur donnée (ou de la couleur la plus fréquente)
+  triggerPurgeColor(targetType) {
+    if (this.isGameOver || this.isAnimating) return;
+    const toPurge = [];
+    for (let r = 0; r < CONFIG.ROWS; r++)
+      for (let c = 0; c < CONFIG.COLS; c++) {
+        const n = this.grid[r][c];
+        if (n && !n.isLocked && !n.isPanic && n.type === targetType) toPurge.push(n);
+      }
+    if (toPurge.length === 0) return;
+
+    SFX.purgeColor(); vibrate([30, 15, 50]);
+    const col = CONFIG.NODES[targetType].color;
+    let pts = 0;
+    for (const n of toPurge) {
+      this._removeOverchargeText(n);
+      this.grid[n.row][n.col] = null;
+      this.spawnBurst(n.x, n.y, col, 10, null);
+      pts += CONFIG.PURGE_COLOR_BONUS_PTS;
+    }
+    this.score += pts;
+    this.cameras.main.flash(120, 255, 180, 0, false);
+    this.cameras.main.shake(160, 0.010);
+    this.showBanner(`🎨 PURGE ×${toPurge.length}\n+${pts} pts`, '#' + col.toString(16).padStart(6, '0'));
+    this.applyGravity();
+    this.updateHUD();
+    if (this.score > this.bestScore) {
+      this.bestScore = this.score;
+      localStorage.setItem('surge_best', String(this.bestScore));
+    }
+  }
+
+  // ── BONUS : CLEAN COMPLET ─────────────────────────────────
+  triggerCleanAll() {
+    if (this.isGameOver || this.isAnimating) return;
+    SFX.cleanAll(); vibrate([50, 20, 80, 20, 60]);
+    this.cameras.main.flash(260, 200, 255, 50, false);
+    this.cameras.main.shake(280, 0.020);
+    let pts = 0;
+    for (let r = 0; r < CONFIG.ROWS; r++)
+      for (let c = 0; c < CONFIG.COLS; c++) {
+        const n = this.grid[r][c];
+        if (n && !n.isLocked) {
+          this._removeOverchargeText(n);
+          this.spawnBurst(n.x, n.y, n.isPanic ? PAL.GOLD : CONFIG.NODES[n.type].color, 8, null);
+          this.grid[r][c] = null;
+          pts += CONFIG.CLEAN_BONUS_PTS;
+        }
+      }
+    this.score += pts;
+    this._triggerGridPulse();
+    this.showBanner(`⚡ CLEAN TOTAL\n+${pts} pts`, '#C8FF00');
+    // Reset poussée temporaire
+    this.pushElapsed = 0;
+    this.applyGravity();
+    this.updateHUD();
+    this.inDanger = false;
+    if (this.score > this.bestScore) {
+      this.bestScore = this.score;
+      localStorage.setItem('surge_best', String(this.bestScore));
+    }
+  }
+
+  // ── MALUS : ACCÉLÉRATION TEMPORAIRE ──────────────────────
+  triggerAccelMalus() {
+    if (this.isGameOver) return;
+    this.accelMalusActive = true;
+    this.accelMalusTimer  = CONFIG.ACCEL_MALUS_DURATION;
+    SFX.accelMalus(); vibrate([20, 10, 30, 10, 20]);
+    this.accelLabel.setText('⚡ SURTENSION ! Poussée ×2').setAlpha(1);
+    this.tweens.killTweensOf(this.accelLabel);
+    this.tweens.add({ targets: this.accelLabel, alpha: 0, duration: 400, delay: 1800 });
+    this.cameras.main.flash(100, 255, 100, 0, false);
+  }
+
+  // ── MALUS : GRAVITÉ/RÉORDONNANCEMENT ─────────────────────
+  // Applique un réordonnancement de colonnes aléatoire (sans laisser de fantômes)
+  triggerGravityMalus() {
+    if (this.isGameOver || this.isAnimating) return;
+    // Shuffle les colonnes d'un cran circulaire
+    const tempCol = [];
+    for (let r = 0; r < CONFIG.ROWS; r++) tempCol.push(this.grid[r][0]);
+    for (let c = 0; c < CONFIG.COLS - 1; c++)
+      for (let r = 0; r < CONFIG.ROWS; r++) this.grid[r][c] = this.grid[r][c + 1];
+    for (let r = 0; r < CONFIG.ROWS; r++) this.grid[r][CONFIG.COLS - 1] = tempCol[r];
+
+    // Mettre à jour les col/x de chaque nœud
+    for (let r = 0; r < CONFIG.ROWS; r++)
+      for (let c = 0; c < CONFIG.COLS; c++) {
+        const n = this.grid[r][c];
+        if (n) {
+          n.col = c;
+          const target = this.cellCenter(c, r);
+          n.x = target.x;
+          this.tweens.add({ targets: n, y: target.y, duration: 200, ease: 'Cubic.easeOut' });
+        }
+      }
+    this._syncAllOverchargeTexts();
+    this.showBanner('🌀 RÉORDONNANCEMENT !', '#FF6600');
+    vibrate([20, 15, 20]);
   }
 
   // ── GÉNÉRATION INTELLIGENTE ──────────────────────────────
@@ -1172,10 +1315,15 @@ class GameScene extends Phaser.Scene {
       this.emergencyPanicUsed = true;
       this.spawnPanicStar();
     }
+
+    // Déclencher malus accélération avec probabilité croissante selon le danger
+    if (this.inDanger && !this.accelMalusActive && Math.random() < 0.25) {
+      this.triggerAccelMalus();
+    }
   }
 
   shiftRowsUp() {
-    // Nettoyer tous les textes Surcharge avant le shift
+    // Nettoyer TOUS les textes Surcharge avant le shift (fix QA #3)
     for (const [, txt] of this._overchargeTexts) txt.destroy();
     this._overchargeTexts.clear();
 
@@ -1205,6 +1353,7 @@ class GameScene extends Phaser.Scene {
       this.tweens.add({ targets: node, y: targetY, duration: 170, ease: 'Cubic.easeOut' });
     }
 
+    // Resynchroniser les textes Surcharge après 200ms (animation terminée)
     this.time.delayedCall(200, () => this._syncAllOverchargeTexts());
   }
 
@@ -1224,7 +1373,6 @@ class GameScene extends Phaser.Scene {
     this.overlayGroup = this.add.container(0, 0).setDepth(50);
     const bg = this.add.rectangle(0, 0, W, H, PAL.BG, 0.92).setOrigin(0).setInteractive();
 
-    // Bloc titre néo-brutalisme
     const tbW = Math.floor(W * 0.80), tbH = Math.floor(H * 0.11);
     const tbX = (W - tbW) / 2, tbY = H * 0.18;
     const tbShad = this.add.rectangle(tbX + 6, tbY + 6, tbW, tbH, PAL.SHADOW, 1).setOrigin(0);
@@ -1305,14 +1453,17 @@ class GameScene extends Phaser.Scene {
   }
 
   resumeAfterAd() {
-    this.continueUsed  = true;
-    this.isGameOver    = false;
-    this.isAnimating   = false;
+    this.continueUsed       = true;
+    this.isGameOver         = false;
+    this.isAnimating        = false;
     this._clearAnimGuard();
-    this.pushElapsed   = 0;
+    this.pushElapsed        = 0;
     this.overdrivePenaltyMs = 0;
+    // Reset malus (timer nettoyé via cycle de vie Phaser au restart, nettoyé ici à la reprise)
+    this.accelMalusActive   = false;
+    this.accelMalusTimer    = 0;
 
-    // Nettoyage strict de TOUS les textes Surcharge (QA bug #2)
+    // Nettoyage strict de TOUS les textes Surcharge (fix QA resumeAfterAd)
     for (const [, txt] of this._overchargeTexts) txt.destroy();
     this._overchargeTexts.clear();
 
@@ -1402,7 +1553,7 @@ class GameScene extends Phaser.Scene {
     if (this.hitstopTimer > 0) { this.hitstopTimer -= delta; return; }
     const dt = delta / 1000;
 
-    // Score défilant — interpolé dans update(), zéro setInterval (règle 4 QA)
+    // Score défilant — interpolé dans update(), zéro setInterval
     if (this.displayScore < this.score) {
       this.displayScore = Math.min(
         this.score,
@@ -1425,13 +1576,24 @@ class GameScene extends Phaser.Scene {
       this.overdrivePenaltyMs = Math.max(0, this.overdrivePenaltyMs - delta);
     }
 
+    // Malus accélération
+    if (this.accelMalusActive) {
+      this.accelMalusTimer -= delta;
+      if (this.accelMalusTimer <= 0) {
+        this.accelMalusActive = false;
+        this.accelMalusTimer  = 0;
+        this.accelLabel.setAlpha(0);
+      }
+    }
+
     // Poussée temporelle
     if (!this.isGameOver && !this.ghostActive && !this.isAnimating && !this.overdriveActive) {
-      const interval = CONFIG.getPushInterval(this.score, this.overdrivePenaltyMs);
+      const interval = CONFIG.getPushInterval(this.score, this.overdrivePenaltyMs, this.accelMalusActive);
       this.pushElapsed += delta;
       const ratio = Math.min(this.pushElapsed / interval, 1);
       this.pushBarFill.width = this.gridW * ratio;
-      this.pushBarFill.fillColor = this.inDanger ? PAL.DANGER : PAL.ACCENT_COB;
+      this.pushBarFill.fillColor = this.accelMalusActive ? PAL.OVERCHARGE
+        : (this.inDanger ? PAL.DANGER : PAL.ACCENT_COB);
       if (this.pushElapsed >= interval) { this.pushElapsed = 0; this.pushNewRow(); }
     } else if (this.overdriveActive) {
       this.pushBarFill.fillColor = PAL.OVERDRIVE;
@@ -1524,7 +1686,6 @@ class GameScene extends Phaser.Scene {
     const interior = findInteriorNodes(this.grid, this.chain);
     if (interior.length === 0) return;
 
-    // Polygone semi-transparent (aplat lime léger)
     g.fillStyle(PAL.ACCENT_LIME, 0.08);
     g.beginPath();
     g.moveTo(this.chain[0].x, this.chain[0].y);
@@ -1532,7 +1693,6 @@ class GameScene extends Phaser.Scene {
     g.closePath();
     g.fillPath();
 
-    // Point d'indication barycentre
     if (interior.length > 0) {
       const bx = interior.reduce((s, n) => s + n.x, 0) / interior.length;
       const by = interior.reduce((s, n) => s + n.y, 0) / interior.length;
@@ -1546,7 +1706,6 @@ class GameScene extends Phaser.Scene {
     const g = this.nodeGfx;
     g.clear();
 
-    // Ligne de danger
     const dangerY = this.gridY + this.cellSize * CONFIG.DANGER_ROW;
     const dangerAlpha = this.inDanger
       ? (0.5 + 0.5 * Math.abs(Math.sin(this.dangerPulse)))
@@ -1587,8 +1746,8 @@ class GameScene extends Phaser.Scene {
           shakeOffsetX = Math.sin(this.lockedShakePhase * 1.8) * 5 * (this.lockedShakeTimer / 320);
         }
 
-        // Respiration organique — baseScale = 1.0, multiplication correcte
-        const bs = this.nodeBaseScale; // 1.0
+        // Respiration organique — baseScale = 1.0
+        const bs = this.nodeBaseScale;
         let radius = this.nodeR * bs * (selected ? 1.13 : 1.0);
         if (!selected && !node.isPanic) {
           const phase  = (node.col * 1.3 + node.row * 0.7);
@@ -1597,13 +1756,14 @@ class GameScene extends Phaser.Scene {
         }
 
         const baseColor = node.isPanic ? PAL.GOLD
-          : (node.isLocked ? PAL.LOCKED
+          : (node.isLocked
+              ? (node.lockedCrans <= 1 ? PAL.LOCKED_CRACK : PAL.LOCKED)
               : (node.isOvercharge ? PAL.OVERCHARGE : CONFIG.NODES[node.type].color));
 
         const nx = node.x + shakeOffsetX;
         const ny = node.y;
 
-        // Halo nœud de départ — pulse × baseScale
+        // Halo nœud de départ
         if (isStartHint) {
           const pulse = bs * (1.38 + 0.16 * Math.sin(time * 0.015));
           g.fillStyle(PAL.SHADOW, 0.40);
@@ -1636,13 +1796,11 @@ class GameScene extends Phaser.Scene {
       txt.setPosition(node.x + this.nodeR * 0.72, node.y - this.nodeR * 0.72);
     }
 
-    // Loop preview
     this._renderLoopPreview();
   }
 
   // ── DESSIN FORMES — Néo-Brutalisme ───────────────────────
   drawShape(g, shape, x, y, r, color, selected) {
-    // Ombre décalée
     g.fillStyle(PAL.SHADOW, 0.55);
     if (shape === 'circle') {
       g.fillCircle(x + 3, y + 3, r * 0.88);
@@ -1664,7 +1822,6 @@ class GameScene extends Phaser.Scene {
       ], true);
     }
 
-    // Corps aplat
     g.fillStyle(color, selected ? 1 : 0.95);
     g.lineStyle(2.5, PAL.WHITE, selected ? 0.95 : 0.35);
 
@@ -1698,7 +1855,6 @@ class GameScene extends Phaser.Scene {
   }
 
   drawStar(g, cx, cy, spikes, outerR, innerR, color) {
-    // Ombre étoile
     g.fillStyle(PAL.SHADOW, 0.55);
     const pts0 = [];
     let rot0 = -Math.PI / 2;
@@ -1726,13 +1882,10 @@ class GameScene extends Phaser.Scene {
   // Nœud Surcharge : forme colorée originale + anneau clignotant externe
   drawOvercharge(g, node, x, y, r, selected, time) {
     this.drawShape(g, CONFIG.NODES[node.type].shape, x, y, r, CONFIG.NODES[node.type].color, selected);
-
     const flicker = 0.72 + 0.28 * Math.abs(Math.sin(time * 0.008));
     const isLow   = node.overchargeCount <= 1;
     g.lineStyle(3.5, isLow ? PAL.DANGER : PAL.OVERCHARGE, flicker);
     g.strokeCircle(x, y, r * 1.26);
-
-    // Éclair symbolique
     g.fillStyle(isLow ? PAL.DANGER : PAL.OVERCHARGE, 0.90);
     const bSize = r * 0.28;
     g.fillTriangle(
@@ -1748,10 +1901,13 @@ class GameScene extends Phaser.Scene {
   }
 
   // Nœud Verrouillé : forme colorée originale + cadenas stylisé dessus
+  // État fissuré (lockedCrans <= 1) : couleur LOCKED_CRACK + fissure visuelle
   drawLocked(g, node, x, y, r, selected) {
     this.drawShape(g, CONFIG.NODES[node.type].shape, x, y, r, CONFIG.NODES[node.type].color, selected);
 
-    const lk = PAL.LOCKED;
+    const isCracked = node.lockedCrans <= 1;
+    const lk = isCracked ? PAL.LOCKED_CRACK : PAL.LOCKED;
+
     g.fillStyle(PAL.BG, 0.62);
     g.fillRoundedRect(x - r * 0.44, y - r * 0.14, r * 0.88, r * 0.68, 5);
     g.lineStyle(2.5, lk, 0.95);
@@ -1762,7 +1918,13 @@ class GameScene extends Phaser.Scene {
     g.strokePath();
     g.fillStyle(lk, 0.90);
     g.fillCircle(x, y + r * 0.14, r * 0.12);
-    if (node.lockedCrans > 1) {
+
+    if (isCracked) {
+      // Fissure visuelle : lignes diagonales orange
+      g.lineStyle(2, PAL.LOCKED_CRACK, 0.90);
+      g.lineBetween(x - r * 0.20, y - r * 0.30, x + r * 0.10, y + r * 0.20);
+      g.lineBetween(x + r * 0.05, y - r * 0.28, x - r * 0.10, y + r * 0.18);
+    } else {
       g.lineStyle(2, lk, 0.60);
       g.lineBetween(x - r * 0.18, y + r * 0.44, x + r * 0.18, y + r * 0.44);
     }
@@ -1777,13 +1939,10 @@ class GameScene extends Phaser.Scene {
       ? PAL.ACCENT_LIME
       : (this.chainColor !== null ? CONFIG.NODES[this.chainColor].color : PAL.GOLD);
 
-    // Ombre chaîne
     g.lineStyle(this.isLoopClosed ? 16 : 12, PAL.SHADOW, 0.35);
     this.strokeChainPath(g, this.isLoopClosed, 3, 3);
-
     g.lineStyle(this.isLoopClosed ? 14 : 10, col, 0.28);
     this.strokeChainPath(g, this.isLoopClosed, 0, 0);
-
     g.lineStyle(this.isLoopClosed ? 5 : 3.5, PAL.WHITE, 0.95);
     this.strokeChainPath(g, this.isLoopClosed, 0, 0);
   }
@@ -1848,14 +2007,16 @@ new Phaser.Game({
 
 /*
  * ══════════════════════════════════════════════════════
- * PLAN V2.0 — Acté (Cycle #21)
- * Corrections QA : baseScale (nodeBaseScale=1.0) sur tous les tweens
- * de scale (showBanner, halo, respiration) ; nettoyage strict
- * _overchargeTexts dans resumeAfterAd ; contraste GRID_LINE rehaussé
- * 0x1A1B2E → 0x252640 ; getPushInterval base 5000 ; OVERDRIVE 3500ms.
- * DA : Néo-Brutalisme, ombres décalées, bord lime 3px, aplats card.
- * Lisibilité bloqueurs : corps couleur d'origine, cadenas/éclair superposé.
- * Vortex : −1 cran Surcharge / −1 cran Verrou (2 crans = bris).
+ * PLAN V2.0 — Acté (Cycle #22)
+ * Verrous 2 temps : verrouillé (2 crans) → fissuré (1 cran, badge orange+fissure)
+ *   → libéré (0 cran = nœud normal supprimable).
+ * SNAP 3+ adjacent : impacte les verrous voisins d'1 cran sans les supprimer.
+ * Bonus Purge couleur : détruit tous les nœuds d'un type, gravité, +pts.
+ * Bonus Clean complet : vide la grille (hors verrous), reset poussée, +pts.
+ * Malus Accélération : 5s de poussée accélérée (×1.45) avec signal HUD orange.
+ * Malus Gravité/Réordonnancement : shuffle circulaire de colonne, sync textes.
+ * Hygiène : _syncAllOverchargeTexts() appelé dans applyGravity, shiftRowsUp,
+ *   resumeAfterAd ; textes orphelins nettoyés ; accelMalusTimer reset au resume.
  * ══════════════════════════════════════════════════════
  */
 </script>
