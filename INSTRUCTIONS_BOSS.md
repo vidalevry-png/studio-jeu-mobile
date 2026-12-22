@@ -1,29 +1,33 @@
-# Mission Cycle #25 — Bonus Hybrides (Actifs Stackables + Auto) & Polish Néo-Brutalisme
+# Mission Cycle #26 — Bonus Lisibles par Jauges, Difficulté par Secteurs & Mode QA (?qa=1)
 
-## Contexte & Invariants (NE PAS CASSER)
-- Jeu mobile vertical Android **SURGE** (fichier unique `index.html`, Phaser 3.60 via CDN, zéro asset externe).
-- Grille **6×8**, 8 directions, ray-casting (`py + 1e-9`), poussée par le bas, gravité effective, reprise après pub (-3 lignes), `isAnimating` sécurisé.
-- Verrous en 2 temps (couleur d'origine conservée : Verrouillé → Fissuré orange → Libéré) + malus temporaires (Re-tassage, Rush Tempo).
+## Invariants (NE PAS CASSER)
+- Fichier unique `index.html` (Phaser 3.60 via CDN, zéro asset externe), format vertical mobile.
+- Grille **6×8**, 8 directions, ray-casting (`py + 1e-9`), poussée par le bas, gravité effective, reprise après pub (-3 lignes), `isAnimating` sécurisé, verrous 2 temps.
 
-## Objectif Cycle #25 : Dynamique de Bonus Hybrides
-Nous voulons créer deux rythmes complémentaires dans la partie : la gestion de crise au choix (**Actifs**) et la nervosité immédiate (**Auto**).
+## Problème terrain à résoudre en priorité
+Aujourd'hui, le joueur ne comprend pas comment les bonus apparaissent (trop de déclencheurs cachés). On passe à une règle absolue : **ZÉRO règle cachée, 100 % cause → effet visible en 1 seconde sans tutoriel**.
 
-### 1. Rôle OpenAI (Game Designer — Spec en amont)
-Définis des règles chiffrées et équilibrées pour :
-- **Bonus ACTIFS (stackables dans un dock compact en bas sous la grille — 3 slots max, ne doit PAS rétrécir la grille 6×8) :**
-  - **Purge Couleur** (détruit tous les nœuds d'une couleur cible) — stackable (`×1`, `×2`…).
-  - **Clean Complet** (vide la grille + 1s de respiration) — rare, stackable.
-  - **Frein Thermique** (ralentit la poussée de 40 % pendant 5s) — stackable.
-  - Précise comment le joueur gagne ces charges (ex. gros Vortex, chaînes 6+, ou capture d'un nœud bonus dédié) et comment il les déclenche en 1 tap au pouce.
-- **Bonus AUTO-DÉCLENCHÉS (effet immédiat sans bouton) :**
-  - **Onde de choc** (fissure instantanément les verrous adjacents ou détruit 1 ligne).
-  - **Survoltage** (pendant 5s, chaque SNAP compte double sur les compteurs/verrous).
-  - **Score ×2** (fenêtre courte de 6s avec feedback visuel clair).
-- **Polish visuel (suite audit Cycle #24) :**
-  - Bouton `JOUER` plus grand, ultra-lisible (`#FFFFFF`, bordure noire épaisse, ombre dure décalée Néo-Brutaliste).
-  - Casser l'aspect « néon trop simple » : bordures sombres franches, aplats nets, zéro gradient mou.
+## 1. Mission OpenAI (System Design & Spec en amont)
+Conçois dans `SYSTEM_DESIGN` et précise dans `SPEC_CLAUDE` :
+- **Bonus ACTIFS (dock 3 slots en bas sous la grille) chargés par jauges visibles :**
+  - Chaque bouton du dock affiche sa **jauge qui se remplit physiquement de bas en haut** (`ex. 2/4`) + une **particule lumineuse vole** de l'action du joueur jusqu'au bouton chargé :
+    1. **Purge Couleur** : chargé par les **Combos enchaînés** (ex. 4 SNAPs sous jauge combo → +1 charge stackable).
+    2. **Frein Thermique** : chargé par les **Boucles / Vortex** (ex. 2 Vortex → +1 charge stackable).
+    3. **Clean Complet** : chargé par les **Verrous fissurés/libérés** (ou gros paliers d'énergie → +1 charge rare stackable).
+- **Bonus AUTO-DÉCLENCHÉS (matérialisés sur la grille, zéro trigger caché) :**
+  - Les bonus auto (**`×2` Score 6s**, **`⚡` Survoltage 5s**, **`💥` Onde de choc**) apparaissent directement comme **nœuds spéciaux clairement badgés sur la grille**. Dès qu'un joueur intègre cet orbe dans un SNAP ou un Vortex, l'effet démarre instantanément avec feedback HUD clair.
+- **Difficulté Incrémentale par Secteurs (`SEC-01` → `SEC-05+` affiché dans le HUD) :**
+  - Formule mathématique `getPushInterval(score)` avec **plancher humain** (~3 000–3 200 ms hors Rush Tempo) pour des parties nerveuses de 45s à 2min30.
+  - **S1 (0–1 500) :** 3 couleurs, zéro menace.
+  - **S2 (1 500–3 500) :** 4e couleur + Verrous 2 temps + Surcharges + premiers auto-bonus.
+  - **S3 (3 500–6 500) :** Rush Tempo ponctuel + rythme plus soutenu.
+  - **S4+ (6 500+) :** Re-tassage gravité + vagues de pression cycliques.
+  - **Respiration post-Vortex :** un gros Vortex (5+ nœuds aspirés) ou un changement de secteur accorde un recul partiel du timer de poussée.
+- **Correctifs Néo-Brutalistes obligatoires (audit Vision #25) :**
+  - Bordures noires `3px` nettes sur titre, boutons, HUD et dock.
+  - `shadowOffset` dur à `4px` (zéro flou) sur textes clés et boutons.
+  - Bouton `JOUER` fond `#FF0040`, texte `#FFFFFF`, bordure `#000000 3px`.
 
-### 2. Rôle Claude (Dev — Exécution propre)
-- Implémente la spec ci-dessus dans `index.html` sans régression.
-- Garantir le reset propre des stacks de bonus, des timers (Frein, Survoltage, Score ×2) et des textes HUD lors de `scene.restart()` et `resumeAfterAd()`.
-- Garder un code compact et propre (pas de code mort).
+## 2. Mission Claude (Dev — Exécution & Hook `?qa=1`)
+- Implémente toute la spec ci-dessus dans `index.html` avec reset propre de tous les timers/jauges/secteurs sur `scene.restart()` et `resumeAfterAd()`.
+- **Hook QA visuel (`?qa=1`) :** uniquement si `window.location.search.includes('qa=1')`, au démarrage d'une partie, force l'affichage représentatif sur la grille (1 verrou intact, 1 verrou fissuré orange, 1 orbe auto-bonus `×2` visible, HUD en `SEC-02`, 1 bouton dock rempli à 50 % et 1 bouton dock prêt `×1`) afin que l'audit visuel voie réellement toutes les mécaniques. Ne jamais activer ce mode sans `?qa=1`.
