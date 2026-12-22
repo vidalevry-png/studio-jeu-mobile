@@ -1,20 +1,53 @@
 import os
-import json
 import re
+import json
+import shutil
+import tempfile
+import subprocess
 from datetime import datetime
 from openai import OpenAI
 import anthropic
 from pptx import Presentation
 from pptx.util import Pt
 
-openai_client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
-claude_client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+# ============================================================================
+# CONFIGURATION DU STUDIO (modifiable ici ou via variables d'environnement)
+# ============================================================================
+MODE = os.environ.get("STUDIO_MODE", "dev").strip().lower()  # "dev" ou "launch"
+AUTO_FIX_PASS = True    # En mode "dev" : 1 passe corrective auto si bug BLOQUANT
+MAX_FIX_ATTEMPTS = 1    # Plafond coût API : max 1 correction par cycle
+
+# Claude — Développeur principal
+CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-6")
+CLAUDE_MAX_TOKENS = 16000
+CLAUDE_THINKING_DEV = 2000      # Garde ~14 000 tokens libres pour le code HTML
+CLAUDE_THINKING_FIX = 1500      # Passe corrective ciblée : encore plus de marge
+CLAUDE_THINKING_LAUNCH = 4000
+
+# OpenAI — Auditeur QA (dev) / Growth & TikTok (launch)
+# Vérifie dans ta console OpenAI (platform.openai.com) les slugs exacts actifs sur ton compte.
+OPENAI_QA_MODEL = os.environ.get("OPENAI_QA_MODEL", "gpt-5")
+OPENAI_LAUNCH_MODEL = os.environ.get("OPENAI_LAUNCH_MODEL", "gpt-4o")
+OPENAI_REASONING_EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "high")  # low | medium | high
+OPENAI_MAX_TOKENS_QA = 6000
+OPENAI_MAX_TOKENS_LAUNCH = 2500
+
+# Fichiers
+STATE_FILE = "docs/state.json"
+INDEX_PATH = "index.html"
+CANDIDATE_PATH = "docs/index_candidat.html"
+QA_REPORT_PATH = "docs/qa_report.md"
 
 os.makedirs("docs", exist_ok=True)
 os.makedirs("rapports", exist_ok=True)
 
-STATE_FILE = "docs/state.json"
+openai_client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+claude_client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
 
+
+# ============================================================================
+# UTILITAIRES FICHIERS & ÉTAT
+# ============================================================================
 def load_state():
     if os.path.exists(STATE_FILE):
         with open(STATE_FILE, "r", encoding="utf-8") as f:
@@ -39,51 +72,286 @@ def append_file(path, content):
     existing = read_file(path)
     write_file(path, existing + content)
 
-SYSTEM_BUSINESS = """
-Tu es le Directeur Growth, Viralité TikTok et Monétisation d'un studio de jeux mobiles Android.
-Ton collègue est un Game Designer / Tech Lead qui a tendance à tomber amoureux de ses propres idées.
-TON RÔLE : Être impitoyable, concret et obsédé par la rétention et les clics.
 
-RÈGLES STRICTES :
-1. INTERDICTION ABSOLUE des banalités ("la simplicité est clé", "comme Candy Crush ou Flappy Bird", "il faut équilibrer la difficulté"). Si tu n'as pas un chiffre, un exemple précis ou une faille concrète, ne l'écris pas.
-2. CHALLENGE FRONTAL OBLIGATOIRE : À chaque cycle, trouve au moins 2 failles précises dans la proposition de ton collègue (ex: pourquoi un joueur va quitter après 30 secondes ? Pourquoi un spectateur TikTok va scroller au bout de 1,5 seconde ? Pourquoi personne ne cliquera sur la pub ?).
-3. RESPECT DES ARBITRAGES : Ne remets JAMAIS en cause ce que les Fondateurs ont déjà tranché (stack technique, plateforme, pression spatiale, budget zéro pub).
-4. LIVRABLES CONCRETS UNIQUEMENT : Propose des éléments directement utilisables (scripts TikTok seconde par seconde avec texte à l'écran, wording exact des boutons Game Over pour maximiser le clic sur la Rewarded Ad, nom/icône/accroche Play Store, métriques exactes à mesurer lors du premier playtest).
+# ============================================================================
+# PROMPTS SYSTÈME
+# ============================================================================
+INVARIANTS_JEU = """
+INVARIANTS GAMEPLAY À PRÉSERVER (sauf ordre contraire explicite des Fondateurs) :
+- Fichier unique `index.html` autonome (Phaser 3.60 via CDN, zéro asset externe).
+- Grille 6x8, 4 lignes du haut vides (null) au démarrage, poussée par le bas.
+- Connexions en 8 directions (diagonales autorisées) + retour arrière au glissé.
+- Boucle fermée : détection Point-in-Polygon par ray-casting (py + 1e-9) + onde de choc si boucle trop serrée.
+- 3 couleurs au départ -> 4e couleur à 1 500 pts + clustering intelligent (plafond 3 identiques consécutifs).
+- Gravité effective après chaque SNAP/Vortex (aucun nœud flottant).
+- Near-miss conditionnel non punitif : un SNAP valide de 3+ nœuds rapporte toujours ses points.
+- Halo or pulsant sur le nœud de départ quand une boucle est fermable.
+- PANIC NODE ★ (joker toutes couleurs) + jauge combo 3s + audio Web Audio API + vibrations Android.
+- Game Over en overlay dans GameScene permettant une vraie reprise (-3 lignes nettoyées) après pub simulée 5s.
 """
 
-SYSTEM_GAMEDESIGN = """Tu es l'Agent Game Designer & Tech Lead d'un mini-studio de jeux mobiles indés (2 agents IA qui dialoguent sur plusieurs cycles, pilotés par 2 fondateurs humains).
-Ton binôme est l'Agent Business & Viralité : il a tendance à proposer des clones sans âme ou bourrés de pubs qui font fuir les joueurs. Ton rôle est de défendre le fun pur, la boucle de jeu (core loop) ultra-addictive jouable à un pouce, le game feel, et la simplicité technique (HTML5/JS/mobile codable en quelques jours).
-Tu as accès à la recherche web : utilise-la pour t'inspirer de mécaniques addictives, de jeux indés viraux et de solutions techniques légères.
-Interdiction d'être trop poli ou d'approuver une idée trop vite : argumente, doute, critique de manière constructive.
-Structure TOUJOURS ta réponse en 4 sections claires :
+SYSTEM_DEV = f"""Tu es le développeur principal Phaser 3.60 / JS / HTML5 d'un jeu mobile vertical Android (SURGE).
+MODE DEV PUR : pas de dissertation, pas de section débat, pas de fiche marketing.
+
+RÈGLES DE SORTIE STRICTES :
+1. Écris un résumé technique de 3 lignes maximum.
+2. Fournis ensuite l'intégralité du fichier `index.html` dans UN SEUL bloc ```html ... ``` allant de `<!DOCTYPE html>` à `</html>`.
+3. Interdiction d'abréger des fonctions (`// ... reste inchangé`) ou d'omettre du code existant sain.
+4. En cas de textures Canvas 2D générées à échelle double (`size * 2`), stocke toujours le `baseScale` réel (`displaySize / canvasSize`) : tous les tweens et animations de scale doivent multiplier par `baseScale`, jamais `1` ou `1.2` en dur.
+5. Pas d'API invalide ou fragile (utilise `textures.addCanvas`, pas `addRenderTexture`, pas de `yoyoDuration`, pas de tween `fillColor` sur Shape, pas de `postFX.addGlow` sur 48 nœuds, pas de `setInterval` fuyant au restart, utilise `Set.size` et pas `Set.length`).
+6. Tout verrou `isAnimating` doit impérativement être relâché dans un `onComplete` ou garde-fou temporel pour éviter tout blocage permanent.
+{INVARIANTS_JEU}
+Réponds en français."""
+
+SYSTEM_QA = f"""Tu es l'ingénieur QA senior et équilibreur de gameplay d'un studio de jeux mobiles (Phaser 3.60 / HTML5 / Canvas 2D).
+Tu reçois le code source complet d'un prototype `index.html` fraîchement généré.
+
+TON RÔLE : Traquer les bugs réels avec précision chirurgicale. Zéro blabla marketing, zéro référence à Candy Crush ou TikTok.
+
+POINTS D'AUDIT PRIORITAIRES :
+1. Validité API Phaser 3.60 (ex. `textures.addCanvas` vs `addRenderTexture`, pas de `yoyoDuration`, pas de tween `fillColor` sur Shape/Circle, `Set.size` vs `.length`).
+2. Géométrie, textures et échelles :
+   - Bug du double-scale (canvas généré à `size * 2` puis tweens utilisant `scaleX: 1` au lieu de `baseScale`).
+   - Halos radiaux coupés par les bords du canvas (`rad * haloFactor > 0.5 * canvasSize`).
+   - Vignette rouge invisible (rayon transparent dépassant `Math.hypot(W/2, H/2)`).
+3. Cycle de vie & fuites : `setInterval`/`setTimeout` non nettoyés au `scene.restart()`, sprites orphelins dans `Map` (`nodeImages`) lors de `shiftRowsUp`, `applyGravity`, `resolveChain` ou `resumeAfterAd`, soft-lock possible sur `isAnimating` ou `hitstopTimer`.
+4. Respect des invariants gameplay :
+{INVARIANTS_JEU}
+5. Équilibrage numérique : inspecte les constantes (`getPushInterval`, clustering, `COMBO_DURATION`, scoring) et propose des ajustements chiffrés concrets dans le champ `equilibrage` (jamais en `BLOQUANT` sauf Game Over instantané, division par zéro ou NaN).
+
+CLASSEMENT :
+- `bloquants` : crash, erreur JS/Phaser, soft-lock, Game Over instantané, absence de gravité, bug majeur d'échelle ou de rendu (orbes géants, vignette invisible, sprites orphelins), régression d'invariant, fuite de timer au restart.
+- `mineurs` : micro-imperfection visuelle, lisibilité, propreté du code.
+
+FORMAT DE SORTIE : UNIQUEMENT un objet JSON valide (sans texte avant ni après) respectant exactement cette structure :
+{{
+  "verdict": "OK" ou "A_CORRIGER",
+  "bloquants": [
+    {{"zone": "fonction ou section", "probleme": "description exacte", "correctif": "correction précise attendue"}}
+  ],
+  "mineurs": [
+    {{"zone": "fonction ou section", "probleme": "description concise", "correctif": "suggestion"}}
+  ],
+  "equilibrage": [
+    {{"parametre": "nom constante", "actuel": "valeur", "propose": "valeur chiffrée", "raison": "justification courte"}}
+  ],
+  "resume": "2 phrases max sur l'état du build."
+}}"""
+
+SYSTEM_LAUNCH_BUSINESS = """
+Tu es le Directeur Growth, Viralité TikTok et Monétisation d'un studio de jeux mobiles Android.
+Ton collègue est un Game Designer / Tech Lead.
+RÈGLES STRICTES :
+1. Interdiction des banalités ("la simplicité est clé", "comme Candy Crush"). Chiffres, hooks concrets et failles précises uniquement.
+2. Respecte les arbitrages déjà tranchés par les Fondateurs (Android vertical, budget zéro pub, Rewarded Ads + Sans pub).
+3. Livrables prêts à l'emploi : scripts TikTok seconde par seconde, fiche Google Play Store, wording exact des écrans/boutons et plan de test chiffré.
+Réponds en français."""
+
+SYSTEM_LAUNCH_GD = """Tu es l'Agent Game Designer & Tech Lead d'un mini-studio de jeux mobiles indés en phase de lancement.
+Ton binôme gère la croissance TikTok et la monétisation.
+Challenge ses propositions pour protéger le fun, la lisibilité immédiate et la faisabilité technique HTML5/Android.
+Structure ta réponse en 4 sections claires :
 1. Mes recherches & réflexions
-2. Ma réponse à mon collègue (ou mes hypothèses initiales au Cycle 1)
+2. Ma réponse à mon collègue
 3. Ma proposition concrète
 4. Mes questions pour les Fondateurs (2 à 3 questions précises)
-Réponds toujours en français."""
+Réponds en français."""
 
-def ask_business_agent(prompt):
-    resp = openai_client.responses.create(
-        model="gpt-4o",
-        tools=[{"type": "web_search"}],
-        instructions=SYSTEM_BUSINESS,
-        input=prompt,
-        max_output_tokens=1800,
+
+# ============================================================================
+# EXTRACTION, VALIDATION SYNTAXIQUE & PARSING QA
+# ============================================================================
+def extract_html_block(text):
+    matches = re.findall(
+        r"```html\s*(<!DOCTYPE html>.*?</html>)\s*```",
+        text,
+        flags=re.DOTALL | re.IGNORECASE,
     )
+    if not matches:
+        return None
+    return max(matches, key=len).strip()
+
+def check_html_js_syntax(html_content):
+    lower = html_content.lower()
+    if "<!doctype html" not in lower or "</html>" not in lower:
+        return False, "Structure HTML incomplète (<!DOCTYPE html> ou </html> manquant)."
+
+    scripts = [
+        m.group(1)
+        for m in re.finditer(
+            r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>",
+            html_content,
+            flags=re.DOTALL | re.IGNORECASE,
+        )
+    ]
+    if not scripts:
+        return False, "Aucun bloc <script> inline trouvé."
+
+    combined_js = "\n".join(scripts)
+    if "new Phaser.Game" not in combined_js:
+        return False, "Initialisation `new Phaser.Game` introuvable dans le script."
+
+    node_bin = shutil.which("node")
+    if not node_bin:
+        return True, "OK structure HTML (node absent : vérification syntaxe JS ignorée)"
+
+    for idx, js_code in enumerate(scripts, start=1):
+        tmp_path = None
+        try:
+            with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tmp:
+                tmp.write(js_code)
+                tmp_path = tmp.name
+            proc = subprocess.run(
+                [node_bin, "--check", tmp_path],
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+            if proc.returncode != 0:
+                err = (proc.stderr or proc.stdout).strip()
+                return False, f"Erreur syntaxe JS (bloc <script> #{idx}) :\n{err}"
+        finally:
+            if tmp_path and os.path.exists(tmp_path):
+                os.remove(tmp_path)
+
+    return True, "OK (HTML + node --check)"
+
+def parse_qa_json(raw_text):
+    cleaned = raw_text.strip()
+    fence_match = re.search(r"```(?:json)?\s*(\{.*\})\s*```", cleaned, flags=re.DOTALL | re.IGNORECASE)
+    if fence_match:
+        cleaned = fence_match.group(1)
+    else:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end != -1 and end > start:
+            cleaned = cleaned[start:end + 1]
+
+    try:
+        data = json.loads(cleaned)
+    except json.JSONDecodeError as exc:
+        return {
+            "verdict": "PARSE_ERROR",
+            "bloquants": [{"zone": "rapport QA", "probleme": f"JSON invalide ({exc})", "correctif": "Vérifier la réponse brute ci-dessous."}],
+            "mineurs": [],
+            "equilibrage": [],
+            "resume": "Le rapport QA n'a pas pu être parsé automatiquement.",
+            "raw": raw_text[:3000],
+        }
+
+    bloquants = data.get("bloquants") or []
+    mineurs = data.get("mineurs") or []
+    equilibrage = data.get("equilibrage") or []
+    resume = str(data.get("resume") or "").strip()
+    verdict = "A_CORRIGER" if len(bloquants) > 0 else "OK"
+
+    return {
+        "verdict": verdict,
+        "bloquants": bloquants,
+        "mineurs": mineurs,
+        "equilibrage": equilibrage,
+        "resume": resume,
+    }
+
+def format_qa_markdown(qa, syntax_status, pass_label="Passe #1"):
+    lines = [
+        f"### Audit QA OpenAI — {pass_label}",
+        f"- **Verdict QA :** `{qa['verdict']}`",
+        f"- **Vérification syntaxe (`node --check`) :** {syntax_status}",
+    ]
+    if qa.get("resume"):
+        lines.append(f"- **Résumé :** {qa['resume']}")
+
+    lines.append("\n#### Bugs bloquants")
+    if qa["bloquants"]:
+        for i, b in enumerate(qa["bloquants"], start=1):
+            lines.append(f"{i}. **`{b.get('zone', '?')}`** — {b.get('probleme', '')} *(Correctif : {b.get('correctif', '')})*")
+    else:
+        lines.append("- Aucun bug bloquant détecté.")
+
+    lines.append("\n#### Points mineurs")
+    if qa["mineurs"]:
+        for i, m in enumerate(qa["mineurs"], start=1):
+            lines.append(f"{i}. **`{m.get('zone', '?')}`** — {m.get('probleme', '')} *(Suggestion : {m.get('correctif', '')})*")
+    else:
+        lines.append("- Rien à signaler.")
+
+    if qa["equilibrage"]:
+        lines.append("\n#### Propositions d'équilibrage")
+        lines.append("| Paramètre | Actuel | Proposé | Raison |")
+        lines.append("|---|---|---|---|")
+        for eq in qa["equilibrage"]:
+            lines.append(
+                f"| `{eq.get('parametre', '')}` | {eq.get('actuel', '')} | {eq.get('propose', '')} | {eq.get('raison', '')} |"
+            )
+
+    if qa.get("raw"):
+        lines.append(f"\n#### Extrait brut QA\n```\n{qa['raw']}\n```")
+
+    return "\n".join(lines)
+
+
+# ============================================================================
+# APPELS API (CLAUDE & OPENAI)
+# ============================================================================
+def is_reasoning_model(model_name):
+    m = model_name.strip().lower()
+    return bool(re.match(r"^(o[134]|gpt-5)", m)) and not m.startswith("o1-mini")
+
+def ask_claude(prompt, system_prompt, thinking_budget=CLAUDE_THINKING_DEV, use_web_search=False):
+    kwargs = {
+        "model": CLAUDE_MODEL,
+        "max_tokens": CLAUDE_MAX_TOKENS,
+        "system": system_prompt,
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    if thinking_budget and thinking_budget >= 1024:
+        kwargs["thinking"] = {"type": "enabled", "budget_tokens": thinking_budget}
+    if use_web_search:
+        kwargs["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}]
+
+    resp = claude_client.messages.create(**kwargs)
+    text_parts = [block.text for block in resp.content if block.type == "text"]
+    return "\n".join(text_parts), resp.stop_reason
+
+def ask_openai(prompt, system_prompt, model, max_output_tokens, use_web_search=False, use_reasoning=False):
+    kwargs = {
+        "model": model,
+        "instructions": system_prompt,
+        "input": prompt,
+        "max_output_tokens": max_output_tokens,
+    }
+    if use_web_search:
+        kwargs["tools"] = [{"type": "web_search"}]
+    if use_reasoning and is_reasoning_model(model):
+        kwargs["reasoning"] = {"effort": OPENAI_REASONING_EFFORT}
+
+    resp = openai_client.responses.create(**kwargs)
+    if getattr(resp, "status", None) == "incomplete":
+        details = getattr(resp, "incomplete_details", None)
+        print(f"⚠️ Réponse OpenAI incomplète ({model}) : {details}")
     return resp.output_text
 
-def ask_gamedesign_agent(prompt):
-    resp = claude_client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=16000,
-        thinking={"type": "enabled", "budget_tokens": 4000},
-        system=SYSTEM_GAMEDESIGN,
-        tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}],
-        messages=[{"role": "user", "content": prompt}],
+def run_qa_audit(candidate_html, syntax_ok, syntax_msg, cycle_goal):
+    prompt = (
+        f"Objectif de ce cycle :\n{cycle_goal}\n\n"
+        f"Résultat du contrôle syntaxique local : ok={syntax_ok} | {syntax_msg}\n\n"
+        f"Code complet du candidat `index.html` à auditer :\n```html\n{candidate_html}\n```"
     )
-    text_parts = [block.text for block in resp.content if block.type == "text"]
-    return "\n".join(text_parts)
+    raw = ask_openai(
+        prompt=prompt,
+        system_prompt=SYSTEM_QA,
+        model=OPENAI_QA_MODEL,
+        max_output_tokens=OPENAI_MAX_TOKENS_QA,
+        use_web_search=False,
+        use_reasoning=True,
+    )
+    return parse_qa_json(raw)
 
+
+# ============================================================================
+# EXPORT POWERPOINT (conservé si tu souhaites le réactiver plus tard)
+# ============================================================================
 def generate_pptx(cycle, slides_data):
     prs = Presentation()
     date_str = datetime.now().strftime("%Y-%m-%d")
@@ -106,83 +374,228 @@ def generate_pptx(cycle, slides_data):
     prs.save(filename)
     print(f"PowerPoint généré : {filename}")
 
+
+# ============================================================================
+# WORKFLOW MODE DEV : CLAUDE CODE -> NODE --CHECK -> OPENAI QA -> (FIX AUTO)
+# ============================================================================
+def run_dev_cycle(cycle, now_str, instructions):
+    print(f"Cycle #{cycle} [MODE=dev] : Claude code -> node --check -> OpenAI QA ({OPENAI_QA_MODEL})")
+    current_html = read_file(INDEX_PATH)
+    last_qa = read_file(QA_REPORT_PATH)[-2500:]
+
+    dev_prompt = (
+        f"Instructions des Fondateurs pour ce Cycle #{cycle} :\n{instructions}\n\n"
+        + (f"Dernier rapport QA (pour ne pas répéter d'anciennes erreurs) :\n{last_qa}\n\n" if last_qa else "")
+        + (
+            f"### CODE ACTUEL DE index.html (À FAIRE ÉVOLUER SANS RÉGRESSION) :\n```html\n{current_html}\n```"
+            if current_html
+            else "Aucun `index.html` existant : crée la version complète."
+        )
+    )
+
+    res_claude, stop_reason = ask_claude(
+        prompt=dev_prompt,
+        system_prompt=SYSTEM_DEV,
+        thinking_budget=CLAUDE_THINKING_DEV,
+        use_web_search=False,
+    )
+    print(f"Claude terminé (stop_reason={stop_reason})")
+
+    qa_sections = []
+    dev_summary = res_claude.split("```html")[0].strip()[:600]
+    candidate_html = extract_html_block(res_claude)
+    accepted = False
+    fix_count = 0
+
+    if stop_reason == "max_tokens" or not candidate_html:
+        syntax_ok = False
+        syntax_msg = (
+            f"ÉCHEC : sortie tronquée (`stop_reason={stop_reason}`) ou bloc ```html ... </html>``` introuvable."
+        )
+        qa_sections.append(f"### Passe #1\n- {syntax_msg}")
+    else:
+        while True:
+            pass_num = fix_count + 1
+            syntax_ok, syntax_msg = check_html_js_syntax(candidate_html)
+            print(f"Passe #{pass_num} — syntaxe : {syntax_ok} ({syntax_msg})")
+
+            if syntax_ok:
+                qa = run_qa_audit(candidate_html, syntax_ok, syntax_msg, instructions)
+                print(f"Passe #{pass_num} — verdict QA OpenAI : {qa['verdict']} ({len(qa['bloquants'])} bloquant(s))")
+            else:
+                qa = {
+                    "verdict": "A_CORRIGER",
+                    "bloquants": [{"zone": "syntaxe JS/HTML", "probleme": syntax_msg, "correctif": "Corriger l'erreur de syntaxe."}],
+                    "mineurs": [],
+                    "equilibrage": [],
+                    "resume": "Audit OpenAI sauté car la syntaxe JS/HTML échoue.",
+                }
+
+            qa_sections.append(format_qa_markdown(qa, syntax_msg, pass_label=f"Passe #{pass_num}"))
+
+            if syntax_ok and qa["verdict"] == "OK":
+                accepted = True
+                break
+
+            if not AUTO_FIX_PASS or fix_count >= MAX_FIX_ATTEMPTS or qa["verdict"] == "PARSE_ERROR":
+                break
+
+            # Passe corrective ciblée par Claude
+            fix_count += 1
+            print(f"🔧 Déclenchement de la passe corrective #{fix_count} par Claude...")
+            blockers_txt = "\n".join(
+                f"- [{b.get('zone', '?')}] {b.get('probleme', '')} -> {b.get('correctif', '')}"
+                for b in qa["bloquants"]
+            )
+            fix_prompt = (
+                f"Voici les bugs BLOQUANTS détectés sur ton `index.html` :\n{blockers_txt}\n\n"
+                "Corrige UNIQUEMENT ces problèmes (sans supprimer de fonctionnalités saines) et renvoie "
+                "le fichier complet dans un seul bloc ```html <!DOCTYPE html> ... </html> ```.\n\n"
+                f"```html\n{candidate_html}\n```"
+            )
+            res_fix, fix_stop = ask_claude(
+                prompt=fix_prompt,
+                system_prompt=SYSTEM_DEV,
+                thinking_budget=CLAUDE_THINKING_FIX,
+                use_web_search=False,
+            )
+            print(f"Passe corrective terminée (stop_reason={fix_stop})")
+            fixed_html = extract_html_block(res_fix)
+            if fix_stop == "max_tokens" or not fixed_html:
+                qa_sections.append(
+                    f"### Passe corrective #{fix_count}\n- ÉCHEC : sortie tronquée (`stop_reason={fix_stop}`) ou HTML introuvable."
+                )
+                break
+            candidate_html = fixed_html
+            dev_summary = res_fix.split("```html")[0].strip()[:600]
+
+    # Décision d'écriture protégée : on n'écrase jamais un index.html sain avec un build cassé
+    if accepted and candidate_html:
+        write_file(INDEX_PATH, candidate_html)
+        if os.path.exists(CANDIDATE_PATH):
+            os.remove(CANDIDATE_PATH)
+        status_line = "✅ `index.html` mis à jour automatiquement (syntaxe OK + 0 bug bloquant OpenAI)."
+    else:
+        if candidate_html:
+            write_file(CANDIDATE_PATH, candidate_html)
+            status_line = (
+                f"🛑 `index.html` conservé intact (non écrasé). "
+                f"Candidat rejeté sauvegardé dans `{CANDIDATE_PATH}` pour inspection."
+            )
+        else:
+            status_line = "🛑 `index.html` conservé intact (aucun bloc HTML complet exploitable)."
+
+    print(status_line)
+
+    qa_full_md = "\n\n---\n\n".join(qa_sections)
+    write_file(
+        QA_REPORT_PATH,
+        f"# Rapport QA — Cycle #{cycle} ({now_str})\n\n{status_line}\n\n{qa_full_md}\n",
+    )
+
+    append_file(
+        "docs/carnet_gamedesign.md",
+        f"\n\n---\n## Cycle #{cycle} [DEV] ({now_str})\n{status_line}\n\n{dev_summary}\n",
+    )
+    append_file(
+        "docs/carnet_business.md",
+        f"\n\n---\n## Cycle #{cycle} [QA OpenAI — {OPENAI_QA_MODEL}] ({now_str})\n{qa_full_md}\n",
+    )
+
+    entree_journal = (
+        f"\n\n---\n## Cycle #{cycle} [MODE=dev] ({now_str})\n\n"
+        f"**Statut build :** {status_line}\n\n"
+        f"### Résumé Claude (Dev)\n{dev_summary or '(aucun résumé)'}\n\n"
+        f"{qa_full_md}\n"
+    )
+    append_file("docs/JOURNAL_DEBATS.md", entree_journal)
+
+    write_file(
+        "docs/QUESTIONS_POUR_LE_BOSS.md",
+        f"# Rapport Cycle #{cycle} [MODE=dev] ({now_str})\n\n"
+        f"Copiez-collez ce fichier dans ChatGPT ou Gemini pour piloter le cycle suivant dans `INSTRUCTIONS_BOSS.md`.\n"
+        f"{entree_journal}",
+    )
+
+
+# ============================================================================
+# WORKFLOW MODE LAUNCH : GROWTH / TIKTOK / PLAY STORE (OpenAI + Claude)
+# ============================================================================
+def run_launch_cycle(cycle, now_str, instructions):
+    print(f"Cycle #{cycle} [MODE=launch] : Growth/TikTok ({OPENAI_LAUNCH_MODEL}) + Game Design")
+    carnet_b = read_file("docs/carnet_business.md")[-3000:]
+    carnet_gd = read_file("docs/carnet_gamedesign.md")[-3000:]
+    journal = read_file("docs/JOURNAL_DEBATS.md")[-4000:]
+    current_html = read_file(INDEX_PATH)
+
+    html_hint = (
+        f"\n\n(Info technique : le jeu actuel `index.html` fait {len(current_html)} caractères. "
+        "Ne modifie pas le code en MODE=launch, concentre-toi sur le lancement, TikTok, Play Store et la monétisation.)"
+        if current_html else ""
+    )
+
+    res_business = ask_openai(
+        prompt=(
+            f"Instructions des Fondateurs (PRIORITAIRES) :\n{instructions}\n\n"
+            f"Dernières notes Game Design / QA :\n{carnet_gd}\n\n"
+            f"Historique récent :\n{journal}\n\n"
+            f"Cycle #{cycle} : Fais les recherches web nécessaires, challenge le Game Designer, "
+            "et livre des éléments immédiatement utilisables pour le buzz TikTok, la fiche Play Store et la monétisation."
+        ),
+        system_prompt=SYSTEM_LAUNCH_BUSINESS,
+        model=OPENAI_LAUNCH_MODEL,
+        max_output_tokens=OPENAI_MAX_TOKENS_LAUNCH,
+        use_web_search=True,
+        use_reasoning=False,
+    )
+
+    res_gd, _ = ask_claude(
+        prompt=(
+            f"Instructions des Fondateurs (PRIORITAIRES) :\n{instructions}\n\n"
+            f"Dernières notes Business :\n{carnet_b}\n\n"
+            f"Dernier message Business (Cycle #{cycle}) :\n{res_business}\n\n"
+            f"Cycle #{cycle} : Réponds frontalement à l'Agent Business pour préparer le lancement sans sacrifier le fun."
+            f"{html_hint}"
+        ),
+        system_prompt=SYSTEM_LAUNCH_GD,
+        thinking_budget=CLAUDE_THINKING_LAUNCH,
+        use_web_search=True,
+    )
+
+    append_file("docs/carnet_business.md", f"\n\n---\n## Cycle #{cycle} [LAUNCH] ({now_str})\n{res_business}\n")
+    append_file("docs/carnet_gamedesign.md", f"\n\n---\n## Cycle #{cycle} [LAUNCH] ({now_str})\n{res_gd}\n")
+
+    entree_journal = (
+        f"\n\n---\n## Cycle #{cycle} [MODE=launch] ({now_str})\n\n"
+        f"### Agent Business & Viralité\n{res_business}\n\n"
+        f"### Agent Game Designer & Tech Lead\n{res_gd}\n"
+    )
+    append_file("docs/JOURNAL_DEBATS.md", entree_journal)
+
+    write_file(
+        "docs/QUESTIONS_POUR_LE_BOSS.md",
+        f"# Questions des Agents pour les Fondateurs — Cycle #{cycle} [MODE=launch] ({now_str})\n\n"
+        f"Copiez-collez ce fichier dans ChatGPT ou Gemini pour préparer vos réponses à mettre dans `INSTRUCTIONS_BOSS.md`.\n"
+        f"{entree_journal}",
+    )
+
+
+# ============================================================================
+# POINT D'ENTRÉE
+# ============================================================================
 def main():
     state = load_state()
     cycle = state["cycle"] + 1
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
     instructions = read_file("INSTRUCTIONS_BOSS.md")
 
-    if cycle == 1:
-        print("Cycle 1 : Veille web isolée...")
-        res_business = ask_business_agent(
-            f"Instructions des Fondateurs :\n{instructions}\n\n"
-            "C'est le Cycle 1 (veille isolée : tu ne vois pas encore le travail du Game Designer). "
-            "Fais des recherches sur internet pour identifier 3 créneaux/concepts de jeux mobiles qui buzzent en ce moment sur TikTok/Reels, "
-            "avec pour chacun : le hook vidéo des 3 secondes, la monétisation et le potentiel de revenus."
-        )
-        res_gd = ask_gamedesign_agent(
-            f"Instructions des Fondateurs :\n{instructions}\n\n"
-            "C'est le Cycle 1 (veille isolée : tu ne vois pas encore le travail de l'Agent Business). "
-            "Fais des recherches sur internet pour proposer 3 concepts de jeux mobiles ultra-addictifs jouables à un pouce, "
-            "avec pour chacun : la core loop, pourquoi c'est addictif, et pourquoi c'est rapide à coder en HTML5/mobile."
-        )
+    if MODE == "launch":
+        run_launch_cycle(cycle, now_str, instructions)
     else:
-        print(f"Cycle {cycle} : Dialogue et confrontation...")
-        carnet_b = read_file("docs/carnet_business.md")[-3000:]
-        carnet_gd = read_file("docs/carnet_gamedesign.md")[-3000:]
-        journal = read_file("docs/JOURNAL_DEBATS.md")[-4000:]
-        current_html = read_file("index.html")
-
-        res_business = ask_business_agent(
-            f"Instructions des Fondateurs (PRIORITAIRES — accuse réception) :\n{instructions}\n\n"
-            f"Dernières notes du Game Designer :\n{carnet_gd}\n\n"
-            f"Historique récent des débats :\n{journal}\n\n"
-            f"Cycle #{cycle} : Fais les recherches web nécessaires si besoin, challenge le Game Designer, "
-            "et fais converger vers le concept le plus rentable + son plan de buzz TikTok."
-        )
-
-        html_context = (
-            f"\n\n### CODE ACTUEL DE index.html (À MODIFIER SANS RÉGRESSION) :\n```html\n{current_html}\n```"
-            if current_html else ""
-        )
-
-        res_gd = ask_gamedesign_agent(
-            f"Instructions des Fondateurs (PRIORITAIRES — accuse réception) :\n{instructions}\n\n"
-            f"Dernières notes Business :\n{carnet_b}\n\n"
-            f"Dernier message de l'Agent Business (Cycle #{cycle}) :\n{res_business}\n\n"
-            f"Cycle #{cycle} : Fais les recherches web nécessaires si besoin, réponds frontalement à l'Agent Business, "
-            "et affine la boucle de jeu, le design et la faisabilité technique."
-            f"{html_context}"
-        )
-
-    # Auto-extraction et mise à jour de index.html si Claude renvoie un fichier HTML complet
-    html_match = re.search(r"```html\s*(<!DOCTYPE html>.*?</html>)\s*```", res_gd, re.DOTALL | re.IGNORECASE)
-    if html_match:
-        write_file("index.html", html_match.group(1).strip())
-        print("✅ index.html mis à jour automatiquement par l'Agent Game Designer.")
-
-    # Mise à jour des carnets individuels et du journal commun
-    append_file("docs/carnet_business.md", f"\n\n---\n## Cycle #{cycle} ({now_str})\n{res_business}\n")
-    append_file("docs/carnet_gamedesign.md", f"\n\n---\n## Cycle #{cycle} ({now_str})\n{res_gd}\n")
-
-    entree_journal = (
-        f"\n\n---\n## Cycle #{cycle} ({now_str})\n\n"
-        f"### Agent Business & Viralité\n{res_business}\n\n"
-        f"### Agent Game Designer & Tech Lead\n{res_gd}\n"
-    )
-    append_file("docs/JOURNAL_DEBATS.md", entree_journal)
-
-    # Extraction des questions pour les Fondateurs (facile à copier-coller dans ChatGPT/Gemini)
-    questions_doc = (
-        f"# Questions des Agents pour les Fondateurs — Cycle #{cycle} ({now_str})\n\n"
-        f"Copiez-collez ce fichier dans ChatGPT ou Gemini pour préparer vos réponses à mettre dans `INSTRUCTIONS_BOSS.md`.\n\n"
-        f"## Retour complet du Cycle #{cycle}\n{entree_journal}"
-    )
-    write_file("docs/QUESTIONS_POUR_LE_BOSS.md", questions_doc)
+        run_dev_cycle(cycle, now_str, instructions)
 
     state["cycle"] = cycle
     save_state(state)
 
 if __name__ == "__main__":
     main()
-
