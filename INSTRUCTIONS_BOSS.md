@@ -150,4 +150,32 @@ Ne code pas encore tout le fichier sur ce cycle (on veut d'abord verrouiller la 
    - Rebond élastique (`Back.easeOut`) à la sélection de chaque nœud + ligne électrique dynamique avec arcs secondaires.
    - Gravité avec léger décalage en cascade par colonne + *squash & stretch* à l'atterrissage.
 4. **Ambiance & HUD moderne :** vignette rouge pulsante sur les bords de l'écran en zone de danger, typographie propre et animée (compteur de score qui défile au lieu de sauter brutalement), fond avec grille subtile qui réagit aux explosions.
+## Arbitrages Cycle #10 & Mission Cycle #11 — GO CODE V1.2 (REFONTE VISUELLE & JUICE)
+
+**Important :** `studio.py` t'envoie désormais le vrai `index.html` V1.1 fonctionnel et **remplacera automatiquement `index.html`** par le bloc ` ```html ... ``` ` complet que tu renverras. Ne laisse AUCUNE régression gameplay (grille 6×8, lignes 0..3 vides au départ, 8 directions, ray-casting `py + 1e-9`, 3 couleurs → 4e à 1 500 pts, clustering intelligent, near-miss conditionnel non punitif, halo or de boucle fermable, Game Over en overlay avec vraie reprise -3 lignes, PANIC NODE ★).
+
+### Réponses fermes aux 3 questions du Cycle #10 :
+1. **Q1 — Architecture `Graphics` → `Image` + textures procédurales : VALIDÉ**, avec 2 ajustements obligatoires.
+2. **Q2 — Matériel cible Android :** Test local sur Galaxy S25 (haut de gamme), mais la cible TikTok comporte beaucoup d'Android milieu de gamme. Donc **pas de flag `QUALITY_LEVEL`** : on choisit directement des techniques légères qui restent fluides partout.
+3. **Q3 — Livraison : TOUT EN UNE SEULE V1.2 dès ce Cycle #11** (orbes + Vortex spirale 220ms + squash & stretch + score défilant + vignette danger + fond réactif léger).
+
+### Corrections techniques OBLIGATOIRES (à respecter dans ton code V1.2) :
+1. **Utilise `this.textures.addCanvas(key, canvas)`** (et **NON** `addRenderTexture` qui est invalide). Dessine les canvas à **taille doublée (`size * 2`)** puis affiche les `Image` avec `setDisplaySize(...)` pour un rendu très net sur AMOLED.
+2. **N'applique PAS `postFX.addGlow()` sur les 48 nœuds individuels.** Cuis le halo néon radial doux + le dégradé sphérique + le reflet gloss directement dans le Canvas 2D de chaque texture (et pour le PANIC NODE ★). Conserve les 4 formes distinctes anti-daltoniens (Cercle Cyan, Losange Rose, Carré arrondi Menthe, Triangle Orange). Tu peux utiliser `Phaser.BlendModes.ADD` sur un calque dédié aux anneaux d'explosion / particules.
+3. **Respiration organique sans tweens infinis :** applique un léger décalage `Math.sin(time * freq + phase)` dans `update()` (sauf sur les nœuds en cours de sélection/chute/vortex) pour éviter 48 tweens infinis et tout conflit avec la gravité.
+4. **Corriger les bugs de ta spec précédente :**
+   - Utilise `nodeDef.shape` (pas `typeDef.shape`).
+   - Pas de propriété `yoyoDuration` dans les tweens Phaser (utilise `duration`).
+   - Ne tween pas `fillColor` sur un objet Shape/Circle : joue plutôt sur `alpha` et `scale` (ou redessine en `Graphics`) pour le fond réactif aux explosions (~36–50 points max ou grille discrète qui pulse).
+   - `toClear` est un `Set` → utilise `toClear.size`, pas `toClear.length`.
+   - Pour la vignette rouge de danger, crée une texture Canvas radiale plein écran (alpha animé) plutôt que `postFX.addVignette` pour garantir la compatibilité WebGL + Canvas.
+   - Ajoute un flag `this.isAnimating` pendant les 220ms de l'aspiration spirale du Vortex : bloque les nouveaux inputs et met en pause `pushElapsed` jusqu'au `onComplete`, puis déclenche `applyGravity()` + synchronisation stricte de la `Map` (`node -> Image`) y compris dans `shiftRowsUp()` et `resumeAfterAd()` (aucun sprite orphelin).
+   - Les arcs électriques secondaires sur la chaîne active sont rafraîchis ~20 fois/sec (pas besoin de recalculer à chaque frame).
+   - Ajoute aussi un **vrai écran titre / overlay de démarrage ultra-propre** intégré en 1 tap (`JOUER`) ou garde un Boot ultra-rapide stylisé avec les orbes flottants.
+
+### Livrables attendus pour ce Cycle #11 :
+- **Agent Game Designer / Tech Lead :** Un résumé très court (5 lignes max sur les modifs effectuées) puis le **fichier unique `index.html` V1.2 complet, non tronqué et syntaxiquement vérifié**, dans un seul bloc ` ```html <!DOCTYPE html> ... </html> ``` `.
+- **Agent Business / Viralité :** Ne bloque pas le code et arrête de citer des jeux AAA à gros budget assets. Livre uniquement :
+  1. **3 scripts TikTok prêts à filmer** (enregistrement d'écran pur de notre V1.2, 8 à 12 secondes chacun) : hook texte exact à `t=0s`, séquence filmée seconde par seconde, légende + 5 hashtags.
+  2. **3 critères chiffrés Oui/Non (KPIs de playtest V1.2)** pour décider si le jeu est assez beau/addictif pour passer au chantier suivant (Défi du Jour + empaquetage APK Android).
 
