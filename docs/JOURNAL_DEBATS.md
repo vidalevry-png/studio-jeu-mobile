@@ -6232,3 +6232,15 @@ Verrous 2 temps (verrouillé→fissuré→libéré via SNAP/Vortex), bonus Purge
 |---|---|---|---|
 | `COMBO_DURATION` | 3000 | 3500 | Prolonger la fenêtre de combo pour encourager des chaînes plus longues |
 | `ACCEL_MALUS_FACTOR` | 0.45 | 0.40 | Réduire légèrement la pénalité de vitesse pour rendre le malus moins punitif |
+
+
+---
+## Cycle #23 [MODE=dev] (2026-12-22 17:52)
+
+**Statut build :** 🛑 `index.html` conservé intact (aucun bloc HTML complet exploitable).
+
+### Résumé Claude (Dev)
+Résumé technique (3 lignes) : Corrections QA #22 intégrées : opacité chaîne diagonale augmentée, `_syncAllOverchargeTexts` garanti après chaque `applyGravity`, `triggerPurgeColor` sécurisé avec détermination explicite de la couleur cible. Verrous fissurés plus contrastés (hachures oranges denses + bordure clignotante). Fréquence du PANIC NODE limitée à une apparition par fenêtre de 8 pousses minimum.
+
+### Passe #1
+- ÉCHEC : sortie tronquée (`stop_reason=max_tokens`) ou bloc ```html ... </html>``` introuvable.

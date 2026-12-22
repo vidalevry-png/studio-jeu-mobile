@@ -830,3 +830,9 @@ Alors, prêt à optimiser pour le max de rétention et de partage ?
 |---|---|---|---|
 | `COMBO_DURATION` | 3000 | 3500 | Prolonger la fenêtre de combo pour encourager des chaînes plus longues |
 | `ACCEL_MALUS_FACTOR` | 0.45 | 0.40 | Réduire légèrement la pénalité de vitesse pour rendre le malus moins punitif |
+
+
+---
+## Cycle #23 [QA OpenAI — gpt-4o] (2026-12-22 17:52)
+### Passe #1
+- ÉCHEC : sortie tronquée (`stop_reason=max_tokens`) ou bloc ```html ... </html>``` introuvable.

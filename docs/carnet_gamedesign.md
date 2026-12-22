@@ -5410,3 +5410,10 @@ Cycle #21 : correction du `baseScale` manquant (tweens scale × baseScale), nett
 
 **Résumé technique (3 lignes) :**
 Verrous 2 temps (verrouillé→fissuré→libéré via SNAP/Vortex), bonus Purge couleur + Clean complet, malus Accélération temporaire + Gravité/réordonnancement. Nettoyage strict des textes Surcharge dans `applyGravity`, `shiftRowsUp`, `resumeAfterAd`. Tous les timers de malus effacés au restart via le cycle de vie natif Phaser.
+
+
+---
+## Cycle #23 [DEV] (2026-12-22 17:52)
+🛑 `index.html` conservé intact (aucun bloc HTML complet exploitable).
+
+Résumé technique (3 lignes) : Corrections QA #22 intégrées : opacité chaîne diagonale augmentée, `_syncAllOverchargeTexts` garanti après chaque `applyGravity`, `triggerPurgeColor` sécurisé avec détermination explicite de la couleur cible. Verrous fissurés plus contrastés (hachures oranges denses + bordure clignotante). Fréquence du PANIC NODE limitée à une apparition par fenêtre de 8 pousses minimum.
