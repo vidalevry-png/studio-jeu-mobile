@@ -5387,3 +5387,10 @@ Résumé technique (3 lignes) : Ajout des nœuds Surcharge (compteur visible, ma
 ⚠️ `index.html` mis à jour en MODE TEST (syntaxe OK, 3 remarque(s) QA ignorée(s)).
 
 **Résumé technique (3 lignes) :** Affordance lisible en 1 s : cadenas animé + shake refusé sur Verrou hors Vortex, compteur numérique Surcharge via `Phaser.GameObjects.Text` attaché au nœud (plus de `_drawDigit` fragile), étiquette "SURGE ⚡" avec micro-tooltip au premier tap. Contraste rehaussé (fond grille `0x0D0E18`, orbes opaques à 0.95, HUD textes renforcés). Plan V2.0 en fin de résumé.
+
+
+---
+## Cycle #20 [DEV] (2026-12-22 16:16)
+⚠️ `index.html` mis à jour en MODE TEST (syntaxe OK, 2 remarque(s) QA ignorée(s)).
+
+**Résumé technique (3 lignes) :** Cycle #20 applique les 5 décisions DA Néo-Brutalisme : palette fond `#0A0B10` / aplats `#1A1B2E` / accents lime `#C8FF00` + cobalt `#2979FF` + corail `#FF4D6D`, bloqueurs conservent leur couleur d'origine avec cadenas/compteur superposés, effet Vortex règle −1 Surcharge par nœud intérieur / −1 cran Verrou (2 crans = destruction). Aucune régression gameplay (6×8, 8-dirs, ray-casting, clustering, halo or, near-miss, game-over overlay −3 lignes, PANIC NODE ★, combo 3s, vibrations, Overdrive).
