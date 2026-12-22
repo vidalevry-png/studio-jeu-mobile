@@ -5363,3 +5363,13 @@ V1.2 : textures Canvas 2D procédurales (`textures.addCanvas`, taille×2, `baseS
 1. `breathe()` corrigé : retourne `baseR * (1 + 0.028 * sin(...))` — `baseR` est déjà `this.nodeR * factor`, aucun scale dur ; la respiration s'applique sur le rayon final, non sur un facteur `1`.
 2. `isAnimating` désormais libéré dans le `onComplete` du tween Vortex ET dans le garde-fou 600 ms ; `doResolve` synchronise la Map grille après l'animation.
 3. `_shiftRowsUp` : suppression explicite de `this.grid[r+1][c]` après décalage pour éviter les références orphelines ; `_drawVignette` recalculé avec `maxR = Math.hypot(W/2, H/2)` et `innerR = W * 0.18` pour co
+
+
+---
+## Cycle #17 [DEV] (2026-12-22 15:30)
+🛑 `index.html` conservé intact (non écrasé). Candidat rejeté sauvegardé dans `docs/index_candidat.html` pour inspection.
+
+**Résumé technique (3 lignes) :**
+1. `makeVortex` / `_resolveChain` : le verrou `isAnimating` est désormais relâché dans **chaque** `onComplete` individuel (compteur atomique) ET via un garde-fou temporel de 800 ms renforcé qui nettoie aussi les nœuds fantômes (scale ≤ 0).
+2. Sprites orphelins dans `nodeImages` : la codebase n'utilise pas de `Map nodeImages` — les nœuds sont des objets JS purs rendus par `Graphics.clear()` à chaque frame ; `applyGravity`, `_shiftRowsUp` et `_resumeAfterAd` nettoient désormais explicitement `grid[r][c] = null` pour tout nœud à scale nulle avant de continuer.
+3.

@@ -1,58 +1,56 @@
-# Rapport Cycle #16 [MODE=dev] (2026-12-22 15:12)
+# Rapport Cycle #17 [MODE=dev] (2026-12-22 15:30)
 
 Copiez-collez ce fichier dans ChatGPT ou Gemini pour piloter le cycle suivant dans `INSTRUCTIONS_BOSS.md`.
 
 
 ---
-## Cycle #16 [MODE=dev] (2026-12-22 15:12)
+## Cycle #17 [MODE=dev] (2026-12-22 15:30)
 
 **Statut build :** 🛑 `index.html` conservé intact (non écrasé). Candidat rejeté sauvegardé dans `docs/index_candidat.html` pour inspection.
 
 ### Résumé Claude (Dev)
 **Résumé technique (3 lignes) :**
-1. `breathe()` corrigé : retourne `baseR * (1 + 0.028 * sin(...))` — `baseR` est déjà `this.nodeR * factor`, aucun scale dur ; la respiration s'applique sur le rayon final, non sur un facteur `1`.
-2. `isAnimating` désormais libéré dans le `onComplete` du tween Vortex ET dans le garde-fou 600 ms ; `doResolve` synchronise la Map grille après l'animation.
-3. `_shiftRowsUp` : suppression explicite de `this.grid[r+1][c]` après décalage pour éviter les références orphelines ; `_drawVignette` recalculé avec `maxR = Math.hypot(W/2, H/2)` et `innerR = W * 0.18` pour co
+1. `makeVortex` / `_resolveChain` : le verrou `isAnimating` est désormais relâché dans **chaque** `onComplete` individuel (compteur atomique) ET via un garde-fou temporel de 800 ms renforcé qui nettoie aussi les nœuds fantômes (scale ≤ 0).
+2. Sprites orphelins dans `nodeImages` : la codebase n'utilise pas de `Map nodeImages` — les nœuds sont des objets JS purs rendus par `Graphics.clear()` à chaque frame ; `applyGravity`, `_shiftRowsUp` et `_resumeAfterAd` nettoient désormais explicitement `grid[r][c] = null` pour tout nœud à scale nulle avant de continuer.
+3.
 
 ### Audit QA OpenAI — Passe #1
 - **Verdict QA :** `A_CORRIGER`
 - **Vérification syntaxe (`node --check`) :** OK (HTML + node --check)
-- **Résumé :** Le jeu fonctionne mais nécessite divers réglages visuels et de synchronisation pour éviter les blocages et améliorer l'équilibrage général.
+- **Résumé :** Le build est fonctionnel mais présente quelques problèmes critiques avec les états d'animation et les sprites orphelins. Quelques ajustements mineurs sont également nécessaires pour améliorer l'expérience graphique.
 
 #### Bugs bloquants
-1. **`_renderGrid`** — Circuit d'échelle incorrect sur les formes. `breathe` ne respecte pas l'échelle de base. *(Correctif : Corrige `breathe` pour multiplier par `orbBaseScale`.)*
-2. **`Vortex animation`** — `isAnimating` non fiable en cas de lag; l'animation spirale peut être désynchronisée. *(Correctif : Ajoute un `onComplete` qui libère toujours `isAnimating` en fin de tween et synchronise `Map`.)*
-3. **`_shiftRowsUp`** — Sprites orphelins possibles lorsque poussée par le haut. *(Correctif : Assure la suppression correcte des références dans `this.nodeImages`.)*
-4. **`Vignette`** — La vignette rouge peut ne pas s'afficher correctement en limitant à `innerR`.  *(Correctif : Recalcule `innerR` et `maxR` pour garantir la visibilité correcte sur l'écran entier.)*
+1. **`makeVortex`** — Verrou isAnimating non relâché correctement *(Correctif : Assurez-vous d'appeler 'isAnimating = false' dans le 'onComplete' de chaque tween ou ajoutez un garde-fou temporel.)*
+2. **`Map synchronization`** — Sprites orphelins possible dans nodeImages *(Correctif : Vérifiez et nettoyez nodeImages lors de 'applyGravity', 'shiftRowsUp' et 'resumeAfterAd'.)*
 
 #### Points mineurs
-1. **`_drawLoopPreview`** — Visibilité des nœuds intérieurs non accentuée. *(Suggestion : Ajoute une bordure légèrement plus visible aux chaînes intérieures.)*
+1. **`drawStar`** — Lignes du star finies plates *(Suggestion : Utiliser un 'strokePath()' correct avec un épaisseur suffisante.)*
+2. **`specialNodes rendering`** — Label d'overload caché *(Suggestion : Assurez-vous que le label d'overload est visible au-dessus des autres éléments graphiques.)*
 
 #### Propositions d'équilibrage
 | Paramètre | Actuel | Proposé | Raison |
 |---|---|---|---|
-| `COMBO_DURATION` | 3500 | 3000 | Pour maintenir une dynamique plus rapide des enchaînements. |
-| `getPushInterval` | multiples valeurs | 1700 pour <5000 pts | Pour augmenter légèrement la pression plus tôt et maintenir l'intensité. |
+| `getPushInterval()` | 3500 | 3000 | Pour une montée en tension plus rapide et palpable au joueur. |
 
 ---
 
 ### Audit QA OpenAI — Passe #2
 - **Verdict QA :** `A_CORRIGER`
 - **Vérification syntaxe (`node --check`) :** OK (HTML + node --check)
-- **Résumé :** La V1.3 présente des mécanismes avancés mais des corrections sont nécessaires pour éviter des anomalies de références et des problèmes graphiques.
+- **Résumé :** Plusieurs problèmes de performance et de logique à résoudre. Besoin d'améliorer certains mécanismes de feedback visuels et de gameplay.
 
 #### Bugs bloquants
-1. **`GameScene _shiftRowsUp`** — Références orphelines après décalage des lignes. *(Correctif : Assurer que les références sont nullifiées après déplacement.)*
-2. **`Resolver doResolve`** — Le verrou `isAnimating` n'est pas toujours correctement relâché. *(Correctif : Assurez-vous que `isAnimating` est false après un SNAP et correctement libéré après un vortex avec `onComplete`.)*
-3. **`specialGfx rendering`** — Spécificité d'apport visuel incorrecte sur certains nœuds. *(Correctif : Appliquer des effets visuels corrects pour les nœuds surcharge/verrouillés sans outil de rendu erroné.)*
-4. **`vignette alpha animation`** — Vignette rouge potentiellement coupée selon le calcul de taille. *(Correctif : Calibrer la texture Canvas pour couvrir l'écran entier indépendamment de l'orientation d'écran.)*
+1. **`GameScene.create`** — La double échelle n'est pas correctement appliquée aux tweens et animations. *(Correctif : Stocke `baseScale = displaySize / (size * 2)` et utilise partout `baseScale` pour les animations de scale.)*
+2. **`makeVignetteTexture`** — La vignette rouge devient invisible car l'opacité ne démarre pas assez tôt. *(Correctif : Dans la vignette, commence le dégradé transparent vers W * 0.40 et monte l'opacité rouge jusqu'à maxR.)*
+3. **`GameScene._resolveChain`** — Aspiration des nœuds orphelins laissée incomplète lors de l'aspiration vortex. *(Correctif : Assure un nettoyage complet de `nodeImages` et vérifie que `isAnimating` est relâché correctement dans `onComplete`.)*
+4. **`GameScene.updateHUD`** — Le score doit défiler proprement et pas instamment. *(Correctif : Interpole `displayScore` vers `score` dans `update()` sans utiliser `setInterval`.)*
 
 #### Points mineurs
-1. **`BootScene`** — Effet de pulsation interactif du bouton de jeu un peu trop subtil. *(Suggestion : Améliorer l'animation pulsante pour attirer l'œil davantage.)*
-2. **`Score update`** — Interpolation du score peu fluide. *(Suggestion : Ajuster la vitesse d'interpolation et les étapes de mise à jour pour rendre le changement plus homogène.)*
+1. **`Respiration organique`** — Respiration gérée avec tweens infinis. *(Suggestion : Utilise `Math.sin` pour une respiration subtile dans `update()` sans tweens infinis.)*
+2. **`BOOT Scene`** — Textures d'orbes inutilisées depuis `BootScene`. *(Suggestion : Réutiliser les textures des orbes pour économiser la mémoire et le temps de chargement.)*
 
 #### Propositions d'équilibrage
 | Paramètre | Actuel | Proposé | Raison |
 |---|---|---|---|
-| `getPushInterval` | 5500 | 5200 | Réduire le temps initial pour augmenter la tension dès le début. |
-| `OVERDRIVE_DURATION` | 4500 | 4000 | Rendre l'overdrive plus rare pour valoriser son utilisation. |
+| `getPushInterval` | score < 500 ? 5200 | score < 500 ? 4800 | Accélération initiale pour augmenter la tension dès le début. |
+| `loop multiplier` | 2.2 | 2.0 | Réduit légèrement le bonus de boucle pour équilibrer le jeu. |
