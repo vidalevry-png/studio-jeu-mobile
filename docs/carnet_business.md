@@ -80,3 +80,58 @@ Optons pour **"CHAIN PANIC"** avec des ajustements :
 3. Quel niveau d'interaction sur les réseaux sociaux souhaitez-vous promouvoir ? Voulez-vous encourager l'intégration d'un hashtag de challenge, par exemple ?
 
 Ces réflexions et ces ajustements devraient nous guider vers un concept plus robuste et viral.
+
+
+---
+## Cycle #3 (2026-12-22 12:28)
+# Cycle 1 : Mes recherches et réflexions
+
+### 1. Mes recherches & réflexions
+
+**Tendances actuelles dans les jeux mobiles :**
+- Les jeux à succès sur TikTok accentuent souvent des moments spectaculaires ou "satisfaisants" dès les premières secondes.
+- Les jeux avec des mécaniques de coopération ou de compétition (ex. défis journaliers partagés) encouragent l'engagement social et la rétention.
+- Les jeux hybrid-casual gagnent du terrain en équilibrant gameplay addictif et méta-progression légère.
+
+**Benchmarking :**
+- Les jeux comme *Candy Crush* et *Two Dots* restent populaires pour leur simplicité et leur capacité à générer des moments "WOW" visuels rapides.
+- Les jeux comme *Geometry Dash* capitalisent sur le style "néon/dark", ce qui peut intéresser une part de marché orientée sur ce style visuel.
+
+**Monétisation et rétention :**
+- Le modèle *Rewarded Ads* en échange de continuer la partie est couramment utilisé pour prolonger le temps de jeu et augmenter les revenus.
+- Les achats "Sans pub" sont incitatifs pour une minorité de joueurs mais peuvent augmenter l'expérience utilisateur et la rétention.
+
+### 2. Ma réponse à mon collègue (ou mes hypothèses initiales au Cycle 1)
+
+Tu sembles viser un équilibre entre un gameplay intuitif et une profondeur suffisante pour encourager la rétention. Cependant, il est crucial d'apporter dès le premier jour une tension et un impact visuel qui capturent immédiatement l'attention des joueurs potentiels sur des plateformes comme TikTok.
+
+### 3. Ma proposition concrète
+
+- **Règles exactes du jeu (V1) :** 
+  - Grille statique.
+  - Glissé pour connecter des éléments identiques.
+  - Condition de défaite : surcharge de la grille.
+  - Score basé sur la longueur de la chaîne et les combos.
+
+- **Écrans & parcours joueur :**
+  - Page d’accueil minimaliste.
+  - Jeu avec interface de pause.
+  - Écran Game Over avec option pour *Rewarded Ads*.
+  - Défi du jour visible avant lancement.
+
+- **Pistes techniques Android (V1) :**
+  - Utiliser Phaser.js avec HTML5 Canvas pour un rendu performant.
+  - Capacitor.js pour faciliter l’intégration des ads via WebView.
+
+- **Angles Buzz TikTok (V1) :**
+  - Vidéos montrant une chaîne spectaculaire rompue de justesse.
+  - Contenu montrant des explosions massives de combos.
+  - Challenges de la journée avec records à battre.
+
+### 4. Mes questions pour les Fondateurs
+
+1. **Précision sur la mécanique centrale :** Êtes-vous ouverts à un changement de mécanique centrale si cela optimise l’effet viral dès les trois premières secondes ?
+
+2. **Priorisation entre vitesse et complexité :** Préférez-vous lancer rapidement un prototype plus simple pour valider le concept viral ou inclure dès le départ une couche de méta pour optimiser la rétention ?
+
+3. **Impressions initiales sur le style visuel :** Avez-vous une direction artistique de "PANIC" préférée entre le style "néon/dark" et "coloré/pop", sachant que cela influencera directement l'attirance visuelle sur TikTok ?
