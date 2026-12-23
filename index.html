@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SURGE 04.1 • Réflexe</title>
+<title>SURGE 04.2 • Réflexe</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -29,12 +29,23 @@
   #guide b{color:#fff}
   #guide button{width:100%;padding:12px;font-weight:900;background:#c8ff00;color:#111;border-radius:6px;border:2px solid white;margin-top:12px;font-size:16px}
   canvas { display: block; touch-action: none; }
-</style>
+#guide{box-sizing:border-box;padding:16px;background:#14141f}
+  #guide h2{margin:0 0 12px;font-size:15px;letter-spacing:1px}
+  #guide nav{display:flex;gap:6px}
+  #guide nav button{margin:0;padding:10px 0;background:#252534;color:var(--ink);border:1px solid var(--ink);font-size:14px}
+  #guide nav button[aria-pressed=true]{background:var(--ink);color:#101019}
+  #guide section{border-top:1px solid #47475b;margin-top:12px}
+  #guide section b{display:block;color:var(--ink);font-size:12px;letter-spacing:1px;margin-top:10px}
+  #guide section p{color:#f5f5ff;overflow-wrap:anywhere;line-height:1.28}
+  #guide output{display:block;padding:10px 0;color:var(--ink);font-weight:bold;font-size:14px}
+  #guide progress{width:100%;height:8px;display:block;accent-color:var(--ink)}
+  #guide details{font-size:13px;margin-top:12px;color:#c7c7db}
+  #guide summary{padding:7px 0;cursor:pointer}
+  </style>
 </head>
 <body>
 <dialog id="guide" aria-labelledby="guide-title">
-<h2 id="guide-title">BONUS · PARTIE EN PAUSE</h2>
-<p>Les gestes sont facultatifs et espacés de 10 s minimum. Chaque jauge remplie ajoute <b>1 utilisation</b> au stock. Touche le bouton coloré pour en dépenser une.</p>
+<h2 id="guide-title">BONUS  /  PAUSE</h2><nav><button style="--ink:#ff79ba" data-tab="purge">PURGE</button><button style="--ink:#50edff" data-tab="frein">FREIN</button><button style="--ink:#c8ff00" data-tab="clean">CLEAN</button></nav><section hidden style="--ink:#ff79ba" data-bonus="purge"><output></output><progress></progress><b>EFFET</b><p>Efface la couleur dominante. Stock, charge et verrou affichés.</p><b>POUR EN GAGNER</b><p>Charge : 3 combos (coups à &lt; 3 s). À ×3 ou chaque 5e coup, glisser dans le sens de la flèche rose.</p><b>GESTE BONUS</b><p>Geste SURGE facultatif : dès qu’une place se libère, +1 utilisation en stock, sans activer le bonus ; 10 s entre événements.</p><b>ASTUCE SCORE</b><p>Astuce : enchaîner vite les coups pour les combos, puis suivre la flèche rose.</p></section><section hidden style="--ink:#50edff" data-bonus="frein"><output></output><progress></progress><b>EFFET</b><p>Ralentit la montée 5 s. Stock, charge et verrou affichés.</p><b>POUR EN GAGNER</b><p>Charge : 2 Vortex ou apparition d’étoile Panic.</p><b>GESTE BONUS</b><p>Geste SURGE facultatif : dès qu’une place se libère, +1 utilisation en stock, sans activer le bonus ; 10 s entre événements.</p><b>ASTUCE SCORE</b><p>Cible bleue : au 1er Vortex puis tous les 2 Vortex, 3 touches en 3 s exactement ; la 4e annule.</p></section><section hidden style="--ink:#c8ff00" data-bonus="clean"><output></output><progress></progress><b>EFFET</b><p>Secteur 2 : vide tout sauf les cadenas, même fissurés.</p><b>POUR EN GAGNER</b><p>Stock, charge et verrou affichés. Charge : 4 impacts : chaîne près du cadenas ou Vortex autour.</p><b>GESTE BONUS</b><p>Geste SURGE facultatif : dès qu’une place se libère, +1 utilisation en stock, sans activer le bonus ; 10 s entre événements.</p><b>ASTUCE SCORE</b><p>Au 1er impact de jauge, maintenir la bande citron et relâcher dans le vert.</p></section><button onclick="this.parentNode.close()">REPRENDRE</button><details><summary>Règles complètes et jetons spéciaux</summary><p>Les gestes sont facultatifs et espacés de 10 s minimum. Chaque jauge remplie ajoute <b>1 utilisation</b> au stock. Touche le bouton coloré pour en dépenser une.</p>
 <h3 style="color:#ff65af">PURGE <span id="stock-purge"></span></h3>
 <p>Enchaîne deux coups à moins de 3 s d’intervalle pour gagner un cran. <b>3 crans</b> donnent une Purge. Elle efface la couleur dominante. À ×3 de combo ou tous les 5 coups, glisse dans le sens indiqué sur la bande rose pour en gagner une de plus.</p>
 <h3 style="color:#48eeff">FREIN <span id="stock-frein"></span></h3>
@@ -43,7 +54,7 @@
 <p>Dès le secteur 2, fais une chaîne près d’un cadenas ou entoure-le avec un Vortex. <b>4 impacts</b> suffisent. CLEAN vide la grille <b>sauf les cadenas</b>, même fissurés. Au premier impact de chaque jauge, maintiens la bande citron puis relâche dans le vert.</p>
 <h3>SURGE</h3><p>Chaque Vortex charge 22 % de la jauge. À 100 %, touche ACTIVER pour stopper la montée pendant 3,5 s. Elle accélère brièvement ensuite.</p><h3>JETONS SPÉCIAUX</h3>
 <p>Relie un jeton spécial à ta chaîne pour activer son effet immédiatement. Il ne va pas dans le stock.</p>
-<button onclick="this.parentNode.close()">REPRENDRE</button>
+</details>
 </dialog>
 <div id="game-container"></div>
 <script id="surge-config">
@@ -599,7 +610,7 @@ function backdrop(s){
  for(let k=0;k<6;k++){
    g.fillStyle(lime).fillTriangle(16+k*11,18,23+k*11,18,16+k*11,30);
  }
- txt4(s,312,24,'04.1  /  RÉFLEXE',13,'#C8FF00');
+ txt4(s,312,24,'04.2  /  RÉFLEXE',13,'#C8FF00');
 }
 class BootScene extends Phaser.Scene{
  constructor(){super({key:'BootScene'});}
@@ -1175,10 +1186,10 @@ class GameScene extends Phaser.Scene {
 
       // Zone interactive
       const top=this.add.rectangle(sx,sy,sw,sh-40,0,0).setOrigin(0).setInteractive().setDepth(14);
-      top.on('pointerdown',()=>this._bonusHelp());
+      top.on('pointerdown',()=>this._bonusHelp(def.key));
       const use=this.add.rectangle(sx,sy+sh-40,sw,40,0,0).setOrigin(0).setInteractive({useHandCursor:true}).setDepth(14);
       use.on('pointerdown',()=>{
-        if(!this.bonusStacks[def.key] || this.currentSector.id<def.unlockSector) this._bonusHelp();
+        if(!this.bonusStacks[def.key] || this.currentSector.id<def.unlockSector) this._bonusHelp(def.key);
         else this._activateBonus(def.key);
       });
       const effect={purge:'Efface la couleur\ndominante',frein:'Ralentit la montée\npendant 5 s',clean:'Efface tout sauf\nles cadenas'};
@@ -1242,13 +1253,30 @@ class GameScene extends Phaser.Scene {
     g.lineBetween(x+4,y+21,x+w-4,y+21);
   }
 
-  _bonusHelp(){
+  _bonusHelp(selected='purge'){
     const d=document.getElementById('guide');
     if(d.open||this.isGameOver||this.isDragging)return;
     if(this.pad?.held)return;
     for(const [key,slot] of Object.entries(this._dockSlots)){
       document.getElementById('stock-'+key).textContent='· Stock '+this.bonusStacks[key]+' / '+slot.def.maxStacks;
     }
+    d.querySelector('details').open=false;
+    const show=k=>{
+      for(const b of d.querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed',String(b.dataset.tab===k));
+      for(const panel of d.querySelectorAll('[data-bonus]')){
+        panel.hidden=panel.dataset.bonus!==k;
+        if(panel.hidden)continue;
+        const def=this._dockSlots[k].def,count=this.bonusStacks[k]||0;
+        const locked=this.currentSector.id<def.unlockSector,full=count>=def.maxStacks;
+        const raw=Math.min(def.maxCharge,this._getChargeRaw(k));
+        const status=locked?'Secteur 2':full?'Stock plein':({purge:'Combos',frein:'Vortex',clean:'Impacts'})[k]+' '+raw+'/'+def.maxCharge;
+        panel.querySelector('output').textContent='Stock '+count+'/'+def.maxStacks+'   •   '+status;
+        const bar=panel.querySelector('progress');bar.max=def.maxCharge;bar.value=locked?0:full?def.maxCharge:raw;
+      }
+      d.scrollTop=0;
+    };
+    for(const b of d.querySelectorAll('[data-tab]')) b.onclick=()=>show(b.dataset.tab);
+    show(selected);
     d.onclose=()=>{this.scene.resume();};
     this.scene.pause();
     d.showModal();d.scrollTop=0;
