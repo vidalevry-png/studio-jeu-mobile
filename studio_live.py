@@ -86,7 +86,7 @@ def check_history(payload, current):
             require(r["status"] == "completed" and r["run_attempt"] == 1)
             seen.add(r["id"])
     # Known cycle, preflight failure and both attempts with unresolved holds.
-    require(seen == {51269949166, 51319568111, 51320529748, 51321602143, 51322711211, 51325952261})
+    require(seen == {51269949166, 51319568111, 51320529748, 51321602143, 51322711211, 51325952261, 51329965360})
 
 
 def preflight():
@@ -133,6 +133,10 @@ def call(stage, prompt, send=request, *, steps=STEPS):
         check(not u.get("cache_creation_input_tokens") and not u.get("cache_read_input_tokens"), "unexpected_cache")
         parts = response["content"]
     else:
+        reason = (response.get("incomplete_details") or {}).get("reason")
+        safe_reason = reason if reason in ("max_output_tokens","content_filter") else "other"
+        event(stage, provider, "receipt", inputs=i, outputs=o,
+              stop="completed" if response.get("status")=="completed" else safe_reason)
         check(response.get("status") == "completed", "openai_incomplete")
         parts = [p for item in response["output"] if item["type"]=="message" for p in item["content"]]
     result = "".join(p["text"] for p in parts if p["type"] in ("text","output_text")).strip()

@@ -1,1 +1,1 @@
-04.2 retry 2 after incomplete design. Compact prompts, same models. Require complete review and both mobile tests.
+04.2 retry 3 - reuse reviewed design notes, OpenAI 6000 output, independent Claude review and mobile QA

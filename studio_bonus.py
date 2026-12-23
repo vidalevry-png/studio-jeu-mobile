@@ -10,12 +10,19 @@ from pathlib import Path
 from studio_budget import (PARIS, day_at, now_paris, reserve_pair, reconcile,
                            require, PROVIDERS, totals)
 from studio_live import preflight, resume_once, call, review_status, trace, event
-from studio_pilot import estimate_plan, RATES, BONUS_STEPS
+from studio_pilot import estimate_plan, RATES
 from functools import partial
 
 BASE = "e6b92309c836a7b61cbd3cde376a5f8550dc8a24"
-PINNED = "be6551c06a40d126a9baae7d946e9e270d9020c9"
-RUN = "v4.2.bonus.2"
+PINNED = "9e0bb3bac357686cd4361b445d74067677d94eb0"
+RUN = "v4.2.bonus.3"
+BONUS_STEPS = (("patch","openai",6000,6000), ("review","claude",5600,1600))
+# Retain the useful parts of design artifact 17661433047. Correct the omitted
+# CLEAN and distinguish earning a stack from activating it.
+BRIEF = ("Claude suggère les gestes dès qu’une place se libère, les combos rapides "
+         "pour PURGE et exactement trois touches sur la cible bleue. "
+         "Attention, un geste ajoute une utilisation en stock sans activer le bonus. "
+         "Inclure CLEAN et préciser ses exceptions. SURGE est distinct des trois bonus.")
 KEYS = ("purge", "frein", "clean")
 OUT = Path("pilot-output")
 TASK = """SURGE mobile : aide en pause, une fiche par bonus. Stock, charge et verrou affichés.
@@ -94,6 +101,19 @@ def render(source, cards):
     d.onclose=()=>{this.scene.resume();};""")
 
 
+def settle_history(store, clock):
+    # Evidence pinned to the exact previous ledger and run set in preflight.
+    # 51325952261 stopped at Claude design before OpenAI dispatch.
+    # 51329965360 completed design only (312 in, 106 out); review never started.
+    # Leave the incomplete Claude and OpenAI calls reserved in full.
+    for key, maximum, amount in (("v4.2.bonus.1:openai",149040,0),
+                                 ("v4.2.bonus.2:claude",64170,3486)):
+        def verified(k,row):
+            require(k==key and row["maximum"]==maximum and row["day"]=="2026-12-23")
+            return amount
+        reconcile(store,key,verified,clock)
+
+
 def cycle(store, source, fx, tax, clock=now_paris, invoke=partial(call, steps=BONUS_STEPS)):
     day = day_at(clock)
     plan, held = estimate_plan(day, fx, tax, BONUS_STEPS)
@@ -101,6 +121,7 @@ def cycle(store, source, fx, tax, clock=now_paris, invoke=partial(call, steps=BO
     render(source,blank)
     context = TASK
     OUT.mkdir(exist_ok=True)
+    settle_history(store,clock)
     require(reserve_pair(store,RUN,list(plan.values()),clock)==held)
     report = dict(status="incomplete",usage=[])
     def save():
@@ -118,12 +139,17 @@ def cycle(store, source, fx, tax, clock=now_paris, invoke=partial(call, steps=BO
             report["usage"].append(dict(stage=stage,provider=q.provider,model=q.model,
                                       inputs=i,outputs=o,estimated_micro_eur=cost))
             save()
+            # This retry makes exactly one call per provider.
+            reconcile(store,RUN+":"+q.provider,lambda *_:cost,clock)
             return result
-    design = run("design",context+"\nPour chaque bonus, donne une astuce de pro en une phrase de 100 caractères max, terminée par un point. Trois lignes, rien de plus.")
+    design = BRIEF
+    report["design_source"] = "51329965360 + director corrections"
     report["design"] = design
     save()
     proposal = run("patch",context+"\nBrief à challenger : "+design[:550]+
         '\nLivre uniquement un objet JSON avec les clés purge, frein, clean. Chaque valeur est un tableau de 4 chaînes françaises : effet (65 caractères), charge (105), geste facultatif (130), astuce (95). Ni HTML ni Markdown. Respecte les exceptions, les seuils et le sens des gestes.')
+    report["proposal_received"] = True
+    save()
     cards = parse(proposal)
     candidate = render(source,cards)
     (OUT/"index.html").write_text(candidate)
@@ -136,9 +162,7 @@ def cycle(store, source, fx, tax, clock=now_paris, invoke=partial(call, steps=BO
                   "\nRevue indépendante. Refuse toute erreur de règle, contresens ou conseil trompeur. Première ligne exactement APPROUVE ou REFUSE. Puis une phrase de 120 caractères maximum. Ne répète pas le verdict.")
     report.update(review=verdict,status=review_status(verdict))
     save()
-    for provider in PROVIDERS:
-        cost = sum(x["estimated_micro_eur"] for x in report["usage"] if x["provider"]==provider)
-        reconcile(store,RUN+":"+provider,lambda *_:cost,clock)
+
     event("review","claude",report["status"])
     require(report["status"]=="director_review")
 
