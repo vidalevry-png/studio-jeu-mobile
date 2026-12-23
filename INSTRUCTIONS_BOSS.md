@@ -1,8 +1,36 @@
-# SLAM 2.0 — deuxième débat après le cycle 40, sans développement
-Nicolas souhaite approfondir la gravité. Votre arbitrage privilégiait HORIZON. Codex émet une hypothèse concurrente : une direction annoncée avant l’injection peut rendre la préparation d’une cascade plus visible et plus amusante. Cherchez à réfuter cette hypothèse autant que la vôtre. Ne répétez pas le rapport précédent. Aucun code, aucun changement de jeu, de configuration ou d’assets.
+# SLAM 2.0 — Comparatif jouable A/B/C après cycle 41
+Un seul cycle dev. Patch ciblé index.html, mutualiser SlamScene. Depuis l’accueil, proposer trois choix explicites et équivalents, liens directs ?mode=classic, ?mode=horizon, ?mode=ricochet. Garder ?mode=slam classique, ?mode=v3 et les hooks QA historiques. Préserver sprites Street-Pop, Phaser, configuration injectée et docs/game_config.json. Ne pas réécrire le jeu.
 
-Astra, défends d’abord RICOCHET. Compare trois variantes isolées à graine et arrivées identiques : A SLAM classique, B HORIZON (aperçu passif du rang suivant), C RICOCHET (direction visible avant le glissé, une impulsion après la première destruction, puis chute normale). Aucun cumul B+C. Compare bas normal, gauche/droite d’une case simultanée vers les vides initiaux et, séparément, haut exceptionnel. L’inversion crée-t-elle vraiment de nouveaux choix après retour à la gravité normale ? Précise l’ordre de résolution, les bords, les pièces éligibles, le débordement et la prévention des boucles. Compare une séquence prévisible à une direction pilotée sans nouveau bouton. Ne pas imposer quatre directions si deux suffisent.
+Même graine initiale, mêmes 30 arrivées, grille 6×8, barème et cascades ×4, rejouer et changer de variante à graine identique. Pour le comparatif uniquement, même chrono dans les trois modes, sans remise à zéro lors du glissé. Démarrer après démonstration, suspendre pendant résolution, garantir une seule injection même si échéance pendant le geste. Préserver le ressenti tactile et les performances.
 
-Claude, challenge indépendamment ces propositions à partir de SlamScene. Recalcule l’exemple du cycle 40 au lieu de le recopier : terrain BRRBVR, NEXT BRBVRV, puis RBVVBR, B bleu R rouge V vert. Vérifie les décalages 0 et +3 à droite, avec puis sans impulsion gauche. Décris les positions après chaque étape et corrige toute erreur. Trouve une seconde grille où choisir le plus gros groupe immédiat est sous-optimal ou indique si tu n’en trouves pas. Distingue maîtrise, hasard et spectacle. Vérifie si le doigt masque l’indication sur mobile. Les anciennes captures GameScene ne prouvent rien sur SlamScene.
+A Classique = SLAM témoin. B HORIZON = A avec aperçu passif distinct de la rangée immédiatement après NEXT, orientation initiale, disparition à la dernière arrivée. C RICOCHET = sans aperçu HORIZON, chevrons visibles avant contact alternant gauche puis droite par injection. Animer clairement le décalage puis la chute.
+### Résolution définitive proposée pour C
 
-Astra, arbitre en tête : quel prototype tester d’abord, quelle hypothèse pourrait changer ce choix ? Conserve le glissé horizontal à un pouce. Propose un premier coup sans texte compréhensible en 3 secondes et un test comparatif court débutants/experts, ordre alterné, mêmes grilles, anticipation expliquée avant le lâcher, score sur cinq essais et relance spontanée. Distingue exemples théoriques et mesures réelles. Deux décisions fondateur maximum. Ne lancer aucun développement. Réponses ciblées : 500 mots par premier tour, 900 mots pour l’arbitrage.
+1. Afficher la direction avant le glissé.
+2. Rotation circulaire de NEXT, injection classique.
+3. Détruire les premiers groupes valides.
+4. Photographier les cases détruites. Seuls leurs voisins horizontaux survivants situés du côté source peuvent entrer simultanément dans ces cases, d'une case maximum.
+5. Bords fermés. Aucun transfert vers une colonne qui dépasserait la capacité après compactage ; priorité aux transferts les plus bas.
+6. Appliquer la chute verticale normale.
+7. Rechercher les groupes contenant une pièce effectivement déplacée, horizontalement ou verticalement.
+8. Résoudre les cascades suivantes verticalement, puis contrôler le débordement sans supprimer silencieusement les excédents.
+
+Aucune impulsion sans destruction. Une seule par injection. Chaque vague élimine au moins trois pièces : pas de boucle.
+
+### Vérification tactique complémentaire
+
+Recalcul manuel théorique du cycle 40 avec la nouvelle règle locale :
+
+| Terrain `BRRBVR`, NEXT `BRBVRV` | 0 | +3 droite |
+|---|---|---|
+| Après destruction | `B..BVR / B.BVRV` | `B..BVR / V.VBRB` |
+| Après ← | `B.B.VR / BB.VRV` | `B.B.VR / VV.BRB` |
+| Après chute | `B...VR / BBBVRV` | `B...VR / VVBBRB` |
+| Score classique | 30 | 30 |
+| Score RICOCHET | **110** | 30 |
+
+
+
+Tutoriel visuel de trois secondes sans texte, jouable et passable, geste fantôme sur NEXT puis lâcher et impact, rebond uniquement pour C. Hors score, ne pas consommer la graine. Sur C vérifier l’exemple pédagogique BRRVBR / RBVRBB décalé à droite d’un cran avant de l’utiliser.
+
+QA ciblée : tester chaque mode explicitement avec ?qa=1&mode=classic, horizon et ricochet dans SlamScene, jamais extrapoler les captures GameScene à SLAM. Vérifier 390×700 et 390×844, console, sélecteur, aucun HUD tronqué, scores de référence, bords, dépassement, fin du run et rejeu. Distinguer tests exécutés et restants. Rapport court, limiter le contexte aux changements utiles. Aucun autre ajout.
