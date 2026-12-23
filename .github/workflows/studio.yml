@@ -4,15 +4,35 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Mode du cycle (balance = 0 token Claude)'
+        description: 'Mode du cycle (art/balance = 0 token Claude)'
         required: true
         default: 'dev'
         type: choice
         options:
           - dev
           - balance
+          - art
           - debate
           - launch
+      art_max_images:
+        description: '[mode art] Nb max d images générées sur ce run'
+        required: false
+        default: '8'
+        type: string
+      art_quality:
+        description: '[mode art] Qualité image (low / medium / high)'
+        required: false
+        default: 'medium'
+        type: choice
+        options:
+          - medium
+          - low
+          - high
+      art_force_regen:
+        description: '[mode art] Optionnel: IDs séparés par virgule ou all'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -23,6 +43,7 @@ concurrency:
 
 jobs:
   run-studio:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Récupérer le dépôt
@@ -33,13 +54,30 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Générer et contrôler les visuels sans Claude
+        if: inputs.mode == 'art'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_IMAGE_MODEL: "auto"
+          OPENAI_VISION_MODEL: "gpt-6.3-astra"
+          OPENAI_REASONING_EFFORT: "high"
+          ART_MAX_IMAGES: ${{ inputs.art_max_images }}
+          ART_IMAGE_QUALITY: ${{ inputs.art_quality }}
+          ART_LOCK_SCORE: "8.5"
+          ART_FORCE_REGEN: ${{ inputs.art_force_regen }}
+        run: |
+          python -m pip install 'openai>=1.82.0' 'Pillow>=10'
+          python art_generator.py
+
       - name: Installer les outils et Playwright
+        if: inputs.mode != 'art'
         run: |
           pip install -r requirements.txt
           pip install playwright
           playwright install --with-deps chromium
 
       - name: Lancer le cycle du Studio IA
+        if: inputs.mode != 'art'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -55,21 +93,20 @@ jobs:
         run: python studio.py
 
       - name: Sauvegarder les résultats
+        env:
+          MODE: ${{ inputs.mode }}
         run: |
           git config --local user.email "bot@studio-jeu.local"
           git config --local user.name "Studio IA Bot"
-          git add -A
+          if [ "$MODE" = art ]; then
+            git add -- docs/art_manifest.json docs/art_sheet_preview.png docs/art_qa_report.md
+            git add -f -- assets/sprites/
+          else
+            git add -A
+          fi
           if git diff --staged --quiet; then
             echo "Aucun changement à sauvegarder."
             exit 0
           fi
           git commit -m "Rapport automatique du Studio IA"
-          for i in 1 2 3; do
-            git fetch origin main
-            if git rebase -X theirs origin/main && git push origin HEAD:main; then
-              exit 0
-            fi
-            git rebase --abort || true
-            sleep 3
-          done
-          exit 1
+          git push origin HEAD:main
