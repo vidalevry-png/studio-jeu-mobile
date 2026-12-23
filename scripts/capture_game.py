@@ -24,6 +24,17 @@ def start_server():
     return server
 
 
+def open_and_enter_game(page, url, wait_sec=1.8):
+    page.goto(url, wait_until="networkidle", timeout=20000)
+    time.sleep(wait_sec)
+    scene_name = page.evaluate("() => window.__SURGE_SCENE__ || null")
+    if scene_name != "GameScene":
+        page.mouse.click(195, 655)
+        time.sleep(1.5)
+        scene_name = page.evaluate("() => window.__SURGE_SCENE__ || 'unknown'")
+    return scene_name
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -34,7 +45,14 @@ def main():
 
     server = start_server()
     errors = []
-    telemetry = {"fps_estimate": None, "canvas": None, "scene": None, "error_count": 0}
+    telemetry = {
+        "fps_estimate": None,
+        "canvas": None,
+        "scene": None,
+        "malus_scene": None,
+        "has_surge_config": False,
+        "error_count": 0,
+    }
 
     try:
         with sync_playwright() as p:
@@ -54,34 +72,25 @@ def main():
                 else None,
             )
 
-            # 1. Capture de l'écran titre normal
+            # 1. Écran titre normal
             page.goto(
-                f"http://127.0.0.1:{PORT}/index.html",
+                f"[http://127.0.0.1](http://127.0.0.1):{PORT}/index.html",
                 wait_until="networkidle",
                 timeout=20000,
             )
-            time.sleep(2.0)
+            time.sleep(1.8)
             page.screenshot(path=os.path.join(OUT_DIR, "01_title.png"))
 
-            # 2. Ouverture en mode QA (?qa=1) : doit lancer directement GameScene
-            page.goto(
-                f"http://127.0.0.1:{PORT}/index.html?qa=1",
-                wait_until="networkidle",
-                timeout=20000,
+            # 2. Grille gameplay showcase (?qa=1)
+            telemetry["scene"] = open_and_enter_game(
+                page, f"[http://127.0.0.1](http://127.0.0.1):{PORT}/index.html?qa=1", wait_sec=1.8
             )
-            time.sleep(2.2)
-
-            # Secours : clique le bouton JOUER (y=655) uniquement si encore sur l'écran titre
-            scene_name = page.evaluate("() => window.__SURGE_SCENE__ || null")
-            if scene_name != "GameScene":
-                page.mouse.click(195, 655)
-                time.sleep(1.8)
-                scene_name = page.evaluate("() => window.__SURGE_SCENE__ || 'unknown'")
-
-            telemetry["scene"] = scene_name
+            telemetry["has_surge_config"] = page.evaluate(
+                "() => typeof window.SURGE_CONFIG === 'object' && window.SURGE_CONFIG !== null"
+            )
             page.screenshot(path=curr_gp)
 
-            # 3. Télémétrie canvas + FPS réel
+            # 3. Télémétrie canvas + FPS estimé
             telemetry["canvas"] = page.evaluate(
                 """() => {
                     const c = document.querySelector('canvas');
@@ -111,7 +120,7 @@ def main():
                 })"""
             )
 
-            # 4. Glissé de doigt sur la grille en jeu
+            # 4. Glissé de doigt en action
             page.mouse.move(110, 520)
             page.mouse.down()
             page.mouse.move(175, 520, steps=6)
@@ -119,7 +128,13 @@ def main():
             time.sleep(0.25)
             page.screenshot(path=os.path.join(OUT_DIR, "03_action.png"))
             page.mouse.up()
-            time.sleep(0.4)
+            time.sleep(0.3)
+
+            # 5. État malus actif (?qa=malus)
+            telemetry["malus_scene"] = open_and_enter_game(
+                page, f"[http://127.0.0.1](http://127.0.0.1):{PORT}/index.html?qa=malus", wait_sec=1.0
+            )
+            page.screenshot(path=os.path.join(OUT_DIR, "04_malus.png"))
 
             browser.close()
     except Exception as e:
@@ -136,6 +151,7 @@ def main():
 
     print(
         f"Captures terminées (scene={telemetry['scene']}, "
+        f"malus={telemetry['malus_scene']}, cfg={telemetry['has_surge_config']}, "
         f"FPS={telemetry['fps_estimate']}, erreurs={len(errors)})."
     )
 
