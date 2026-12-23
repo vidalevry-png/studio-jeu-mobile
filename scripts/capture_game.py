@@ -9,6 +9,9 @@ from playwright.sync_api import sync_playwright
 
 OUT_DIR = "docs/screenshots"
 PORT = 8765
+SCHEME = "http"
+HOST = "127.0.0.1"
+BASE_URL = f"{SCHEME}://{HOST}:{PORT}"
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -18,18 +21,30 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 def start_server():
     handler = partial(QuietHandler, directory=".")
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), handler)
+    server = ThreadingHTTPServer((HOST, PORT), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     return server
 
 
 def open_and_enter_game(page, url, wait_sec=1.8):
-    page.goto(url, wait_until="networkidle", timeout=20000)
+    page.goto(url, wait_until="domcontentloaded", timeout=20000)
+    page.wait_for_selector("canvas", state="visible", timeout=10000)
     time.sleep(wait_sec)
     scene_name = page.evaluate("() => window.__SURGE_SCENE__ || null")
     if scene_name != "GameScene":
-        page.mouse.click(195, 655)
+        box = page.evaluate(
+            """() => {
+                const c = document.querySelector('canvas');
+                if (!c) return null;
+                const r = c.getBoundingClientRect();
+                return { x: r.left + r.width / 2, y: r.top + r.height * 0.775 };
+            }"""
+        )
+        if box:
+            page.mouse.click(box["x"], box["y"])
+        else:
+            page.mouse.click(195, 655)
         time.sleep(1.5)
         scene_name = page.evaluate("() => window.__SURGE_SCENE__ || 'unknown'")
     return scene_name
@@ -46,11 +61,14 @@ def main():
     server = start_server()
     errors = []
     telemetry = {
+        "capture_ok": False,
         "fps_estimate": None,
         "canvas": None,
+        "short_canvas": None,
         "scene": None,
         "malus_scene": None,
         "has_surge_config": False,
+        "surge_config_version": None,
         "error_count": 0,
     }
 
@@ -73,21 +91,23 @@ def main():
             )
 
             # 1. Écran titre normal
-            page.goto(
-                f"[http://127.0.0.1](http://127.0.0.1):{PORT}/index.html",
-                wait_until="networkidle",
-                timeout=20000,
-            )
+            page.goto(f"{BASE_URL}/index.html", wait_until="domcontentloaded", timeout=20000)
+            page.wait_for_selector("canvas", state="visible", timeout=10000)
             time.sleep(1.8)
             page.screenshot(path=os.path.join(OUT_DIR, "01_title.png"))
 
             # 2. Grille gameplay showcase (?qa=1)
             telemetry["scene"] = open_and_enter_game(
-                page, f"[http://127.0.0.1](http://127.0.0.1):{PORT}/index.html?qa=1", wait_sec=1.8
+                page, f"{BASE_URL}/index.html?qa=1", wait_sec=1.8
             )
-            telemetry["has_surge_config"] = page.evaluate(
-                "() => typeof window.SURGE_CONFIG === 'object' && window.SURGE_CONFIG !== null"
+            cfg_info = page.evaluate(
+                """() => {
+                    const ok = typeof window.SURGE_CONFIG === 'object' && window.SURGE_CONFIG !== null;
+                    return { ok, version: ok ? (window.SURGE_CONFIG.version || null) : null };
+                }"""
             )
+            telemetry["has_surge_config"] = cfg_info["ok"]
+            telemetry["surge_config_version"] = cfg_info["version"]
             page.screenshot(path=curr_gp)
 
             # 3. Télémétrie canvas + FPS estimé
@@ -132,11 +152,38 @@ def main():
 
             # 5. État malus actif (?qa=malus)
             telemetry["malus_scene"] = open_and_enter_game(
-                page, f"[http://127.0.0.1](http://127.0.0.1):{PORT}/index.html?qa=malus", wait_sec=1.0
+                page, f"{BASE_URL}/index.html?qa=malus", wait_sec=1.0
             )
             page.screenshot(path=os.path.join(OUT_DIR, "04_malus.png"))
+            context.close()
+
+            # 6. Viewport court (390x700) façon Chrome Android avec barres navigateur
+            short_ctx = browser.new_context(
+                viewport={"width": 390, "height": 700},
+                device_scale_factor=2,
+                is_mobile=True,
+                has_touch=True,
+            )
+            short_page = short_ctx.new_page()
+            open_and_enter_game(short_page, f"{BASE_URL}/index.html?qa=1", wait_sec=1.5)
+            telemetry["short_canvas"] = short_page.evaluate(
+                """() => {
+                    const c = document.querySelector('canvas');
+                    if (!c) return null;
+                    const r = c.getBoundingClientRect();
+                    return {
+                        width: Math.round(r.width),
+                        height: Math.round(r.height),
+                        bottom: Math.round(r.bottom),
+                        viewportH: window.innerHeight
+                    };
+                }"""
+            )
+            short_page.screenshot(path=os.path.join(OUT_DIR, "05_short_390x700.png"))
+            short_ctx.close()
 
             browser.close()
+            telemetry["capture_ok"] = True
     except Exception as e:
         errors.append(f"CAPTURE_EXCEPTION: {e}")
     finally:
@@ -150,7 +197,7 @@ def main():
         f.write("\n".join(errors) if errors else "Aucune erreur console détectée.")
 
     print(
-        f"Captures terminées (scene={telemetry['scene']}, "
+        f"Captures (ok={telemetry['capture_ok']}, scene={telemetry['scene']}, "
         f"malus={telemetry['malus_scene']}, cfg={telemetry['has_surge_config']}, "
         f"FPS={telemetry['fps_estimate']}, erreurs={len(errors)})."
     )
