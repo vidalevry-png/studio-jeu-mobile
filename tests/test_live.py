@@ -54,11 +54,11 @@ class PilotContract(unittest.TestCase):
 
     def test_only_known_history(self):
         rows = [dict(id=i, status="completed", run_attempt=1, path=".github/workflows/"+path)
-                for i,path in [(51269949166,"studio.yml"),(51319568111,"surge-pilot.yml"),(51320529748,"surge-pilot.yml"),(51321602143,"surge-pilot.yml")]]
-        live.check_history(dict(total_count=4, workflow_runs=rows), 9)
+                for i,path in [(51269949166,"studio.yml"),(51319568111,"surge-pilot.yml"),(51320529748,"surge-pilot.yml"),(51321602143,"surge-pilot.yml"),(51322711211,"surge-pilot.yml")]]
+        live.check_history(dict(total_count=5, workflow_runs=rows), 9)
         rows[0]["run_attempt"] = 2
         with self.assertRaises(Blocked):
-            live.check_history(dict(total_count=4, workflow_runs=rows), 9)
+            live.check_history(dict(total_count=5, workflow_runs=rows), 9)
 
     def test_retry_preserves_first_holds_and_refuses_replay(self):
         plan, held = live.estimate_plan(fixture.DAY, 1000000, 2000)

@@ -86,7 +86,7 @@ def check_history(payload, current):
             require(r["status"] == "completed" and r["run_attempt"] == 1)
             seen.add(r["id"])
     # Known cycle, preflight failure and both attempts with unresolved holds.
-    require(seen == {51269949166, 51319568111, 51320529748, 51321602143})
+    require(seen == {51269949166, 51319568111, 51320529748, 51321602143, 51322711211})
 
 
 def preflight():

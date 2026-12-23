@@ -1,1 +1,1 @@
-V4 FREIN - one OpenAI patch call only, no automatic retry
+04.2 contextual bonus guide, design + patch + review, only test branch after QA
