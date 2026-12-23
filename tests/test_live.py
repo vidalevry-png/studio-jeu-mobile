@@ -72,3 +72,45 @@ class PilotContract(unittest.TestCase):
         with self.assertRaises(subprocess.CalledProcessError):
             live.start_once(self.store.directory, fixture.DAY)
         self.assertEqual(store.read()[0],head)
+
+
+class DiagnosticTests(unittest.TestCase):
+    def test_rate_limit_has_provider_and_status_no_body_or_key(self):
+        from contextlib import redirect_stdout
+        import io
+        out = io.StringIO()
+        with patch.object(live.http.client, "HTTPSConnection") as factory:
+            response = factory.return_value.getresponse.return_value
+            response.status = 429
+            response.read.return_value = b"private body"
+            with redirect_stdout(out), self.assertRaises(Blocked), live.trace("patch", "openai"):
+                live.request("api.openai.com", "/v1/responses", {"Authorization":"private key"}, b"private prompt")
+            response.read.assert_not_called()
+        self.assertIn('"http_status":429', out.getvalue())
+        self.assertIn('"step":"patch","provider":"openai","status":"failed"', out.getvalue())
+        self.assertNotIn("private", out.getvalue())
+
+    def test_timeout_does_not_log_error_message(self):
+        import io
+        from contextlib import redirect_stdout
+        out = io.StringIO()
+        with redirect_stdout(out), self.assertRaises(TimeoutError), live.trace("review","claude"):
+            raise TimeoutError("sensitive upstream message")
+        self.assertIn('"error":"TimeoutError"', out.getvalue())
+        self.assertNotIn("sensitive", out.getvalue())
+
+    def test_label_length_without_contents(self):
+        import io
+        from contextlib import redirect_stdout
+        out = io.StringIO()
+        with redirect_stdout(out), self.assertRaises(Blocked):
+            live.make_patch(repr(live.LABELS),json.dumps(["3 FREIN","STOP","OK","private"*20]))
+        self.assertIn("label_3_length", out.getvalue())
+        self.assertNotIn("private", out.getvalue())
+
+    def test_fenced_json_and_non_cascading_changes(self):
+        data = json.dumps(["3 FREIN","Tape dans cette zone","OK","Tape ici"])
+        diff = live.make_patch(repr(live.LABELS), "```json\n"+data+"\n```")
+        self.assertIn("'3 FREIN', 'Tape dans cette zone', 'OK', 'Tape ici'",diff)
+        with self.assertRaises(json.JSONDecodeError):
+            live.make_patch(repr(live.LABELS), data + " extra")
