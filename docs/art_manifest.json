@@ -11,9 +11,9 @@
       "short_goal": "Crâne en flammes Street-Pop corail/orange (#FF4F38/#FF8826), encre noire épaisse, lisible à 48 px",
       "prompt": "Stylized cel-shaded street-pop comic game piece: a cheeky bold cartoon SKULL engulfed inside dynamic coral-red (#FF4F38) and fiery orange (#FF8826) flames. Cream-white bone skull with fierce expressive dark eye sockets and grin (not gory, playful arcade graffiti vibe). Thick crisp black ink outline (#0D0D12), flat vibrant colors with hard 2-tone cel shading, sharp white comic specular slash on top-left. Compact chunky silhouette filling the frame evenly for 48px readability.",
       "locked": false,
-      "attempts": 0,
-      "last_score": null,
-      "last_critique": ""
+      "attempts": 1,
+      "last_score": 8.1,
+      "last_critique": "Agrandir le crâne crème de 15 %, simplifier les dents et les fissures, puis épaissir le contour extérieur #0D0D12 pour conserver toute la férocité du visage à 48 px."
     },
     {
       "id": "tile_c2",
@@ -24,9 +24,9 @@
       "short_goal": "Éclair électrique Street-Pop bleu (#2B7FFF/#00E0FF), zigzag épais comic, lisible à 48 px",
       "prompt": "Stylized cel-shaded street-pop comic game piece: a chunky dynamic zig-zag ELECTRIC LIGHTNING BOLT icon in vibrant electric blue (#2B7FFF) with bright cyan (#00E0FF) cel-shaded inner facet and crisp white specular slash, tiny sharp comic spark ticks hugging close to the bolt. Thick crisp black ink outline (#0D0D12), flat vibrant colors with hard 2-tone cel shading, centered compact silhouette ultra-readable at 48px.",
       "locked": false,
-      "attempts": 0,
-      "last_score": null,
-      "last_critique": ""
+      "attempts": 1,
+      "last_score": 7.8,
+      "last_critique": "Élargir le corps du zigzag de 20 %, supprimer les petits éclats périphériques parasites et renforcer le slash spéculaire blanc ainsi que le détourage noir pour obtenir une masse électrique plus percutante."
     },
     {
       "id": "tile_c3",
@@ -36,10 +36,10 @@
       "pad_ratio": 0.04,
       "short_goal": "Étoile narquoise Street-Pop lime (#B8FF2E), visage punk souriant, encre noire épaisse, lisible à 48 px",
       "prompt": "Stylized cel-shaded street-pop comic game piece: a plump edgy 5-pointed cartoon STAR in vivid solar lime-green (#B8FF2E) with an expressive cheeky smirking punk face (angled sharp eyebrows, mischievous wide grin with dark ink teeth lines). Thick crisp black ink outline (#0D0D12), darker olive-lime cel-shaded lower shadow facet, crisp white comic specular highlight on top-left point. Compact bold silhouette ultra-readable at 48px.",
-      "locked": false,
-      "attempts": 0,
-      "last_score": null,
-      "last_critique": ""
+      "locked": true,
+      "attempts": 1,
+      "last_score": 9.0,
+      "last_critique": "Conserver cette excellente expression narquoise et cette silhouette immédiatement identifiable, mais épaissir légèrement le contour extérieur et simplifier les petits traits des joues pour garantir la netteté à 48 px."
     },
     {
       "id": "tile_c4",
@@ -49,10 +49,10 @@
       "pad_ratio": 0.04,
       "short_goal": "Couronne-œil dégoulinante Street-Pop violette (#A855F7/#C026D3), silhouette royale punk, lisible à 48 px",
       "prompt": "Stylized cel-shaded street-pop comic game piece: a chunky rebellious street-graffiti 3-pointed CROWN with thick paint-drip base in vibrant plasma violet (#A855F7) and bright magenta-purple (#C026D3) inner shade, featuring a crisp stylized white cartoon EYE with dark purple pupil centered cleanly on the crown front. Thick crisp black ink outline (#0D0D12), flat vibrant colors with hard 2-tone cel shading and sharp white specular glint. Ultra-readable at 48px.",
-      "locked": false,
-      "attempts": 0,
-      "last_score": null,
-      "last_critique": ""
+      "locked": true,
+      "attempts": 1,
+      "last_score": 8.5,
+      "last_critique": "Agrandir l'œil central de 15 %, épaissir les coulures et privilégier davantage le violet #A855F7 dans les aplats pour renforcer la présence royale et éviter une dominante magenta excessive."
     },
     {
       "id": "overlay_lock_intact",
@@ -63,9 +63,9 @@
       "short_goal": "Cage/verrou acier riveté cel-shaded avec 2 pastilles LED bleues allumées, centre transparent",
       "prompt": "Cel-shaded street-pop comic square industrial steel LOCK FRAME OVERLAY ONLY. Hollow fully transparent center window so the colored game piece underneath stays clearly visible. Heavy dark gunmetal steel riveted frame corners and chunky top padlock arch with thick black ink outlines (#0D0D12). MUST feature TWO bright glowing cyan-blue (#00E0FF) circular LED indicator dots side by side at the bottom edge clearly representing 2 durability hits remaining.",
       "locked": false,
-      "attempts": 0,
-      "last_score": null,
-      "last_critique": ""
+      "attempts": 1,
+      "last_score": 7.9,
+      "last_critique": "Simplifier les rivets et les facettes métalliques, agrandir les deux LED cyan distinctes et garantir un centre intégralement transparent sans aucun pixel de la pièce sous-jacente dans le fichier exporté."
     },
     {
       "id": "overlay_lock_fissured",
@@ -76,9 +76,9 @@
       "short_goal": "Verrou fissuré cel-shaded : acier cassé, brèches orange #FF9900, 1 seule LED orange allumée, centre transparent",
       "prompt": "Cel-shaded street-pop comic square CRACKED industrial steel LOCK FRAME OVERLAY ONLY. Hollow fully transparent center window so the colored game piece underneath stays clearly visible. Broken bent gunmetal steel corners splitting apart with jagged glowing incandescent orange (#FF9900) cracks and bold comic spark triangles, thick black ink outlines (#0D0D12). At the bottom edge: ONE glowing orange (#FF9900) LED dot lit and one dark broken/empty socket clearly representing 1 hit left.",
       "locked": false,
-      "attempts": 0,
-      "last_score": null,
-      "last_critique": ""
+      "attempts": 1,
+      "last_score": 7.6,
+      "last_critique": "Transformer les nombreuses petites fissures en trois grandes ruptures asymétriques orange incandescent #FF9900, agrandir l'unique LED orange et préserver un centre réellement transparent pour rendre l'état endommagé évident à 48 px."
     },
     {
       "id": "overlay_freeze",
@@ -89,9 +89,9 @@
       "short_goal": "Coque de glace comic cel-shaded cyan #5CE1E6 translucide, silhouette très distincte du cadenas",
       "prompt": "Cel-shaded street-pop comic translucent ICE CRYSTAL SHELL OVERLAY ONLY. Jagged sharp cyan (#5CE1E6) comic frost spikes and icy crystalline corners framing a mostly translucent center so the tile underneath remains clearly visible. Crisp white angular reflection streaks and bold dark-teal ink outline (#0B2233). Must look unmistakably like frozen comic ice, completely different silhouette from a metal padlock.",
       "locked": false,
-      "attempts": 0,
-      "last_score": null,
-      "last_critique": ""
+      "attempts": 1,
+      "last_score": 7.7,
+      "last_critique": "Réduire de moitié les facettes internes, construire cinq à sept gros éclats cyan translucides aux pointes asymétriques et dégager davantage le centre pour éviter le bruit visuel autour du visage de la pièce."
     },
     {
       "id": "node_panic",
@@ -102,9 +102,9 @@
       "short_goal": "PANIC NODE : étoile supernova bombe or liquide #FFD600 explosive cel-shaded",
       "prompt": "Stylized cel-shaded street-pop comic rare power tile: an explosive golden 8-point SUPERNOVA STARBURST core in vivid liquid gold (#FFD600) with warm orange-red inner comic shade, blazing hot white center diamond and fierce comic excitement energy. Thick crisp black ink outline (#0D0D12), high contrast so it instantly screams emergency savior bomb at 48px.",
       "locked": false,
-      "attempts": 0,
-      "last_score": null,
-      "last_critique": ""
+      "attempts": 1,
+      "last_score": 6.3,
+      "last_critique": "Remplacer la rosace géométrique trop régulière par une bombe supernova asymétrique à noyau expressif, grosses projections d'or liquide #FFD600, ombres orange franches et contour noir massif afin de la distinguer immédiatement de C3."
     },
     {
       "id": "node_overcharge",
