@@ -68,13 +68,15 @@ def main():
                 has_touch=True,
             )
             page = context.new_page()
+            # Chrome requests this optional icon on every navigation.
+            page.route(f"http://127.0.0.1:{PORT}/favicon.ico", lambda route: route.fulfill(status=204))
             if os.getenv("PHASER_JS"):
                 page.route("**/phaser.min.js", lambda route: route.fulfill(
                     path=os.environ["PHASER_JS"], content_type="application/javascript"))
             page.on("pageerror", lambda err: errors.append(f"PAGEERROR: {err}"))
             page.on(
                 "console",
-                lambda msg: errors.append(f"CONSOLE {msg.type}: {msg.text}")
+                lambda msg: errors.append(f"CONSOLE {msg.type} {msg.location.get('url')}: {msg.text}")
                 if msg.type == "error"
                 else None,
             )
