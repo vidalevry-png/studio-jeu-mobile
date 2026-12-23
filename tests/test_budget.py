@@ -31,7 +31,9 @@ class Budget(unittest.TestCase):
         blob = g("hash-object", "-w", "--stdin",
                  data='{"version":1,"entries":{},"frozen":false}')
         tree = g("mktree", data=f"100644 blob {blob}\tledger.json\n")
-        g("push", "origin", g("commit-tree", tree, "-m", "fixture") + ":" + REF)
+        self.anchor = g("commit-tree", tree, "-m", "fixture")
+        g("push", "origin", self.anchor + ":" + REF)
+        g("update-ref", "refs/surge/verified", self.anchor)
 
     def writer(self, name):
         directory = self.root / name
@@ -41,6 +43,9 @@ class Budget(unittest.TestCase):
         store.git("config", "user.email", "test@example.invalid")
         store.git("config", "user.name", "Offline")
         store.git("remote", "add", "origin", str(self.remote))
+        if hasattr(self, "anchor"):
+            store.git("fetch", "origin", REF)
+            store.git("update-ref", "refs/surge/verified", self.anchor)
         return store
 
     def test_isolation_and_atomicity(self):
@@ -244,3 +249,59 @@ class StudioCycle(unittest.TestCase):
         self.items["patch"] = replace(self.items["patch"], result="<html></html>")
         with self.assertRaises(Blocked):
             self.run_cycle(lambda _: self.fail("unexpected QA"))
+
+
+class LedgerRecovery(unittest.TestCase):
+    setUp = Budget.setUp
+    writer = Budget.writer
+
+    def test_restart_after_remote_rollback(self):
+        old = self.store.read()[0]
+        reserve(self.store, "manual", [Q]*5, today)
+        self.store.git("push", "--force", "origin", old + ":" + REF)
+        with self.assertRaises(Blocked):
+            reserve(GitLedger(self.store.directory), "auto", [Q], today)
+
+    def test_forward_commit_erasing_spend(self):
+        reserve(self.store, "manual", [C]*5, today)
+        head, state = self.store.read()
+        state["entries"].clear()
+        other = self.writer("other")
+        other.read()
+        other.commit(head, state)
+        with self.assertRaises(Blocked):
+            self.store.read()
+
+    def test_settled_amount_cannot_be_reduced(self):
+        reserve(self.store, "manual", [C], today)
+        reconcile(self.store, "manual:claude", lambda *_: 900000, today)
+        head, state = self.store.read()
+        state["entries"]["manual:claude"]["actual"] = 1
+        other = self.writer("other")
+        other.read()
+        other.commit(head, state)
+        with self.assertRaises(Blocked):
+            self.store.read()
+
+    def test_new_runner_needs_trusted_reference(self):
+        untrusted = self.writer("blank")
+        untrusted.git("update-ref", "-d", "refs/surge/verified")
+        with self.assertRaises(Blocked):
+            untrusted.read()
+
+    def test_settlement_must_be_confirmed(self):
+        reserve(self.store, "manual", [C], today)
+        self.store.commit = lambda *_: None
+        with self.assertRaises(Blocked):
+            reconcile(self.store, "manual:claude", lambda *_: 100000, today)
+        self.assertEqual(totals(self.store.read()[1]["entries"], DAY)["claude"], 1000000)
+
+    def test_hidden_freeze_blocks_new_reader(self):
+        head, state = self.store.read()
+        state["frozen"] = True
+        self.store.commit(head, state)
+        frozen = self.store.git("ls-remote", "origin", REF).split()[0]
+        state["frozen"] = False
+        self.store.commit(frozen, state)
+        with self.assertRaises(Blocked):
+            self.writer("restart").read()

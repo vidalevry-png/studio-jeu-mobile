@@ -57,6 +57,10 @@ class Quote:
         return self.attempts * ((numerator + 10**10 - 1) // 10**10)
 
 
+# Provision independently from a trusted source, never from the current remote tip.
+PIN = "refs/surge/verified"
+
+
 class GitLedger:
     """One linear history, outside the checkout. Never bootstrap a missing ledger."""
     def __init__(self, directory):
@@ -67,13 +71,42 @@ class GitLedger:
                               capture_output=True, text=True, timeout=30,
                               check=True).stdout.strip()
 
+    def snapshot(self, oid):
+        state = json.loads(self.git("show", oid + ":ledger.json"))
+        require(state.keys() == {"version", "entries", "frozen"})
+        require(type(state["version"]) is int and state["version"] == 1)
+        require(state["frozen"] is False and type(state["entries"]) is dict)
+        totals(state["entries"], "9999-12-31")
+        return state
+
     def read(self):
+        # Each runner needs its own checkout. A fresh runner must receive
+        # a trusted checkpoint, not silently accept an empty or restored ledger.
+        try:
+            pin = self.git("rev-parse", "--verify", PIN)
+        except subprocess.CalledProcessError as exc:
+            raise Blocked("Trusted ledger checkpoint missing") from exc
+        require(re.fullmatch(r"[a-f0-9]{40}", pin))
         self.git("fetch", "--no-tags", "origin", REF)
         head = self.git("rev-parse", "FETCH_HEAD")
-        state = json.loads(self.git("show", head + ":ledger.json"))
-        require(state.keys() == {"version", "entries", "frozen"})
-        require(state["version"] == 1 and state["frozen"] is False)
-        require(type(state["entries"]) is dict)
+        state = self.snapshot(pin)
+        previous = pin
+        for oid in self.git("rev-list", "--reverse", pin + ".." + head).splitlines():
+            require(self.git("show", "-s", "--format=%P", oid) == previous)
+            following = self.snapshot(oid)
+            before, after = state["entries"], following["entries"]
+            require(before.keys() <= after.keys())
+            for key, row in before.items():
+                current = after[key]
+                if row["actual"] is None:
+                    require(dict(current, actual=None) == row)
+                else:
+                    require(current == row)
+            require(all(after[k]["actual"] is None for k in after.keys() - before.keys()))
+            previous, state = oid, following
+        require(previous == head)
+        if head != pin:
+            self.git("update-ref", PIN, head, pin)
         return head, state
 
     def commit(self, parent, state):
@@ -157,6 +190,8 @@ def reconcile(store, key, verify, clock=now_paris):
     require(day_at(clock) == day)
     row["actual"] = actual
     store.commit(head, state)
+    _, confirmed = store.read()
+    require(confirmed["entries"].get(key) == row)
 
 
 def require_live_budget():
