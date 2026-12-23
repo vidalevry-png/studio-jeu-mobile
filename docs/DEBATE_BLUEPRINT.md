@@ -1,207 +1,226 @@
-# SURGE — Blueprint Stratégie & Rythme (Cycle #38, 2026-12-23 19:02)
+# SURGE — Blueprint Stratégie & Rythme (Cycle #40, 2026-12-23 20:02)
 
-*(Round 1 : `gpt-6.3-astra` | Round 2 : `claude-opus-5-6` [87873 in / 10245 out] | Round 3 : `gpt-6.3-astra`)*
+*(Round 1 : `gpt-6.3-astra` | Round 2 : `claude-opus-5-6` [92100 in / 11585 out] | Round 3 : `gpt-6.3-astra`)*
 
-## Deux décisions fondateur — Nicolas
+# SLAM 2.0 — Blueprint final V3
+### Cycle 40 · Arbitrage Astra
 
-1. **Autoriser SLAM comme candidat principal à la succession de la V3**, y compris la suppression du tracé et du Vortex. DOMINO et ALL-IN restent ses challengers.
-2. **Maintenir le gel du Lot 2 et conditionner toute poursuite à une amélioration mesurable de la relance volontaire.** Pas de compensation par de nouveaux pouvoirs, récompenses ou contenus.
+**Je tranche pour HORIZON : montrer le coup suivant avant de jouer le coup actuel.**
 
-# SURGE — Blueprint final V3 · Cycle #38
+Son principal défaut : ajouter une information à regarder sans garantir que le joueur saura l'exploiter. Son avantage décisif : transformer une cascade heureuse en cascade préméditée, sans ajouter un seul geste.
 
-**Statut : arbitrage créatif.** Aucun changement du jeu, de sa configuration ou de ses assets. Toutes les valeurs et interventions ci-dessous sont hypothétiques.
+Je donne raison à Claude sur la priorité stratégique. Je conserve RICOCHET comme piste concurrente, pas comme fonctionnalité cumulative.
+
+---
 
 ## 1. Diagnostic racine validé
 
-- Le rendement par pièce favorise les petits Vortex répétés plutôt que les constructions ambitieuses.
-- Une réussite rapporte des points mais prépare rarement une réussite supérieure.
-- La poussée impose parfois une attente ou détruit une intention tactile.
-- NEXT informe davantage qu’il ne permet d’agir. APPEL accélère sans renouveler suffisamment la décision.
-- L’ennui de Nicolas est établi. Son origine exacte reste à départager entre geste, profondeur et rythme.
+D'après l'analyse de SlamScene rapportée au Round 2, sans nouvelle vérification indépendante du dépôt :
 
-**Arbitrage : Claude gagne sur la rupture mécanique.** Rien ne justifie de protéger le tracé avant d’avoir démontré sa supériorité face à un autre geste.
+- **Entrée en jeu punitive.** Le joueur peut subir sa première injection avant d'avoir compris son pouvoir.
+- **Profondeur invisible.** Deux placements visuellement équivalents peuvent produire des scores radicalement différents.
+- **Anticipation limitée.** Les prochaines rangées existent déjà, mais le joueur ne les connaît pas.
+- **Pression contournable.** L'oscillation du pouce permet de renouveler indéfiniment le temps disponible.
+- **Cascades insuffisamment explicatives.** Les vagues de 180 ms privilégient potentiellement l'énergie au détriment de la compréhension.
 
-## 2. Quatre piliers stratégiques
+**Diagnostic central : SLAM possède probablement davantage de stratégie que le joueur ne peut actuellement en percevoir.**
 
-| Pilier | Exigence |
-|---|---|
-| Satisfaction immédiate | Premier geste utile, conséquence spectaculaire rapidement accessible. |
-| Maîtrise causale | Pouvoir expliquer pourquoi une combinaison a fonctionné. |
-| Pression maîtrisable | Un danger annoncé doit permettre une réponse. |
-| Revanche identifiable | Après la partie, pouvoir désigner un meilleur coup possible. |
-
-**Je coupe :** APPEL, or, obstacles spéciaux, pouvoirs, séries purement décoratives, événements aléatoires et progression permanente pendant les prototypes.
-
-SWITCH disparaît comme jeu autonome. Je conserve son principe de transformation annoncée pour une expérience isolée.
+C'est une hypothèse de design, pas encore une conclusion comportementale.
 
 ---
 
-## 3. Les trois fiches comparables
+## 2. Les quatre piliers retenus
 
-### A — SLAM · Transformer la poussée en arme
-
-**Favori — Promesse : « Encore une rangée, je peux retourner la partie. »**
-
-**Geste :** glisser NEXT horizontalement, lâcher pour injecter. Six positions circulaires.
-
-**Règles :** tout groupe orthogonal d’au moins trois pièces identiques comprenant une pièce injectée disparaît. Après gravité, seuls les groupes comprenant une pièce tombée peuvent prolonger la cascade.
-
-Le premier impact est prévisualisé, jamais les suivants. Sans intervention, injection à l’échéance. Débordement vérifié après résolution.
-
-**Conserve :** grille, couleurs, gravité, graine, 30 rangées.  
-**Supprime :** tracé et Vortex.
-
-| Temps | Simulation hypothétique |
+| Pilier | Décision |
 |---|---|
-| 0–3 s | Glissement d’un cran. Trois rouges entourés de blanc. Lâcher : impact, puis quatre bleus tombent et explosent. |
-| 3–10 s | Choisir entre quatre destructions visibles et trois susceptibles de préparer une cascade. |
-| 10–20 s | Mauvais calage : six pièces entrent sans destruction. La hauteur augmente, mais NEXT permet une récupération. |
-| 20–30 s | Le joueur sacrifie un petit nettoyage pour réunir deux groupes. Réussite ou regret immédiatement identifiable. |
+| Un pouce | Glisser horizontalement, lâcher, regarder. |
+| Deux coups d'avance | NEXT actif + rangée suivante visible. |
+| Physique intelligible | Chaque destruction doit expliquer la suivante. |
+| Pression honnête | Temps limité, danger identifiable, aucune échappatoire artificielle. |
 
-**Même grille — V vert, B bleu, R rouge :**
+### Ce que je coupe
 
-| | 1 | 2 | 3 | 4 | 5 | 6 |
+- ❌ Seconde grille et colonne de réserve.
+- ❌ Gravité latérale dans cette version.
+- ❌ Échange automatique RELAIS.
+- ❌ Nouveaux bonus, malus, monnaies et pouvoirs.
+- ❌ Prédiction complète du score : elle transformerait le jeu en recherche du meilleur chiffre.
+- ❌ Retour au Vortex.
+
+### Arbitrage des trois pistes sur une grille commune
+
+État pédagogique théorique, deux rangées après injection, avant destruction. B = bleu, R = rouge, V = vert.
+
+| | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| Haut | V | B | V | R | V | R |
-| Bas | B | R | B | V | B | R |
-| NEXT | R | B | R | V | B | R |
+| Terrain | B | R | R | B | V | R |
+| NEXT | B | R | B | V | R | V |
+| Après NEXT | R | B | V | V | B | R |
 
-- Débutant : injection directe, trois rouges détruits.
-- Expert : décalage à droite, trois rouges puis quatre bleus détruits.
+**① RICOCHET — Gravité temporaire**
 
-**Rejouer :** après défaite, corriger le calage fatal ; après victoire, nettoyer davantage avec les mêmes arrivées.
+Rebond annoncé à gauche, après destruction et avant chute. Déplacement simultané d'une case vers les espaces initialement libres, une seule fois.
 
-**Risque majeur :** le meilleur impact visible suffit presque toujours. SLAM deviendrait alors un comparateur de six positions.
+- Débutant, +3 crans : trois rouges disparaissent ; le bleu C4 glisse puis tombe, sans cascade.
+- Expert, 0 cran : le bleu supérieur C4 rejoint C3, celui du dessous passe de C3 à C2. La chute rassemble quatre bleus.
 
----
+**Rejouabilité :** découvrir les escaliers de destruction.  
+**Réserve :** des pièces éloignées bougent également, compliquant l'attribution du résultat.
 
-### B — DOMINO · Préparer la chute
+**② DUO — Deux plateaux communicants**
 
-**Promesse : « Cette cascade, c’est moi qui l’ai construite. »**
+Injection alternée, frontière perméable. Ajoutons un rouge en C7, soutenu par un vert.
 
-**Geste :** tracer et fermer un contour.
+- Débutant, 0 cran : destruction locale de trois rouges.
+- Expert, +1 cran : le rouge injecté en C6 rejoint les rouges C6–C7 ; deux trios disparaissent simultanément.
 
-**Règles :** destruction du Vortex puis gravité. Chaque alignement horizontal ou vertical de trois pièces minimum contenant une pièce tombée déclenche une nouvelle vague. Les chaînes simples nettoient sans déclencher de cascade.
+**Rejouabilité :** préparer des ponts entre les terrains.
 
-Aperçu des positions d’atterrissage avant validation. Tracé incomplet à l’échéance annulé plutôt que transformé de force.
-
-**Conserve :** tracé, Vortex, NEXT, gravité, poussée.  
-**Supprime :** autres bonus et obstacles.
-
-| Temps | Simulation hypothétique |
-|---|---|
-| 0–3 s | Fermeture du losange initial. Une silhouette bleue annonce sa future chute. Double destruction. |
-| 3–10 s | Petit contour rentable ou grand contour libérant une colonne ? |
-| 10–20 s | Mauvaise fermeture : aucune cascade. Une chaîne simple dégage la préparation suivante. |
-| 20–30 s | Le joueur reconnaît un alignement potentiel, prépare puis déclenche deux vagues. |
-
-**Même grille**, de haut en bas : `VBV / VRV / RVR / BRB`.
-
-- Débutant : relie trois rouges et nettoie.
-- Expert : ferme les quatre rouges autour du vert central. Le bleu supérieur tombe entre les deux bleus inférieurs.
-
-**Rejouer :** réussir la chute manquée ou construire une vague supplémentaire après victoire.
-
-**Risque majeur :** conserver précisément le geste qui ennuie Nicolas. DOMINO doit prouver que l’anticipation change réellement sa sensation.
-
----
-
-### C — ALL-IN · Sauver ses gains ou tout pousser
-
-**Promesse : « Je pouvais encaisser… mais le ×16 était là. »**
-
-**Geste :** toucher un groupe orthogonal ; bouton ENCAISSER sous la grille.
-
-**Règles :** points ordinaires définitivement acquis. Prime provisoire non cumulative aux paliers ×1, ×2, ×4, ×8, ×16. Groupes minimums respectifs : 3, 3, 4, 4, 5. Encaisser réinitialise la série ; poussée imminente perd la prime ; ×16 encaisse automatiquement.
-
-**Conserve :** grille, gravité, NEXT, poussée.  
-**Supprime :** tracé, Vortex et cascades automatiques.
-
-| Temps | Simulation hypothétique |
-|---|---|
-| 0–3 s | Deux groupes touchés. La prime passe visiblement à ×2. |
-| 3–10 s | ×4 disponible ; encaisser ou chercher quatre pièces avant la poussée ? |
-| 10–20 s | Prime perdue à ×8. Les points ordinaires restent acquis. Nouvelle tentative immédiate. |
-| 20–30 s | Conservation volontaire d’un groupe de cinq pour atteindre ×16. |
-
-**Même grille à ×4 :** `RRRRBV / VVVVVB`.
-
-- Débutant : encaisse.
-- Expert : détruit quatre rouges, conserve cinq verts pour ×16.
-
-**Rejouer :** réparer une gourmandise après défaite ; battre sa proportion de primes maximales après victoire.
-
-**Risque majeur :** encaisser ou continuer devient systématiquement optimal. Le barème proposé limite la multiplication exponentielle des gains accumulés, sans garantir l’équilibre.
-
----
-
-## 4. Signaux visuels et rythme
-
-Direction Street-Pop : aplats contrastés, contours épais, chiffres massifs. Lecture indépendante du son.
-
-| Signal | Information perceptible en une seconde |
-|---|---|
-| Contour blanc | Destruction certaine au prochain geste |
-| Silhouette translucide | Destination prévisible |
-| Bande supérieure hachurée | Danger de débordement |
-| NEXT et jauge décroissante | Arrivée et échéance |
-| Prime cerclée | Gain encore récupérable, non sécurisé |
-
-**Respiration :** résolution brève, horloge suspendue pendant les cascades, fenêtre élargie après cinq injections. Aucun temps mort imposé.
-
-**Expérience séparée — SWITCH-LAB :** avant une poussée annoncée, deux colonnes vont permuter. Une autre permutation est prévisualisée. Zéro touche conserve la première ; exactement trois touches sur la cible sélectionnent la seconde. Une, deux ou quatre touches et davantage maintiennent la première. Validation au lâcher ou à l’échéance. Trois pastilles matérialisent le comptage.
-
-La décision est **quelle permutation exploiter**, pas la réussite d’une animation. Variante exclue du premier comparatif.
-
-## 5. Économie indicative
-
-Plages candidates pour `game_config.json`, sans modification effective.
-
-| Paramètre | Départ proposé | Plage exploratoire |
+| Cases, px logiques | 390×700 | 390×844 |
 |---|---:|---:|
-| Points par pièce | 10 | 8–12 |
-| Rangées | 30 | 25–35 |
-| Délai SLAM | 3,5 s | 2,5–5 s |
-| Poussée DOMINO / ALL-IN | 7 s | 5–9 s |
-| Coefficient par vague | +1 | +0,5 à +1 |
-| Plafond cascade | ×4 | ×3–×5 |
-| Prime unitaire ALL-IN | 20 | 10–30 |
-| Durée d’une vague | 180 ms | 120–250 ms |
-| Respiration supplémentaire | 1 s | 0,5–2 s |
+| Unique | 51,4 | 62 |
+| Unique + réserve* | 44 | 53 |
+| DUO* | 24,9 | 30 |
 
-Aucune économie monétaire avant validation de la rétention intrinsèque.
+*Estimations du Round 2.*
 
-## 6. Plan d’implémentation conditionnel
+Le glissé relatif préserve gauchers et droitiers. Le problème est surtout visuel : regard partagé, pièces minuscules, pression diluée. Une réserve réversible serait plus confortable, mais introduirait une seconde mécanique.
 
-| Passe | Tâches strictes |
+**DUO rejeté sur mobile vertical.**
+
+**③ RELAIS — Reporter une pièce**
+
+Échange automatique entre C6 et la première pièce de la rangée suivante.
+
+- Débutant, +1 cran : rouge contre rouge, aucun bénéfice.
+- Expert, 0 cran : le vert C6 devient rouge, complète un second trio et rejoint la prochaine rangée.
+
+**Rejouabilité :** optimiser les sacrifices.  
+**Rejet :** l'échange imposé complique inutilement le placement.
+
+**HORIZON récupère la meilleure intuition de RELAIS : préparer demain sans modifier aujourd'hui.**
+
+---
+
+## 3. Règles exactes et signaux visuels
+
+### HORIZON
+
+- NEXT conserve ses six orientations cycliques.
+- Rangée suivante miniature, fixe, directement sous NEXT.
+- Elle ne tourne jamais pendant le glissé.
+- Après injection, elle remonte visuellement dans NEXT.
+- Disparition naturelle de l'aperçu avant la dernière injection.
+
+Sur la grille précédente, le débutant joue +1 cran pour son trio immédiat. L'expert conserve l'orientation initiale : au coup suivant, les verts disparaissent, les bleus C3 et C4 tombent et rejoignent C2 et C5. **Quatre bleus préparés deux coups auparavant.** Exemple théorique.
+
+### Comprendre sans texte ni son
+
+| Moment | Signal |
 |---|---|
-| **Balance — 0 token Claude** | Figer les graines communes ; vérifier les rendements ; comparer stratégies gloutonnes et anticipatrices ; sélectionner les valeurs initiales. |
-| **Dev 1 — SLAM** | Glissement cranté ; injection ; groupes ; gravité en vagues ; prévisualisation ; débordement. |
-| **Dev 2 — Challengers** | Cascade DOMINO ; aperçu de chute ; correction tactile ; groupes ALL-IN ; prime ; encaissement. |
-| **Dev 3 — Comparatif** | Sélection expérimentale ; graines identiques ; instrumentation ; reprise ; vérification Android ; rapport. |
+| 0–1 s | NEXT pulse horizontalement. |
+| 1–2 s | Pouce fantôme : déplacement d'un cran. |
+| 2–3 s | Groupe encadré, relâchement suggéré, retour initial. |
+| Impact | Flash local, pièces détruites distinctement. |
+| Chute | Trajectoires verticales visibles. |
+| Cascade | Multiplicateur grandissant, nouvelle couleur d'onde. |
+| Danger | Ligne de débordement et colonnes menacées. |
 
-SWITCH-LAB reste hors lots. Aucun développement autorisé à ce stade.
+**Bonus :** uniquement les cascades provoquées par le placement. Aucun routage automatique supplémentaire.
 
-## 7. Test décisif contre la V3
+**Malus :** aucun. Le contre-jeu reste la libération d'espace avant débordement.
 
-Quatre conditions : V3 témoin, SLAM, DOMINO, ALL-IN. Ordre contrebalancé, mêmes graines, sans son, sans explication initiale. Première exposition distincte des répétitions guidées.
+**Rythme :** réflexion → impact → cascade → respiration → nouvelle pression. Chrono suspendu pendant la résolution dans la cible finale.
 
-| Indicateur | Mesure proposée | Seuil décisionnel proposé |
-|---|---|---|
-| Compréhension | Action et conséquence identifiées à 3 s | ≥ 80 % |
-| Premier plaisir | Délai médian du premier moment jugé satisfaisant | ≤ 5 s |
-| Maîtrise | Progression du score sur cinq essais identiques | ≥ 15 % |
-| Revanche | Relance spontanée sans suggestion ni récompense | V3 + 10 points minimum |
-| Rétention J7 | Retour volontaire après sept jours | Supérieure à la V3 |
+---
 
-Ces seuils sont des objectifs, **aucun résultat n’est disponible**.
+## 4. Économie indicative — `game_config.json`
 
-Le potentiel TikTok sera évalué par la compréhension d’une cascade en vidéo muette courte, pas par le volume d’effets. Les revenus restent secondaires tant que le retour volontaire n’est pas démontré.
+Cibles proposées, non appliquées. Noms de paramètres indicatifs.
 
-### Critère d’abandon
+| Paramètre | Cible | Plage |
+|---|---:|---:|
+| Colonnes | 6 | fixe |
+| Hauteur | 8 | fixe |
+| Injections | 30 | 24–30 |
+| Points/pièce | 10 | fixe |
+| Multiplicateur vague | ×n | ×n |
+| Chrono initial | 3,5 s | 3,5–4,5 s |
+| Chrono minimal | 2,4 s | 2,2–2,8 s |
+| Première vague | 180 ms | 180–220 |
+| Vagues suivantes | 280 ms | 240–320 |
+| Respiration finale | 220 ms | 150–300 |
+| Aperçu HORIZON | 1 rangée | 0–1 |
 
-Abandonner tout candidat qui, après une seule passe corrective, ne franchit pas le seuil de relance volontaire. Écarter également SLAM si anticiper deux coups n’apporte aucun avantage tangible face au jeu glouton.
+Conserver l'économie actuelle pendant le premier comparatif. Aucun rééquilibrage simultané.
 
-**Verdict final : SLAM d’abord.** Il transforme ce que le joueur subissait en instrument de maîtrise, place le pouce hors du plateau et rend chaque erreur potentiellement mémorable.
+---
 
-Si aucun des trois ne bat la V3, ne pas les fusionner. Remettre en question la grille elle-même.
+## 5. Plan d'implémentation strict
+
+### Passe BALANCE — 0 token Claude
+
+Après autorisation humaine uniquement.
+
+- Inventorier les paramètres réellement configurables.
+- Figer le témoin actuel.
+- Sélectionner les graines comparatives.
+- Consigner les valeurs candidates sans les appliquer au témoin.
+
+### DEV 1 — HORIZON isolé · 5 tâches
+
+1. Afficher la rangée suivante.
+2. Différencier visuellement NEXT et l'aperçu.
+3. Animer leur transition.
+4. Gérer la dernière injection.
+5. Prévoir la désactivation intégrale du dispositif.
+
+### DEV 2 — Validation · 5 tâches
+
+1. Vérifier la véritable SlamScene en QA.
+2. Contrôler les deux formats verticaux.
+3. Instrumenter gestes, délais et injections.
+4. Enregistrer scores, cascades et relances.
+5. Vérifier l'identité des graines et règles A/B.
+
+### DEV 3 — Conditionnel, après verdict · 5 tâches
+
+1. Démonstration fantôme.
+2. Chrono au premier contact.
+3. Suppression du renouvellement par cran.
+4. Vagues secondaires ralenties.
+5. Danger contextualisé.
+
+Ces corrections restent hors du premier comparatif.
+
+### Une seule expérience décisionnelle
+
+**A : SLAM actuel. B : SLAM actuel + HORIZON uniquement.**
+
+Deux groupes indépendants, cible exploratoire de 20 joueurs chacun. Cinq essais sur la même graine, sans explication orale ni démonstration ajoutée. Sixième partie facultative.
+
+| Indicateur | Seuil proposé |
+|---|---|
+| Premier glissé volontaire réussi | ≥ 85 % |
+| Progression médiane essai 1 → 5 | B supérieur à A de 10 points de pourcentage |
+| Sixième partie spontanée | ≥ 40 %, et supérieure à A |
+| Temps médian de décision | Hausse ≤ 25 % |
+| Abandon avant troisième essai | ≤ 20 % |
+
+**Abandonner HORIZON** si aucune progression supplémentaire n'apparaît, si l'abandon dépasse 20 %, ou si le ralentissement n'apporte aucun gain de maîtrise.
+
+Seuils hypothétiques, aucune mesure acquise. La relance est un indicateur précoce, pas une preuve de rétention J7.
+
+---
+
+## 6. Les trois décisions de Nicolas
+
+| Décision | Ma recommandation |
+|---|---|
+| HORIZON ou RICOCHET en premier ? | **HORIZON** |
+| Conserver la seconde grille dans la roadmap mobile ? | **Non** |
+| Autoriser uniquement BALANCE + DEV 1–2, puis nouvel arbitrage ? | **Oui** |
+
+**Vision produit :** le potentiel TikTok vient de la cascade spectaculaire ; le potentiel J7 vient du sentiment de l'avoir construite. HORIZON doit démontrer qu'il renforce le second sans affaiblir le premier.
+
+**Statut : blueprint soumis à Nicolas. Aucun développement, changement de configuration ou modification d'asset autorisé à ce stade.**

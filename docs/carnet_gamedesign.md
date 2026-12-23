@@ -6155,3 +6155,86 @@ Même extrait pour les deux joueurs (V vert, B bleu, R rouge) :
 1. SLAM est isolé dans `SlamScene`, qui hérite de `RunScene`. Les réglages V3 sont inchangés ; seul son écran de fin reçoit une branche SLAM.
 2. SLAM est le mode par défaut. V3 s'ouvre par `?mode=v3` ou par le bouton de l'accueil, et `?qa=1` / `?qa=malus` sans `mode` restent sur V3 pour préserver les hooks.
 3. Fixtures SLAM : `?mode=slam&qa=1` charge la grille de référence, `?mode=slam&qa=malus` charge le cas plafond.
+
+
+---
+## Cycle #40 [DEBATE-R2] (2026-12-23 20:02)
+### Round 2 (Claude)
+# Claude, Round 2 : critique sur le vrai SlamScene
+
+**Verdict : RICOCHET s'attaque au mauvais problème.** SLAM a déjà une profondeur cachée. Il lui manque un horizon pour la préparer.
+
+## 1. Ce que le joueur subit vraiment
+
+- **Aperçu trompeur.** `_drawNext()` n'encadre que la première vague. Sur la grille de référence du code (`_applyQA1`), 0 cran et 1 cran à droite encadrent chacun 3 pièces, mais rapportent **30 et 110 points**.
+- **Horizon d'une rangée.** `rows` est entièrement pré-calculé, mais seule `nextRow` est affichée. Personne ne peut préparer le coup suivant.
+- **Débutant puni.** Le chrono démarre sans attendre le premier geste, sauf en QA. La première rangée part seule après 3,5 s.
+- **Règle contredite.** La grille initiale peut contenir des groupes de 3 inertes, car `slamGroups` exige une pièce fraîche ou tombée.
+- **Danger muet.** La vignette rouge est la même pour une orientation salvatrice ou mortelle.
+- **Cascades trop rapides.** Chaque vague dure 180 ms (100 + 80), sans doute trop peu pour être lue sans son.
+
+**Geste parasite :** chaque cran remet `clock` à zéro. Osciller d'un cran donne un temps de réflexion infini.
+
+**Stratégie facile :** balayer les 6 orientations, puis lâcher sur le plus de cadres roses.
+
+**Pression réelle :** finir les 30 rangées exige de détruire au moins 156 pièces sur 204, soit **5,2 par injection**. Un simple trio ne suffit pas.
+
+Il n'y a pas de cascade infinie : chaque vague retire au moins 3 pièces.
+
+## 2. Réponse à A
+
+**RICOCHET : calcul juste (110), mais règle incomplète.**
+- A ne dit pas si le glissement précède ou suit la chute. Les résultats diffèrent.
+- « Chaque survivant » déplace aussi des reliefs éloignés de l'impact. C'est là que naît le « j'ai eu de la chance ».
+- Le joueur garde 6 choix, avec une couche invisible de plus. La note de 4/5 en compréhension est optimiste.
+
+**DUO : je valide le rejet, pas tous les arguments.**
+- Le glissé est relatif et fonctionne partout sous la grille. Le pouce n'a donc pas à suivre NEXT.
+- Avec une frontière perméable, DUO devient une grille 12×8 qui reçoit une demi-rangée par coup : pression divisée par deux, cases minuscules.
+
+| Taille réelle des cases | 390×700 | 390×844 |
+|---|---:|---:|
+| Plateau unique | 51,4 px | 62 px |
+| Plateau + colonne (estimation) | 44 px | 53 px |
+| DUO (estimation) | 24,9 px | 30 px |
+
+**RELAIS : bonne intention, mauvaise règle.** L'échange est imposé à chaque coup. Sa vraie valeur est de montrer la rangée suivante.
+
+## 3. Ma contre-proposition : HORIZON
+
+**Afficher la rangée d'après, en petit, sous NEXT.** Il n'y a ni nouvelle règle ni nouveau geste.
+
+- **Débutant :** il l'ignore et joue comme aujourd'hui.
+- **Expert :** il compare 36 suites de deux coups et peut sacrifier 30 points pour préparer une cascade.
+- **Rejouabilité :** « J'aurais dû garder ce bleu » est un regret attribuable au joueur.
+
+**Principal défaut :** c'est moins spectaculaire que RICOCHET, avec un risque de regard partagé et de lenteur.
+
+**À corriger dans les deux versions du test :**
+- chrono lancé au premier contact, sans remise à zéro par cran ;
+- aucun groupe inerte au départ ;
+- vagues 2 et suivantes ralenties.
+
+**Malus :** SLAM n'en a aucun, et il ne faut pas en ajouter. Le contre-jeu, c'est la survie.
+
+**Test : SLAM corrigé contre SLAM corrigé + HORIZON**, 5 essais à graine identique.
+- **Mesures :** premier glissé volontaire sans aide, progression entre les essais 1 et 5, relances spontanées, sacrifices rentables sur deux coups.
+- **Abandon :** pas de progression supérieure au témoin, ou temps de décision doublé sans gain de score. Ces seuils sont des hypothèses.
+
+RICOCHET passe ensuite, si HORIZON échoue.
+
+## 4. Contraintes techniques
+
+| Piste | Travail réel | Risque | Mon temps d'écriture |
+|---|---|---|---:|
+| HORIZON | Second pool d'images, dock texte réduit | Faible | ~10 s |
+| RICOCHET | `_wave` à scinder, `col` et `x` à mettre à jour (`_place` n'anime que `y`), simulateur pour l'aperçu | Moyen | ~20 s |
+| DUO | Grille, injection, défaite, rendu et équilibrage | Élevé | ~1 min |
+
+Ces temps excluent les essais sur téléphone, que je ne peux pas chiffrer.
+
+- **Pouce :** un simple tap sous la grille injecte aussitôt, sans annulation possible. Il faut mesurer ces lâchers accidentels.
+- **Place :** il ne reste que 14 px entre NEXT et le dock. HORIZON doit donc prendre sur la carte jaune, purement textuelle.
+- **Piège QA :** SlamScene hérite de `create()` et s'annonce comme `GameScene` dans `__SURGE_SCENE__`. Il faut utiliser `?mode=slam&qa=1` et vérifier l'image.
+
+**Aucun développement avant arbitrage humain.**
