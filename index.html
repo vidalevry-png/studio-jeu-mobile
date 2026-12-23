@@ -18,8 +18,8 @@
     -webkit-user-select: none;
   }
   #game-container {
-    width: 100vw; height: 100vh;
-    display: flex; justify-content: center; align-items: center;
+    width: 100%; height: 100vh; height: 100dvh;
+    display: block; /* Phaser autoCenter owns both axes. */
   }
   canvas { display: block; touch-action: none; }
 </style>
@@ -491,7 +491,7 @@ function findInteriorNodes(grid,loopNodes) {
   }
   return interior;
 }
-function vibrate(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e){} }
+function vibrate(pattern) { try { if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(pattern); } catch(e){} }
 
 // ── AUDIO ────────────────────────────────────────────────────
 const SFX = {
@@ -738,6 +738,8 @@ class GameScene extends Phaser.Scene {
 
     this.isAnimating=false;
 
+    // Only expose test state on explicit QA URLs.
+    if (IS_QA) window.__SURGE_QA__ = this;
     // QA modes
     if (IS_QA1)   this._applyQA1();
     if (IS_QA_MAL) this._applyQAMalus();
@@ -755,6 +757,7 @@ class GameScene extends Phaser.Scene {
   _applyQA1() {
     const qa=CFG.qa.qa1;
     this.score=qa.score; this.displayScore=qa.score;
+    this.scoreText.setText(String(this.score)); this.scoreShadow.setText(String(this.score));
     this.activeColorCount=4;
     this.currentSector=SECTORS.find(s=>s.id===qa.sector)||SECTORS[1];
     // Verrou intact (0,5) crans=2
@@ -768,6 +771,7 @@ class GameScene extends Phaser.Scene {
     this.bonusStacks.frein=qa.freezeStacks||1;
     this.bonusStacks.clean=qa.cleanStacks||0;
     this.bonusStacks.purge=qa.purgeStacks||0;
+    this._drawSectorBadge();
     this._syncAllOverchargeTexts();
     this._updateDockHUD();
     this.updateHUD();
@@ -778,6 +782,7 @@ class GameScene extends Phaser.Scene {
   _applyQAMalus() {
     const qa=CFG.qa.qaMalus;
     this.score=qa.score; this.displayScore=qa.score;
+    this.scoreText.setText(String(this.score)); this.scoreShadow.setText(String(this.score));
     this.activeColorCount=4;
     this.currentSector=SECTORS.find(s=>s.id===qa.sector)||SECTORS[3];
     // Rush maintenu visuellement
@@ -2170,7 +2175,8 @@ class GameScene extends Phaser.Scene {
 
   updateHUD() {
     this.bestText.setText(`BEST ${this.bestScore}`);
-    const sec=getSector(this.score);
+    // QA fixtures may intentionally use a boundary score.
+    const sec=IS_QA&&!this.firstSnapDone ? this.currentSector : getSector(this.score);
     if (sec.id!==this.currentSector.id){ this.currentSector=sec; this._drawSectorBadge(); }
     this.sectorText.setText(this.currentSector.code||'SEC-?');
 
@@ -2244,6 +2250,8 @@ class GameScene extends Phaser.Scene {
       this.autoBonusLabel.setAlpha(0);
     }
 
+    // Keep the QA board stable until the first move.
+    if (IS_QA && !this.firstSnapDone) return;
     // Rush timer
     if (this.rushActive) {
       this.rushTimer-=delta;

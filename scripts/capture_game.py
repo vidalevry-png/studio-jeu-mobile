@@ -44,6 +44,10 @@ def main():
         shutil.copyfile(curr_gp, prev_gp)
 
     server = start_server()
+    for name in ("01_title", "02_gameplay", "03_action", "04_malus", "05_short_viewport"):
+        path = os.path.join(OUT_DIR, name + ".png")
+        if os.path.exists(path):
+            os.remove(path)
     errors = []
     telemetry = {
         "fps_estimate": None,
@@ -56,7 +60,7 @@ def main():
 
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            browser = p.chromium.launch(headless=True, executable_path=os.getenv("CHROMIUM_PATH"))
             context = browser.new_context(
                 viewport={"width": 390, "height": 844},
                 device_scale_factor=2,
@@ -64,6 +68,9 @@ def main():
                 has_touch=True,
             )
             page = context.new_page()
+            if os.getenv("PHASER_JS"):
+                page.route("**/phaser.min.js", lambda route: route.fulfill(
+                    path=os.environ["PHASER_JS"], content_type="application/javascript"))
             page.on("pageerror", lambda err: errors.append(f"PAGEERROR: {err}"))
             page.on(
                 "console",
@@ -74,7 +81,7 @@ def main():
 
             # 1. Écran titre normal
             page.goto(
-                f"[http://127.0.0.1](http://127.0.0.1):{PORT}/index.html",
+                f"http://127.0.0.1:{PORT}/index.html",
                 wait_until="networkidle",
                 timeout=20000,
             )
@@ -83,11 +90,12 @@ def main():
 
             # 2. Grille gameplay showcase (?qa=1)
             telemetry["scene"] = open_and_enter_game(
-                page, f"[http://127.0.0.1](http://127.0.0.1):{PORT}/index.html?qa=1", wait_sec=1.8
+                page, f"http://127.0.0.1:{PORT}/index.html?qa=1", wait_sec=1.8
             )
             telemetry["has_surge_config"] = page.evaluate(
                 "() => typeof window.SURGE_CONFIG === 'object' && window.SURGE_CONFIG !== null"
             )
+            check_board(page, 2)
             page.screenshot(path=curr_gp)
 
             # 3. Télémétrie canvas + FPS estimé
@@ -121,26 +129,31 @@ def main():
             )
 
             # 4. Glissé de doigt en action
-            page.mouse.move(110, 520)
-            page.mouse.down()
-            page.mouse.move(175, 520, steps=6)
-            page.mouse.move(240, 460, steps=6)
-            time.sleep(0.25)
+            # Three adjacent cells of the initial board, including a wildcard.
+            drag(page, [[2,4],[3,5],[2,6]])
+            page.wait_for_function("window.__SURGE_QA__.chain.length === 3", timeout=3500)
             page.screenshot(path=os.path.join(OUT_DIR, "03_action.png"))
             page.mouse.up()
-            time.sleep(0.3)
+            page.wait_for_function("window.__SURGE_QA__.firstSnapDone && !window.__SURGE_QA__.isAnimating", timeout=6000)
 
             # 5. État malus actif (?qa=malus)
             telemetry["malus_scene"] = open_and_enter_game(
-                page, f"[http://127.0.0.1](http://127.0.0.1):{PORT}/index.html?qa=malus", wait_sec=1.0
+                page, f"http://127.0.0.1:{PORT}/index.html?qa=malus", wait_sec=1.0
             )
+            check_board(page, 4)
             page.screenshot(path=os.path.join(OUT_DIR, "04_malus.png"))
+            page.set_viewport_size({"width": 390, "height": 700})
+            open_and_enter_game(page, f"http://127.0.0.1:{PORT}/index.html?qa=1")
+            check_board(page, 2)
+            page.screenshot(path=os.path.join(OUT_DIR, "05_short_viewport.png"))
+
 
             browser.close()
     except Exception as e:
         errors.append(f"CAPTURE_EXCEPTION: {e}")
     finally:
         server.shutdown()
+        server.server_close()
 
     telemetry["error_count"] = len(errors)
     with open(os.path.join(OUT_DIR, "telemetry.json"), "w", encoding="utf-8") as f:
@@ -154,6 +167,38 @@ def main():
         f"malus={telemetry['malus_scene']}, cfg={telemetry['has_surge_config']}, "
         f"FPS={telemetry['fps_estimate']}, erreurs={len(errors)})."
     )
+
+
+    if errors:
+        raise SystemExit("\n".join(errors))
+
+
+def check_board(page, sector):
+    ok = page.evaluate("""sector => {
+        const g = window.__SURGE_QA__, r = document.querySelector('canvas').getBoundingClientRect();
+        return window.__SURGE_SCENE__ === 'GameScene' && window.SURGE_CONFIG &&
+            g.currentSector.id === sector && Number(g.scoreText.text) === g.score &&
+            g.score > 0 && g.rushActive === (sector === 4) &&
+            g.grid.length === 8 && g.grid.every(row => row.length === 6) &&
+            r.width > 0 && r.height > 0 && r.bottom <= innerHeight+1 && r.top >= -1 &&
+            Math.abs(r.left - (innerWidth-r.width)/2) < 2;
+    }""", sector)
+    if not ok:
+        raise RuntimeError(f"Invalid board, score, rush or canvas for sector {sector}")
+
+
+def drag(page, cells):
+    points = page.evaluate("""cells => {
+        const g = window.__SURGE_QA__, r = document.querySelector('canvas').getBoundingClientRect();
+        return cells.map(([x,y]) => {
+            const p = g.cellCenter(x,y);
+            return [r.left+p.x*r.width/g.W, r.top+p.y*r.height/g.H];
+        });
+    }""", cells)
+    page.mouse.move(*points[0])
+    page.mouse.down()
+    for x, y in points[1:]:
+        page.mouse.move(x, y, steps=4)
 
 
 if __name__ == "__main__":

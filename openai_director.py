@@ -3,6 +3,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 from openai import OpenAI
 
 client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
@@ -334,7 +335,7 @@ def _encode_image(path):
 
 
 def run_visual_qa(cycle, now_str):
-    subprocess.run(["python", "scripts/capture_game.py"], check=False)
+    subprocess.run([sys.executable, "scripts/capture_game.py"], check=True, timeout=180)
 
     console_errors = _read_safe("docs/screenshots/console_errors.txt", 1500)
     telemetry = _read_safe("docs/screenshots/telemetry.json", 800) or "N/A"
@@ -345,6 +346,7 @@ def run_visual_qa(cycle, now_str):
         ("02_gameplay_prev.png", "Gameplay (Cycle PRÉCÉDENT — Avant/Après)"),
         ("02_gameplay.png", "Gameplay (Cycle ACTUEL en mode ?qa=1)"),
         ("03_action.png", "Gameplay EN ACTION (glissé de doigt)"),
+        ("05_short_viewport.png", "Écran court 390x700"),
         ("04_malus.png", "Gameplay MALUS ACTIF (mode ?qa=malus)"),
     ]
     present_labels = [
