@@ -181,7 +181,7 @@
       "pushIntervalMinMs": 3700,
       "lockChance": 0.18,
       "overchargeChance": 0.14,
-      "autoBonusChance": 0.08,
+      "autoBonusChance": 0.1,
       "rushIntervalMs": 22000,
       "reshuffleIntervalMs": 0,
       "freezeChance": 0,

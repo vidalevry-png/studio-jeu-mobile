@@ -6033,3 +6033,27 @@ A propose un tableur, alors que le JSON permet déjà un vrai test :
 | 3 | Sprint de 90 s ou survie accélérée ? | **Survie accélérée**, avec une fin naturelle vers 3 min maximum |
 
 **À A pour le Round 3 :** défends le carré 2×2 à 16 tuiles, ou retire « conservation intégrale ». Et recalcule ta réserve avec ton propre expert.
+
+
+---
+## Cycle #37 [DEV] (2026-12-23 18:41)
+✅ `index.html` mis à jour (`patch (12 bloc(s))`, syntaxe OK).
+
+*(Modèle GD exécuté : `gpt-6.3-astra` | effort=`high`)*
+*(Config JSON : OK (docs/game_config.json mis à jour))*
+*(Top modèles détectés : `gpt-6.3-astra, gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gpt-6.1-sol, gpt-6-sol, gpt-6-luna, gpt-6-astra`)*
+
+### Spec
+1. Centraliser les lectures via CFG ; isoler le mode V3 et neutraliser les anciens pouvoirs, gestes, événements, jauges et interfaces sans supprimer leur code ni modifier les configurations.
+2. Corriger la résolution chaîne/Vortex : conserver le ray-casting `py + 1e-9`, exiger une proie intérieure, dédupliquer captures et dégâts, appliquer le nouveau score.
+3. Installer un générateur déterministe indépendant des FX pour la grille et les 30 rangées ; conserver NEXT matérialisé jusqu’à son insertion exacte.
+4. Remplacer la progression sectorielle par RUN 30 ; piloter une échéance unique, la grâce tactile plafonnée, la résolution hors déplacement et la montée de 150 ms sous garde `isAnimating`.
+5. Implémenter APPEL avec contrôle atomique de disponibilité et capacité, marquage or persistant, ×2 conditionnel unique, expiration automatique et conservation intégrale de l’échéance.
+6. Ordonner les priorités : terminer le tracé, résoudre le coup, appliquer la gravité, traiter FINISH ou débordement puis pousser ; préserver la reprise pub −3 lignes et gérer l’absence de coup.
+7. Adapter le HUD et le dock à RUN/NEXT/APPEL ; retirer les indications obsolètes, conserver sprites, cadre Street-Pop, chaîne électrique et lisibilité sans glow permanent.
+8. Préserver les hooks QA ; tester 390×700 et 390×844, déterminisme, scores, ×2, grâce, débordement, FINISH et console ; rapport court distinguant traces, hypothèses et tests humains restants.
+
+### Claude (patch (12 bloc(s)))
+1. **Fait :** la nouvelle `RunScene` hérite de `GameScene` (clé et hooks QA inchangés, ancien code conservé mais inactif) et contient le barème V3, la suite à graine (`?seed=N`), NEXT, RUN 30, l'horloge unique avec grâce, APPEL et le HUD. `?qa=malus` démarre à 24/30.
+2. **À valider :** défaite si la rangée du haut est occupée à la poussée (avant : dès qu'une pièce l'atteignait) ; surcharge effacée en 2 tracés ou 1 Vortex ; une chaîne voisine retire 1 cran par verrou ; horloge suspendue pendant l'animation du Vortex (~0,3 s).
+3. **Preuves :** relecture du code seulement, rien n'a été exécuté. R

@@ -247,7 +247,7 @@ window.SURGE_CONFIG = {
       "pushIntervalMinMs": 3700,
       "lockChance": 0.18,
       "overchargeChance": 0.14,
-      "autoBonusChance": 0.08,
+      "autoBonusChance": 0.1,
       "rushIntervalMs": 22000,
       "reshuffleIntervalMs": 0,
       "freezeChance": 0,
@@ -442,6 +442,67 @@ const FALLBACK_CONFIG = {
 
 // Fusion avec SURGE_CONFIG injecté
 const CFG = deepMerge(JSON.parse(JSON.stringify(FALLBACK_CONFIG)), window.SURGE_CONFIG || {});
+// Alias : les noms injectés priment sur les anciens noms du fallback
+CFG.overdrive.gainPerCompletedLoop = CFG.overdrive.gainPerLoop ?? CFG.overdrive.gainPerCompletedLoop;
+CFG.overdrive.activationFreezeMs = CFG.overdrive.durationMs ?? CFG.overdrive.activationFreezeMs;
+
+// ── RÈGLES V3 (surcharge possible via CFG.v3) ────────────────
+const V3 = deepMerge({
+  enabled:true, rows:30, graceMs:450, riseMs:150, qaSeed:37, clusterBias:0.5,
+  appelLockMs:1200, appelMult:2, lockDamage:2, overchargeHits:2,
+  score:{ trace:10, capture:20, vortex:30, lockCran:10, overcharge:30 },
+  phases:[
+    { from:0,  ms:5400, colors:3, threats:[] },
+    { from:6,  ms:4800, colors:4, threats:['lock',null,null] },
+    { from:14, ms:4200, colors:4, threats:['lock',null,'over',null] },
+    { from:24, ms:3600, colors:4, threats:['lock','over',null] }
+  ]
+}, CFG.v3 || {});
+const phaseAt = n => V3.phases.filter(p => n >= p.from).pop();
+const randomSeed = () => 1 + Math.floor(Math.random() * 99999);
+
+// Grille de départ + rangées, entièrement tirées de la graine (aucun lien avec les FX)
+function buildRun(seed) {
+  let s = seed >>> 0;
+  const rnd = () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const int = n => Math.floor(rnd() * n), cols = CFG.game.columns;
+  const makeRow = (prev, colors) => {
+    const row = [];
+    for (let c = 0; c < cols; c++) {
+      const near = [prev[c-1], prev[c], prev[c+1], row[c-1]].filter(v => v !== undefined && v < colors);
+      let v = near.length && rnd() < V3.clusterBias ? near[int(near.length)] : int(colors);
+      if (c > 1 && row[c-1] === v && row[c-2] === v) v = (v + 1 + int(colors - 1)) % colors;
+      row.push(v);
+    }
+    return row;
+  };
+  const colors0 = phaseAt(0).colors, types = [];
+  for (let i = 0; i < 4; i++) types.push(makeRow(types[i-1] || [], colors0));
+  // Un Vortex est toujours disponible au départ
+  const cc = 1 + int(cols - 2), cr = 1 + int(2), k = int(colors0);
+  const loop = [[cc,cr-1],[cc+1,cr],[cc,cr+1],[cc-1,cr]];
+  for (const [c,r] of loop) types[r][c] = k;
+  if (types[cr][cc] === k) types[cr][cc] = (k + 1) % colors0;
+  const rows = [];
+  let prev = types[3];
+  for (let i = 0; i < V3.rows; i++) {
+    const ph = phaseAt(i);
+    prev = makeRow(prev, ph.colors);
+    const kind = ph.threats.length ? ph.threats[(i - ph.from) % ph.threats.length] : null;
+    const at = kind ? int(cols) : -1;
+    rows.push(prev.map((type, c) => ({ type, kind: c === at ? kind : null })));
+  }
+  return {
+    start: types.map(r => r.map(type => ({ type, kind: null }))),
+    rows,
+    loop: loop.map(([c,r]) => [c, r + CFG.game.rows - 4])
+  };
+}
 
 // ── QA MODE ──────────────────────────────────────────────────
 const QA_PARAM = window.location.search;
@@ -478,10 +539,10 @@ const PAL = {
   DANGER:       0xFF1744,
   OVERCHARGE:   0xFF6600,
   // nodes
-  N0: 0xFF4F6D,
-  N1: 0x3B82FF,
-  N2: 0xB8FF2E,
-  N3: 0xA855F7,
+  N0: hexToInt(P.nodes[0]),
+  N1: hexToInt(P.nodes[1]),
+  N2: hexToInt(P.nodes[2]),
+  N3: hexToInt(P.nodes[3]),
 };
 
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -743,7 +804,7 @@ class BootScene extends Phaser.Scene{
   bakeCaps.call(this);
   const title=(x,y,c)=>txt4(this,x,y,'SURGE',88,c).setFontStyle('bold italic').setScale(.99,1.08);
   title(201,131,'#FF408D');title(195,125,'#C8FF00');
-  txt4(this,195,198,'3 VORTEX   /   UNE SEULE PARTIE',15);
+  txt4(this,195,198,'RUN 30   /   LE MEILLEUR SCORE',15);
   const g=this.add.graphics().setDepth(1);
   const points=[[195,249],[277,331],[195,413],[113,331]];
   for(let i=0;i<4;i++){
@@ -766,11 +827,12 @@ class BootScene extends Phaser.Scene{
   this.tweens.add({targets:rotor,angle:360,duration:4500,repeat:-1});
   const bead=this.add.circle(195,249,8,lime).setStrokeStyle(3,dark).setDepth(6);
   this.tweens.chain({targets:bead,loop:-1,tweens:[...points.slice(1),points[0]].map(([x,y])=>({x,y,duration:410,ease:'Sine.easeInOut'}))});
-  txt4(this,195,488,'Relie 3 jetons de même couleur.\nÀ partir de 4, reviens au premier.',17);
-  txt4(this,195,548,'RECORD    '+(saveData.getItem('surge_best')||0)+'  PTS',14,'#B3BACF');
+  txt4(this,195,488,'Relie 3 pièces de même couleur.\nEntoure une pièce : VORTEX !',17);
+  txt4(this,195,548,'RECORD    '+(saveData.getItem(V3.enabled?'v3_best':'surge_best')||0)+'  PTS',14,'#B3BACF');
   choice(this,609,'JOUER   →',lime,()=>{SFX.init();this.scene.start('GameScene')});
-  choice(this,690,'ATELIER DES GESTES',0x22232F,()=>this.scene.start('Lab'));
-  txt4(this,195,773,'TAPE     /     GLISSE     /     MAINTIENS',13,'#4EEAFF');
+  if(!V3.enabled)choice(this,690,'ATELIER DES GESTES',0x22232F,()=>this.scene.start('Lab'));
+  if(V3.enabled)txt4(this,195,705,'APPEL fait monter NEXT en or.\nVortex passant par l’or = score ×2.',15,'#FFD600');
+  else txt4(this,195,773,'TAPE     /     GLISSE     /     MAINTIENS',13,'#4EEAFF');
  }
 }
 // Shared gesture recognition in the game and the practice room.
@@ -1969,7 +2031,7 @@ class GameScene extends Phaser.Scene {
 
   startGhostTutorial() {
     this.ghostActive=true;
-    const p1=this.cellCenter(2,4),p2=this.cellCenter(3,5),p3=this.cellCenter(2,6),p4=this.cellCenter(1,5);
+    const [p1,p2,p3,p4]=(this.tutorLoop||[[2,4],[3,5],[2,6],[1,5]]).map(([c,r])=>this.cellCenter(c,r));
     this.ghostPath=this.add.graphics().setDepth(24);
     this.ghostPath.lineStyle(4,0xFFFFFF,.78).strokePoints([p1,p2,p3,p4],true);
     this.ghostDot=this.add.circle(p1.x,p1.y,this.nodeR*0.60,PAL.WHITE,0.9).setDepth(26);
@@ -2130,7 +2192,8 @@ class GameScene extends Phaser.Scene {
     if(pointer && !this.isLoopClosed && !this.isGameOver && this.hitstopTimer<=0)this._traceTo(pointer);
     if (this.chain.length>=3) {
       const first=this.chain[0], last=this.chain[this.chain.length-1];
-      const wasClosable=this.chain.length>=4&&isAdjacent8(last,first);
+      const wasClosable=this.chain.length>=4&&isAdjacent8(last,first)
+        &&(!V3.enabled||findInteriorNodes(this.grid,this.chain).length>0);
       if (this.isLoopClosed) {
         this.resolveChain(true);
       } else {
@@ -2238,7 +2301,11 @@ class GameScene extends Phaser.Scene {
     if (isLoop&&toActuallyRemove.size>=(CFG.breathing.minVortexNodes||5))
       this.pushElapsed=Math.max(0,this.pushElapsed-(this.currentSector.pushIntervalBaseMs||4000)*(CFG.breathing.pushResetRatio||0.45));
 
-    // Animation vortex
+    this._clearNodes(toActuallyRemove,isLoop,cx,cy,gained,chainNodes);
+  }
+
+  // Effacement animé (Vortex) ou immédiat (chaîne), puis _postChainResolve
+  _clearNodes(toActuallyRemove,isLoop,cx,cy,gained,chainNodes) {
     if (isLoop) {
       this.isAnimating=true;
       this._clearAnimGuard();
@@ -3211,6 +3278,438 @@ class GameScene extends Phaser.Scene {
 }
 
 // ── INIT PHASER ──────────────────────────────────────────────
+// ============================================================================
+// V3 · LOT 1 — RUN 30 / NEXT / APPEL
+// Hérite de GameScene (même clé) : anciens pouvoirs conservés mais jamais appelés
+// ============================================================================
+class RunScene extends GameScene {
+  init(data) {
+    const q=parseInt(new URLSearchParams(QA_PARAM).get('seed'),10);
+    this.seed=data?.seed??(Number.isFinite(q)?q:IS_QA?V3.qaSeed:randomSeed());
+    this.sys.settings.data={}; // sinon Phaser réutilise la graine au prochain start()
+    const run=buildRun(this.seed);
+    this.startRows=run.start; this.rows=run.rows; this.tutorLoop=run.loop;
+    this.introduced=0; this.nextRow=this.rows[0];
+    this.clock=0; this.intervalMs=phaseAt(0).ms;
+    this.appelUsed=false; this.appelActive=false; this.goldLeft=false;
+    this.appelCount=0; this.appelWins=0; this._boosted=false;
+    this.rising=false; this.won=false; this.noMove=false;
+    this.playMs=0; this.firstVortexMs=null;
+    this._heldDown=null; this._appelKey=null; this._prey=[];
+  }
+
+  // ── HUD ──────────────────────────────────────────────────
+  createHUD() {
+    const W=this.W, L=this.gridX, R=L+this.gridW, bottom=this.gridY+this.gridH;
+    const label=(x,y,t,size,color,ox=0)=>this.add.text(x,y,t,{
+      fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',fontSize:size+'px',
+      color,stroke:P.bg,strokeThickness:4
+    }).setOrigin(ox,0.5).setDepth(12);
+    this.bestScore=parseInt(saveData.getItem('v3_best')||'0',10);
+    this.scoreText=label(L,32,'0',34,P.textPrimary);
+    this.bestText=label(L,66,'',13,P.textSecondary);
+    this.runText=label(R,32,'',24,'#C8FF00',1);
+    label(R,66,'GRILLE #'+this.seed,13,P.textSecondary,1);
+
+    // Échéance unique
+    this.add.rectangle(L,bottom+7,this.gridW,6,PAL.GRID_LINE).setOrigin(0,0.5).setDepth(8);
+    this.pushBarFill=this.add.rectangle(L,bottom+7,this.gridW,6,0x2D7BFF).setOrigin(0,0.5).setDepth(9);
+
+    // NEXT aligné sur les colonnes
+    this.nextY=bottom+57;
+    this.nextLabel=label(L,bottom+19,'NEXT',13,'#F5F5F0');
+    this.timeText=label(R,bottom+19,'',13,'#F5F5F0',1);
+    const panel=this.add.graphics().setDepth(9);
+    panel.fillStyle(0x0D0D12,1).fillRoundedRect(L-4,this.nextY-28,this.gridW+8,58,14);
+    panel.fillStyle(PAL.GRID_BG,1).fillRoundedRect(L-2,this.nextY-26,this.gridW+4,52,12);
+    this.nextGfx=this.add.graphics().setDepth(10);
+    this.nextCaps=[];
+    this.finishText=txt4(this,W/2,this.nextY,'FINISH',30,'#FFD600',12).setVisible(false);
+
+    this.markGfx=this.add.graphics().setDepth(10.6);
+    this.dangerLabel=label(W/2,this.gridY+this.cellSize*0.72,'⚡ ZONE DANGER ⚡',13,'#FFB3C0',0.5).setDepth(10);
+    this.bannerBg=this.add.graphics().setDepth(21).setAlpha(0);
+    this.bannerText=label(W/2,this.gridY+this.gridH*0.4,'',28,'#FFD600',0.5).setDepth(22).setAlpha(0);
+    this.lockedInfoText=label(W/2,this.gridY+this.gridH*0.28,'',14,'#8888FF',0.5).setDepth(24).setAlpha(0);
+    this._makeVignetteTexture();
+    this.vignetteImg=this.add.image(0,0,'vignette_tex').setOrigin(0).setAlpha(0).setDepth(23);
+  }
+
+  createBonusDock() {
+    const x=this.gridX+1, y=this.dockY, w=this.gridW-6, h=(CFG.visual.dockCardHeightPx||106)-14;
+    this.appelBox=[x,y,w,h];
+    this.appelGfx=this.add.graphics().setDepth(13);
+    this.appelTitle=txt4(this,x+w/2,y+h*0.37,'',30,'#0D0D12',15);
+    this.appelSub=txt4(this,x+w/2,y+h*0.74,'',14,'#0D0D12',15);
+    this.add.rectangle(x,y,w,h,0,0).setOrigin(0).setDepth(16)
+      .setInteractive({useHandCursor:true}).on('pointerdown',()=>this._callRow());
+    txt4(this,this.W/2,y+h+26,'VORTEX = boucle autour d’au moins une pièce',14,'#C9D4F0',13);
+  }
+
+  updateHUD() {
+    this.bestText.setText('BEST '+this.bestScore);
+    this.runText.setText(`RUN ${this.introduced}/${V3.rows}`);
+    this.inDanger=!!this.nextRow&&!this._canAbsorb();
+    this.goldLeft=this.grid.some(row=>row.some(n=>n?.called&&!n.isLocked));
+    this.noMove=!this._hasMove();
+  }
+
+  _drawNext() {
+    const g=this.nextGfx.clear(), board=this.caps;
+    let used=0;
+    this.caps=this.nextCaps; // pool d'images distinct de celui du plateau
+    (this.nextRow||[]).forEach((spec,c)=>{
+      const n=this._nodeFrom(spec,c,0);
+      used=this._drawNode(g,n,n.x,this.nextY,this.cellSize*0.8,0,used);
+    });
+    for (let i=used;i<this.nextCaps.length;i++) this.nextCaps[i].setVisible(false);
+    this.caps=board;
+    this.finishText.setVisible(!this.nextRow);
+  }
+
+  _syncAppel() {
+    const block=this._appelBlock();
+    const [title,sub]=block||['APPEL','NEXT monte · Vortex avec l’or = ×2'];
+    if (this._appelKey===title) return;
+    this._appelKey=title;
+    const [x,y,w,h]=this.appelBox, g=this.appelGfx.clear(), armed=this.appelActive&&this.goldLeft;
+    g.fillStyle(0x0D0D12,1).fillRoundedRect(x+4,y+5,w,h,16).fillRoundedRect(x,y,w,h,16);
+    g.fillStyle(block?(armed?PAL.GRID_BG:0x2A3959):PAL.GOLD,1).fillRoundedRect(x+4,y+4,w-8,h-8,12);
+    if (armed) g.lineStyle(4,PAL.GOLD,1).strokeRoundedRect(x+6,y+6,w-12,h-12,11);
+    const color=block?(armed?'#FFD600':'#D4DBEE'):'#0D0D12';
+    this.appelTitle.setText(title).setColor(color);
+    this.appelSub.setText(sub).setColor(color);
+  }
+
+  // ── PLATEAU ──────────────────────────────────────────────
+  _nodeFrom(spec,c,r) {
+    const n=this.makeNode(c,r,spec.type,false,spec.kind==='over',spec.kind==='lock');
+    if (n.isOvercharge) n.overchargeCount=V3.overchargeHits;
+    n.called=false;
+    return n;
+  }
+
+  initStartingGrid() {
+    this.startRows.forEach((row,i)=>row.forEach((spec,c)=>{
+      const r=this.ROWS-4+i;
+      this.grid[r][c]=this._nodeFrom(spec,c,r);
+    }));
+    this._drawNext(); this.updateHUD(); this._syncAppel();
+  }
+
+  startGhostTutorial() {
+    super.startGhostTutorial();
+    this.ghostHint.setText('ENTOURE LA PIÈCE DU CENTRE\nREVIENS AU DÉPART SANS LÂCHER');
+  }
+
+  _canAbsorb() { return this.grid[0].every(n=>!n); }
+
+  // Un coup existe si une pièce libre a deux voisines libres de sa couleur
+  _hasMove() {
+    return this.grid.some(row=>row.some(n=>n&&!n.isLocked&&
+      getNeighbors8(n.col,n.row).filter(([c,r])=>{
+        const b=this.grid[r][c];
+        return b&&!b.isLocked&&b.type===n.type;
+      }).length>1));
+  }
+
+  // Seul point d'entrée d'une rangée : insère exactement ce que NEXT affichait
+  _introduce(called) {
+    const last=this.ROWS-1;
+    const fresh=this.nextRow.map((spec,c)=>{
+      const n=this._nodeFrom(spec,c,last);
+      n.called=called; n.y+=this.cellSize;
+      return n;
+    });
+    this.introduced++;
+    this.nextRow=this.rows[this.introduced]||null;
+    this.grid.shift(); this.grid.push(fresh);
+    this.isAnimating=true; this.rising=true;
+    this.grid.forEach((row,r)=>row.forEach((n,c)=>{
+      if (!n) return;
+      n.row=r; n.sx=n.sy=1;
+      this.tweens.killTweensOf(n);
+      this.tweens.add({targets:n,y:this.cellCenter(c,r).y,duration:V3.riseMs,ease:'Cubic.easeOut'});
+    }));
+    this.time.delayedCall(V3.riseMs,()=>{
+      this.rising=false; this.isAnimating=false;
+      this._afterLock();
+    });
+    SFX.pushRow(); vibrate(12);
+    this._syncAllOverchargeTexts(); this._drawNext(); this.updateHUD();
+  }
+
+  // ── HORLOGE UNIQUE ───────────────────────────────────────
+  _tickClock(ms) {
+    if (this.isGameOver||this.ghostActive||(IS_QA&&!this.firstSnapDone)) return;
+    if (this.isAnimating&&!this.rising) return; // résolution : horloge suspendue
+    this.clock+=ms; this.playMs+=ms;
+    const over=this.clock-this.intervalMs;
+    if (over<0) return;
+    if (this.isDragging) {
+      if (over<V3.graceMs) return;
+      this.onPointerUp(); // grâce épuisée : valide le tracé légal, sinon annule
+    }
+    if (!this.isAnimating) this._deadline();
+  }
+
+  _deadline() {
+    const grace=Math.min(this.clock-this.intervalMs,V3.graceMs);
+    this._clearCall();
+    if (!this.nextRow) { this._endRun(true); return; }
+    if (!this._canAbsorb()) { this._endRun(false); return; }
+    this._introduce(false);
+    this.intervalMs=phaseAt(this.introduced).ms;
+    this.clock=grace; // grâce déduite de l'intervalle suivant
+    this.appelUsed=false;
+  }
+
+  _endRun(won) {
+    this.won=won;
+    if (!won) { this.triggerGameOver(); return; }
+    this.isGameOver=true; this.isDragging=false; this.chain=[]; this.inDanger=false;
+    SFX.cleanAll(); vibrate([40,20,60]);
+    this.time.delayedCall(500,()=>this.showGameOverOverlay());
+  }
+
+  // ── APPEL ────────────────────────────────────────────────
+  _appelBlock() {
+    const later='Retour après la prochaine poussée';
+    if (this.appelActive) return this.goldLeft
+      ?['×2 ARMÉ','Ferme un Vortex passant par l’or']
+      :['PLUS D’OR',later];
+    if (!this.nextRow) return ['FINISH','Dernière fenêtre avant le score final'];
+    if (this.appelUsed) return ['APPEL JOUÉ',later];
+    if (this.intervalMs-this.clock<=V3.appelLockMs) return ['TROP TARD','Poussée automatique imminente'];
+    if (!this._canAbsorb()) return ['PLATEAU PLEIN','Libère la rangée du haut'];
+    return null;
+  }
+
+  _callRow() {
+    if (this.isGameOver) return;
+    SFX.init();
+    if (this.isAnimating||this.isDragging||this._appelBlock()) { SFX.lockedRefuse(); vibrate(15); return; }
+    this.stopGhostTutorial();
+    this.firstSnapDone=true;
+    this.appelUsed=true; this.appelActive=true; this.appelCount++;
+    this._introduce(true); // l'échéance en cours n'est pas touchée
+  }
+
+  _clearCall() {
+    this.appelActive=false;
+    for (const row of this.grid) for (const n of row) if (n) n.called=false;
+  }
+
+  // ── ENTRÉES ──────────────────────────────────────────────
+  onPointerDown(p) {
+    if (this.isAnimating&&!this.isGameOver) { this._heldDown=p; return; }
+    super.onPointerDown(p);
+  }
+  // Reprend un doigt posé pendant une animation
+  _afterLock() {
+    const p=this._heldDown;
+    if (!p||this.isGameOver||this.clock>=this.intervalMs) return;
+    this._heldDown=null;
+    if (p.isDown) super.onPointerDown(p);
+  }
+
+  // ── RÉSOLUTION ───────────────────────────────────────────
+  resolveChain(closed) {
+    const S=V3.score, ch=[...this.chain];
+    const inside=closed?findInteriorNodes(this.grid,ch):[];
+    const vortex=inside.length>0; // boucle vide = chaîne normale
+    const boosted=vortex&&this.appelActive&&ch.some(n=>n.called);
+    const gone=new Set();
+    let pts=vortex?S.vortex:0;
+    this.firstSnapDone=true; this.moves++;
+
+    for (const n of ch) {
+      if (!vortex&&n.isOvercharge&&--n.overchargeCount>0) {
+        SFX.overcharge(); this._syncOverchargeText(n);
+        continue;
+      }
+      gone.add(n); pts+=S.trace;
+    }
+    if (vortex) {
+      for (const n of inside) {
+        if (n.isLocked) pts+=this._damageLock(n,V3.lockDamage,gone);
+        else { gone.add(n); pts+=S.capture+(n.isOvercharge?S.overcharge:0); }
+      }
+    } else {
+      const locks=new Set(); // un seul cran par verrou et par chaîne
+      for (const n of ch) for (const [c,r] of getNeighbors8(n.col,n.row))
+        if (this.grid[r][c]?.isLocked) locks.add(this.grid[r][c]);
+      for (const n of locks) pts+=this._damageLock(n,1,gone);
+    }
+    for (const n of gone) this._removeOverchargeText(n);
+
+    // Série : hauteur des sons uniquement, aucun effet sur le score
+    this.combo=this.comboTimer>0?Math.min(this.combo+1,8):1;
+    this.comboTimer=3000;
+    this.loopStreak=vortex?this.loopStreak+1:0;
+    if (vortex) {
+      this.loopsClosedRun++;
+      this.firstVortexMs??=this.playMs;
+      if (!IS_QA) saveData.setItem('loopLearned','1');
+    }
+    if (boosted) { this.appelWins++; this._clearCall(); }
+
+    const gained=boosted?pts*V3.appelMult:pts;
+    this.score+=gained;
+    if (this.score>this.bestScore) {
+      this.bestScore=this.score;
+      if (!IS_QA) saveData.setItem('v3_best',String(this.bestScore));
+    }
+    const src=gone.size?[...gone]:[ch[0]];
+    const cx=src.reduce((a,n)=>a+n.x,0)/src.length, cy=src.reduce((a,n)=>a+n.y,0)/src.length;
+    this._boosted=boosted;
+    this._clearNodes(gone,vortex,cx,cy,gained,ch);
+  }
+
+  _damageLock(n,damage,gone) {
+    const hit=Math.min(damage,n.lockedCrans);
+    n.lockedCrans-=hit;
+    const broken=n.lockedCrans<=0;
+    if (broken) { n.isLocked=false; gone.add(n); this.locksDestroyed++; SFX.lockedBreak(); }
+    else SFX.lockedCrack();
+    this._crack(n,broken);
+    return hit*V3.score.lockCran;
+  }
+
+  _postChainResolve(gone,vortex,cx,cy,gained) {
+    if (vortex) {
+      SFX.loopSurge(this.loopStreak); vibrate([30,20,45,20,35]);
+      this.spawnElectricRing(cx,cy,PAL.SHADOW_ACC);
+      this._triggerGridPulse();
+      this._callout(cx,cy-30,this._boosted?'APPEL ×2 !':'VORTEX !','#FFD600');
+    } else {
+      SFX.snap(gone.size,this.combo); vibrate(15);
+      this.cameras.main.shake(90,0.003);
+    }
+    this.spawnFloatingText(cx,cy+(vortex?56:0),`+${gained}`,'#FFFFFF');
+    this.applyGravity(); this.updateHUD();
+    if (vortex) this._afterLock();
+  }
+
+  // ── RENDU ────────────────────────────────────────────────
+  _renderMalusBanner() {}
+
+  _renderLoopPreview() {
+    const g=this.loopPrevGfx.clear(), ch=this.chain;
+    this._prey=ch.length>=4&&isAdjacent8(ch[ch.length-1],ch[0])?findInteriorNodes(this.grid,ch):[];
+    if (this._prey.length) g.fillStyle(PAL.CTA_BG,0.22).fillPoints(ch.map(n=>({x:n.x,y:n.y})),true);
+  }
+
+  renderGrid(time) {
+    super.renderGrid(time);
+    const g=this.markGfx.clear(), s=this.cellSize*0.46;
+    const frame=(n,color)=>{
+      g.lineStyle(7,0x0D0D12,1).strokeRoundedRect(n.x-s,n.y-s,s*2,s*2,12);
+      g.lineStyle(4,color,1).strokeRoundedRect(n.x-s,n.y-s,s*2,s*2,12);
+    };
+    for (const row of this.grid) for (const n of row) if (n?.called) frame(n,PAL.GOLD);
+    for (const n of this._prey) frame(n,PAL.CTA_BG);
+  }
+
+  update(time,delta) {
+    const ms=Math.min(delta,100), dt=ms/1000;
+    this._tickClock(ms);
+    this.comboTimer=Math.max(0,this.comboTimer-ms);
+    if (this.displayScore<this.score) {
+      this.displayScore=Math.min(this.score,this.displayScore+Math.ceil((this.score-this.displayScore)*0.18+1));
+      this.scoreText.setText(String(this.displayScore));
+    }
+    if (this.nearMissTimer>0&&(this.nearMissTimer-=ms)<=0) this.nearMissNode=null;
+    if (this.lockedShakeTimer>0) {
+      this.lockedShakeTimer-=ms; this.lockedShakePhase+=ms*0.055;
+      if (this.lockedShakeTimer<=0) { this.lockedShakeNode=null; this.lockedShakeTimer=0; }
+    }
+
+    const left=Math.max(0,this.intervalMs-this.clock);
+    this.pushBarFill.setScale(Math.min(1,this.clock/this.intervalMs),1)
+      .setFillStyle(left<=V3.appelLockMs||this.inDanger?PAL.DANGER:0x2D7BFF);
+    this.timeText.setText((left/1000).toFixed(1).replace('.',',')+' s');
+    this.nextLabel.setText(!this.nextRow?'DERNIÈRE FENÊTRE':this.noMove?'NEXT · AUCUN COUP, ATTENDS LA RANGÉE':'NEXT');
+    this._syncAppel();
+
+    this.dangerPulse+=dt*(this.inDanger?10:3);
+    if (this.inDanger&&!this.isGameOver&&time-this.lastPanicSound>1100) { this.lastPanicSound=time; SFX.panicWarn(); }
+    this.vignetteImg.setAlpha(this.inDanger
+      ?0.4+0.3*Math.abs(Math.sin(this.dangerPulse))
+      :Math.max(0,this.vignetteImg.alpha-dt*1.5));
+    this._gridPulse=Math.max(0,this._gridPulse-dt*3.5);
+    this._drawGridPulse();
+
+    this.renderGrid(time);
+    this.renderChain();
+    this.updateAndRenderFX(dt);
+  }
+
+  // ── FIN DE RUN ───────────────────────────────────────────
+  showGameOverOverlay() {
+    const W=this.W, H=this.H, o=this.overlayGroup=this.add.container(0,0).setDepth(50);
+    const put=(y,t,size,color='#F5F5F0')=>{ const e=txt4(this,W/2,y,t,size,color,51); o.add(e); return e; };
+    const button=(y,t,color,cb)=>{
+      const g=this.add.graphics();
+      g.fillStyle(0x0D0D12,1).fillRoundedRect(34,y-26,330,62,12);
+      g.fillStyle(color,1).fillRoundedRect(30,y-31,330,62,12);
+      g.lineStyle(3,0x0D0D12,1).strokeRoundedRect(30,y-31,330,62,12);
+      const hit=this.add.rectangle(W/2,y,330,62,0,0).setInteractive({useHandCursor:true}).on('pointerdown',cb);
+      o.add([g,hit]);
+      put(y,t,19,'#0D0D12');
+    };
+    o.add(this.add.rectangle(0,0,W,H,PAL.BG,0.95).setOrigin(0).setInteractive());
+
+    const past=this.registry.get('v3Grid'), prev=past?.seed===this.seed?past.best:null;
+    this.registry.set('v3Grid',{seed:this.seed,best:Math.max(prev??0,this.score)});
+    const first=this.firstVortexMs===null?'—':(this.firstVortexMs/1000).toFixed(1).replace('.',',')+' s';
+
+    put(125,this.won?'RUN 30 TERMINÉ':'DÉBORDEMENT',34,this.won?'#C8FF00':'#FF4F6D');
+    put(210,String(this.score),56,'#FFD600');
+    put(265,'RECORD '+this.bestScore,16);
+    put(294,'GRILLE #'+this.seed+(prev===null?'':'  •  MEILLEUR AVANT : '+prev),14,'#B8C4DF');
+    put(346,`RANGÉES ${this.introduced}/${V3.rows}  •  VORTEX ${this.loopsClosedRun}\n`+
+      `APPELS RÉUSSIS ${this.appelWins}/${this.appelCount}  •  1er VORTEX ${first}`,14,'#D4D6E4');
+
+    if (IS_QA&&!this.won&&!this.continueUsed)
+      button(440,'📺 +1 CHANCE (−3 LIGNES)',PAL.GOLD,()=>this.playSimulatedAd());
+    button(530,'REJOUER CETTE GRILLE',lime,()=>this.scene.restart({seed:this.seed}));
+    button(612,'NOUVELLE GRILLE',0x4EEAFF,()=>this.scene.restart({seed:randomSeed()}));
+    put(702,'RETOUR AU MENU',17).setPadding(18).setInteractive({useHandCursor:true})
+      .on('pointerup',()=>this.scene.start('BootScene'));
+  }
+
+  resumeAfterAd() {
+    super.resumeAfterAd();
+    this.rising=false; this.won=false; this._heldDown=null;
+    this.clock=0; this.intervalMs=phaseAt(this.introduced).ms;
+    this.appelUsed=false; this._clearCall();
+  }
+
+  // ── QA ───────────────────────────────────────────────────
+  _qaScore(score) {
+    this.score=this.displayScore=score;
+    this.scoreText.setText(String(score));
+  }
+  _applyQA1() {
+    this._qaScore(CFG.qa.qa1.score);
+    [[0,CFG.locks.initialCrans||2],[1,1]].forEach(([c,crans])=>{
+      const n=this.grid[5][c];
+      n.isLocked=true; n.lockedCrans=crans;
+    });
+    this.updateHUD();
+  }
+  _applyQAMalus() {
+    this._qaScore(CFG.qa.qaMalus.score);
+    const n=this.grid[4][2];
+    n.isOvercharge=true; n.overchargeCount=CFG.qa.qaMalus.overchargeTicks||1;
+    this.introduced=Math.min(24,V3.rows-1);
+    this.nextRow=this.rows[this.introduced];
+    this.intervalMs=phaseAt(this.introduced).ms;
+    this._syncAllOverchargeTexts(); this._drawNext(); this.updateHUD();
+  }
+}
+
 const surgeGame=new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game-container',
@@ -3221,7 +3720,7 @@ const surgeGame=new Phaser.Game({
     width: CFG.game.canvasWidth||390,
     height: CFG.game.canvasHeight||844
   },
-  scene: [BootScene, GameScene, Lab]
+  scene: [BootScene, V3.enabled ? RunScene : GameScene, Lab]
 });
 // Chrome mobile modifie la hauteur disponible lorsque la barre se rétracte.
 const container=document.getElementById('game-container');
