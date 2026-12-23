@@ -50,13 +50,13 @@
 </head>
 <body>
 <dialog id="guide" aria-labelledby="guide-title">
-<h2 id="guide-title">BONUS  /  PAUSE</h2><nav><button style="--ink:#ff79ba" data-tab="purge">PURGE</button><button style="--ink:#50edff" data-tab="frein">FREIN</button><button style="--ink:#c8ff00" data-tab="clean">CLEAN</button></nav><section hidden style="--ink:#ff79ba" data-bonus="purge"><output></output><progress></progress><b>EFFET</b><p>Efface la couleur dominante. Stock, charge et verrou affichés.</p><b>POUR EN GAGNER</b><p>Charge : 3 combos (coups à &lt; 3 s). À ×3 ou chaque 5e coup, glisser dans le sens de la flèche rose.</p><b>GESTE BONUS</b><p>Geste SURGE facultatif : dès qu’une place se libère, +1 utilisation en stock, sans activer le bonus ; 10 s entre événements.</p><b>ASTUCE SCORE</b><p>Astuce : enchaîner vite les coups pour les combos, puis suivre la flèche rose.</p></section><section hidden style="--ink:#50edff" data-bonus="frein"><output></output><progress></progress><b>EFFET</b><p>Ralentit la montée 5 s. Stock, charge et verrou affichés.</p><b>POUR EN GAGNER</b><p>Charge : 2 Vortex ou apparition d’étoile Panic.</p><b>GESTE BONUS</b><p>Geste SURGE facultatif : dès qu’une place se libère, +1 utilisation en stock, sans activer le bonus ; 10 s entre événements.</p><b>ASTUCE SCORE</b><p>Cible bleue : au 1er Vortex puis tous les 2 Vortex, 3 touches en 3 s exactement ; la 4e annule.</p></section><section hidden style="--ink:#c8ff00" data-bonus="clean"><output></output><progress></progress><b>EFFET</b><p>Secteur 2 : vide tout sauf les cadenas, même fissurés.</p><b>POUR EN GAGNER</b><p>Stock, charge et verrou affichés. Charge : 4 impacts : chaîne près du cadenas ou Vortex autour.</p><b>GESTE BONUS</b><p>Geste SURGE facultatif : dès qu’une place se libère, +1 utilisation en stock, sans activer le bonus ; 10 s entre événements.</p><b>ASTUCE SCORE</b><p>Au 1er impact de jauge, maintenir la bande citron et relâcher dans le vert.</p></section><button onclick="this.parentNode.close()">REPRENDRE</button><details><summary>Règles complètes et jetons spéciaux</summary><p>Les gestes sont facultatifs et espacés de 10 s minimum. Chaque jauge remplie ajoute <b>1 utilisation</b> au stock. Touche le bouton coloré pour en dépenser une.</p>
+<h2 id="guide-title">BONUS  /  PAUSE</h2><nav><button style="--ink:#ff79ba" data-tab="purge">PURGE</button><button style="--ink:#50edff" data-tab="frein">FREIN</button><button style="--ink:#c8ff00" data-tab="clean">CLEAN</button></nav><section hidden style="--ink:#ff79ba" data-bonus="purge"><output></output><progress></progress><b>EFFET</b><p>Efface la couleur dominante. Stock, charge et verrou affichés.</p><b>POUR EN GAGNER</b><p>Charge : 3 combos (coups à &lt; 3 s). À ×3 ou chaque 5e coup, glisser dans le sens de la flèche rose.</p><b>GESTE BONUS</b><p>Geste SURGE facultatif : dès qu’une place se libère, +1 utilisation en stock, sans activer le bonus ; 10 s entre événements.</p><b>ASTUCE SCORE</b><p>Astuce : enchaîner vite les coups pour les combos, puis suivre la flèche rose.</p></section><section hidden style="--ink:#50edff" data-bonus="frein"><output></output><progress></progress><b>EFFET</b><p>Ralentit la montée 5 s. Stock, charge et verrou affichés.</p><b>POUR EN GAGNER</b><p>Charge : 2 Vortex ou apparition d’étoile Panic.</p><b>GESTE BONUS</b><p>Geste SURGE facultatif : dès qu’une place se libère, +1 utilisation en stock, sans activer le bonus ; 10 s entre événements.</p><b>ASTUCE SCORE</b><p>Cible bleue : au 1er Vortex puis tous les 2 Vortex, 3 touches en 3 s exactement ; la 4e annule.</p></section><section hidden style="--ink:#c8ff00" data-bonus="clean"><output></output><progress></progress><b>EFFET</b><p>Dès le secteur 2 : vide la grille et retire 1 cran à chaque cadenas.</p><b>POUR EN GAGNER</b><p>Stock, charge et verrou affichés. Charge : 4 impacts : chaîne près du cadenas ou Vortex autour.</p><b>GESTE BONUS</b><p>Geste SURGE facultatif : dès qu’une place se libère, +1 utilisation en stock, sans activer le bonus ; 10 s entre événements.</p><b>ASTUCE SCORE</b><p>Au 1er impact de jauge, maintenir la bande citron et relâcher dans le vert.</p></section><button onclick="this.parentNode.close()">REPRENDRE</button><details><summary>Règles complètes et jetons spéciaux</summary><p>Les gestes sont facultatifs et espacés de 10 s minimum. Chaque jauge remplie ajoute <b>1 utilisation</b> au stock. Touche le bouton coloré pour en dépenser une.</p>
 <h3 style="color:#ff65af">PURGE <span id="stock-purge"></span></h3>
 <p>Enchaîne deux coups à moins de 3 s d’intervalle pour gagner un cran. <b>3 crans</b> donnent une Purge. Elle efface la couleur dominante. À ×3 de combo ou tous les 5 coups, glisse dans le sens indiqué sur la bande rose pour en gagner une de plus.</p>
 <h3 style="color:#48eeff">FREIN <span id="stock-frein"></span></h3>
 <p>Ferme <b>2 Vortex</b> ou fais apparaître une étoile Panic. La cible bleue apparaît après le premier Vortex puis tous les deux Vortex. Tape 3 fois en 3 s, puis rejoue sur la grille. Une quatrième touche annule le gain. Le Frein ralentit la montée pendant <b>5 s</b>.</p>
 <h3 style="color:#c8ff00">CLEAN <span id="stock-clean"></span></h3>
-<p>Dès le secteur 2, fais une chaîne près d’un cadenas ou entoure-le avec un Vortex. <b>4 impacts</b> suffisent. CLEAN vide la grille <b>sauf les cadenas</b>, même fissurés. Au premier impact de chaque jauge, maintiens la bande citron puis relâche dans le vert.</p>
+<p>Dès le secteur 2, fais une chaîne près d’un cadenas ou entoure-le avec un Vortex. <b>4 impacts</b> suffisent. CLEAN vide la grille et retire <b>1 cran à chaque cadenas</b> : intact, fissuré, puis libéré. Au premier impact de chaque jauge, maintiens la bande citron puis relâche dans le vert.</p>
 <h3>SURGE</h3><p>Chaque Vortex charge 22 % de la jauge. À 100 %, touche ACTIVER pour stopper la montée pendant 3,5 s. Elle accélère brièvement ensuite.</p><h3>JETONS SPÉCIAUX</h3>
 <p>Relie un jeton spécial à ta chaîne pour activer son effet immédiatement. Il ne va pas dans le stock.</p>
 </details>
@@ -64,42 +64,42 @@
 <div id="game-container"></div>
 <script id="surge-config">
 window.SURGE_CONFIG = {
-  "version": "v2.2",
+  "version": "v3.0-streetpop",
   "game": {
     "columns": 6,
     "rows": 8
   },
   "palette": {
-    "bg": "#0B1020",
-    "panel": "#0E1426",
-    "gridLine": "#1A2340",
-    "stroke": "#F3F6FF",
-    "shadowUi": "#00F0FF",
-    "shadowAccent": "#B8FF2E",
+    "bg": "#101522",
+    "panel": "#171F33",
+    "gridLine": "#24304A",
+    "stroke": "#0D0D12",
+    "shadowUi": "#00E0FF",
+    "shadowAccent": "#FFD600",
     "ctaBg": "#FF2DAA",
-    "ctaText": "#0B1020",
+    "ctaText": "#0D0D12",
     "nodes": [
-      "#FF4F6D",
-      "#3B82FF",
+      "#FF4F38",
+      "#2B7FFF",
       "#B8FF2E",
       "#A855F7"
     ],
-    "lockIntact": "#3B82FF",
+    "lockIntact": "#00E0FF",
     "lockFissured": "#FF9900",
-    "bonusDouble": "#FFFFFF",
+    "bonusDouble": "#FFD600",
     "bonusVolt": "#00F0FF",
     "bonusShock": "#FF2DAA",
-    "malusRush": "#FF0040",
+    "malusRush": "#FF1744",
     "malusFreeze": "#5CE1E6",
-    "textPrimary": "#F3F6FF",
-    "textSecondary": "#AAB7D8"
+    "textPrimary": "#F7F7F2",
+    "textSecondary": "#B8C4DF"
   },
   "visual": {
-    "strokePx": 2,
-    "shadowOffset": 0,
+    "strokePx": 3,
+    "shadowOffset": 3,
     "gridLinePx": 1,
-    "dockCardHeightPx": 104,
-    "hudFontPx": 28,
+    "dockCardHeightPx": 106,
+    "hudFontPx": 26,
     "hudSubFontPx": 13,
     "zeroGlow": true,
     "useExternalSprites": false
@@ -117,6 +117,7 @@ window.SURGE_CONFIG = {
         "chargeType": "combo",
         "threshold": 3,
         "maxStacks": 3,
+        "pointsPerTile": 80,
         "label": "PURGE",
         "sub": "COMBO"
       },
@@ -134,6 +135,7 @@ window.SURGE_CONFIG = {
         "threshold": 4,
         "unlockSector": 2,
         "maxStacks": 2,
+        "pointsPerNotch": 50,
         "pauseMs": 1000,
         "label": "CLEAN",
         "sub": "CRANS"
@@ -142,6 +144,7 @@ window.SURGE_CONFIG = {
     "auto": {
       "doubleScoreMs": 6000,
       "voltMs": 5000,
+      "voltSurgeGain": 35,
       "shockLineClear": 1,
       "spawnChanceBase": 0.06,
       "spawnChanceMax": 0.14,
@@ -296,7 +299,7 @@ window.SURGE_CONFIG = {
   },
   "qa": {
     "qa1": {
-      "score": 2000,
+      "score": 1500,
       "sector": 2,
       "purgeProgress": 2,
       "purgeStacks": 0,
@@ -624,7 +627,6 @@ function backdrop(s){
  for(let k=0;k<6;k++){
    g.fillStyle(lime).fillTriangle(16+k*11,18,23+k*11,18,16+k*11,30);
  }
- txt4(s,312,24,'29  /  ARCADE',13,'#C8FF00');
 }
 function bake(key,w,h,scale,paint){
       if(this.textures.exists(key))return;
@@ -882,7 +884,7 @@ class Lab extends Phaser.Scene{
   this.index=i;this.pad?.destroy();const k=gestures[i];
   this.buttons.forEach((b,j)=>b.setAlpha(i===j?1:.56));
   this.caption.setText(['01   /   Trois touches','02   /   Glissé','03   /   Précision'][i]).setColor(colors4[k]);
-  this.explain.setText(['Tape trois fois et arrête-toi.\nUne quatrième touche annule le gain.\nLe Frein ralentit la montée pendant 5 s.','Suis la flèche d’un seul geste.\nLa Purge efface la couleur dominante.','Garde le doigt sur la bande.\nRelâche quand le curseur est dans le vert.\nClean efface tout sauf les cadenas.'][i]);
+  this.explain.setText(['Tape trois fois et arrête-toi.\nUne quatrième touche annule le gain.\nLe Frein ralentit la montée pendant 5 s.','Suis la flèche d’un seul geste.\nLa Purge efface la couleur dominante.','Garde le doigt sur la bande.\nRelâche quand le curseur est dans le vert.\nClean vide la grille, −1 cran par cadenas.'][i]);
   this.record.setText(this.wins.filter(Boolean).length+' / 3 GESTES MAÎTRISÉS');
   this.pad=new ReflexPad(this,535,k,this.dir,(ok,pad)=>{
     if(ok)this.wins[i]=true;
@@ -1005,7 +1007,7 @@ class GameScene extends Phaser.Scene {
     this.score=qa.score; this.displayScore=qa.score;
     this.scoreText.setText(String(this.score)); this.scoreShadow.setText(String(this.score));
     this.activeColorCount=4;
-    this.currentSector=SECTORS.find(s=>s.id===qa.sector)||SECTORS[1];
+    this.currentSector=getSector(this.score);
     // Verrou intact (0,5) crans=2
     if (this.grid[5][0]) { this.grid[5][0].isLocked=true; this.grid[5][0].lockedCrans=CFG.locks.initialCrans; }
     // Verrou fissuré (1,5) crans=1
@@ -1021,7 +1023,7 @@ class GameScene extends Phaser.Scene {
     this._syncAllOverchargeTexts();
     this._updateDockHUD();
     this.updateHUD();
-    this.spawnFloatingText(this.W/2,this.gridY+40,'🔧 QA1 — SEC-02','#FF1744');
+    this.spawnFloatingText(this.W/2,this.gridY+40,'🔧 QA1 — '+this.currentSector.code,'#FF1744');
   }
 
   // ── QA_MALUS : SEC-04, Rush actif, Surcharge 1 tick, 1 tuile Gel ──
@@ -1511,7 +1513,7 @@ class GameScene extends Phaser.Scene {
       tg.fillRoundedRect(slot.sx+6,by,slot.sw-12,bh,9);
       def.icon.setAlpha(ready||isFreinOn?1:0.6);
       slot.lockLbl.setVisible(false);
-      slot.tapTxt.setText(ready?(CFG.hud.readyTag||'TAP')+' ×'+count:'STOCK '+count)
+      slot.tapTxt.setText((ready?(CFG.hud.readyTag||'TAP')+' · ':'STOCK ')+count+'/'+def.maxStacks)
         .setFontSize(ready?'16px':'13px').setStroke('#000',0).setColor(ready?'#090910':'#F5F5F0').setY(by+bh/2).setAlpha(1);
       slot.lbl.setColor(def.hexCol);
       if(isFreinOn)slot.chargeTxt.setText('Frein actif');
@@ -2474,6 +2476,13 @@ class GameScene extends Phaser.Scene {
         this.spawnBurst(n.x,n.y,n.isPanic?PAL.GOLD:NODE_COLORS[n.type]||PAL.WHITE,8,null);
         this.grid[r][c]=null;
         pts+=CFG.bonuses.active.clean.scorePerCran||50;
+      }else if(n){
+        // −1 cran par verrou, sans recharger la jauge CLEAN
+        n.lockedCrans=Math.max(0,n.lockedCrans-1);
+        n.isLocked=n.lockedCrans>0;
+        if(!n.isLocked)this.locksDestroyed++;
+        pts+=CFG.bonuses.active.clean.pointsPerNotch??50;
+        this.spawnFloatingText(n.x,n.y-18,n.isLocked?'🔒 FISSURÉ':'🔓 LIBÉRÉ !',n.isLocked?'#FF9900':'#C8FF00');
       }
     }
     this._freezeTiles.clear();
@@ -2861,12 +2870,12 @@ class GameScene extends Phaser.Scene {
     // Poussée temporelle
     if (!this.isGameOver&&!this.ghostActive&&!this.isAnimating&&!this.overdriveActive) {
       const sec=getSector(this.score);
-      let interval=this.rushActive
-        ? Math.floor((sec.pushIntervalMinMs||3200)/((CFG.malus.rushSpeedMult||1.75)))
-        : (sec.pushIntervalBaseMs||4800);
+      let interval=sec.pushIntervalBaseMs||4800;
   
       if (this.overdrivePenaltyMs>0) interval=Math.max(interval-1200,sec.pushIntervalMinMs||3200);
       interval=Math.max(interval,sec.pushIntervalMinMs||3200);
+      // SURTENSION après le clamp sectoriel, plancher technique 1600 ms
+      if (this.rushActive) interval=Math.max(1600,interval/(CFG.malus.rushSpeedMult||1.75));
 
       this.pushElapsed+=delta*(this.freinActive?(CFG.bonuses.active.freeze.slowFactor||0.6):1);
       const ratio=Math.min(this.pushElapsed/interval,1);

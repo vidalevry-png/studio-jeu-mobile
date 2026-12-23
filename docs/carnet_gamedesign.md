@@ -5679,3 +5679,24 @@ Dessins morts supprimés. Les dénominateurs du dock lisaient déjà `CFG.bonuse
 1. Chargement des sprites conditionné (0 requête par défaut), bandeau malus en rangée haute avec compteur réel, capsules de crans sur les verrous, tips bonus 2,2 s sous le dock, bouton SURGE clarifié. 12 blocs, non testés en navigateur.
 2. ⚠️ **CLEAN :** le texte imposé « −1 cran par verrou » est faux aujourd'hui, car `triggerCleanAll()` épargne les verrous sans les abîmer (équilibrage non touché). À trancher : le code ou le texte.
 3. ⚠️ **SURTENSION :** « ×1,75 » est affiché comme demandé, mais `pushIntervalMinMs` plafonne l'accélération réelle à environ ×1,09 à ×1,16 selon le secteur.
+
+
+---
+## Cycle #33 [DEV] (2026-12-23 15:21)
+✅ `index.html` mis à jour (`patch (9 bloc(s))`, syntaxe OK).
+
+*(Modèle GD exécuté : `gpt-6.3-astra` | effort=`high`)*
+*(Config JSON : OK (docs/game_config.json mis à jour))*
+*(Top modèles détectés : `gpt-6.3-astra, gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gpt-6.1-sol, gpt-6-sol, gpt-6-luna, gpt-6-astra`)*
+
+### Spec
+1. `triggerCleanAll()` : conserver nettoyage et pause ; retirer exactement 1 cran/verrou, synchroniser capsules/cadenas, créditer `pointsPerNotch` configuré et corriger le texte d’aide CLEAN.
+2. SURTENSION : après clamp sectoriel, appliquer `Math.max(1600, interval / CFG.malus.rushSpeedMult)` uniquement pendant le rush ; préserver FREIN.
+3. Secteur : fonction unique HUD/gameplay avec `score >= minScore && score < maxScore` ; `?qa=1` déduit le secteur du score, jamais de `qa.sector` forcé.
+4. Dock : utiliser `maxStacks` dans les libellés existants (`STOCK 0/3`, `0/3`, `0/2`, `TAP · 1/3`, `TAP · 1/2`) sans modifier le layout.
+5. Titre : retirer uniquement `29 / ARCADE` si confirmé comme ancien libellé de cycle ; aucun autre changement visuel.
+
+### Claude (patch (9 bloc(s)))
+1. CLEAN retire 1 cran par verrou (+`pointsPerNotch`) sans recharger sa jauge ; un verrou libéré devient une tuile jouable. SURTENSION : ×1,75 après clamp, plancher 1 600 ms, FREIN inchangé.
+2. `getSector()` était déjà en `>=` / `<` : seul `?qa=1` forçait le secteur, il le déduit maintenant du score. `29 / ARCADE` est retiré du titre et de l'Atelier (ancien n° de cycle), et le dock affiche les plafonds.
+3. 9 blocs, non testés en jeu. À surveiller : une SURTENSION qui démarre avec une barre déjà avancée peut déclencher une poussée immédiate.

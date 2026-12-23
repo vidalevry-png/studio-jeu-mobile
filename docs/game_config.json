@@ -1,40 +1,40 @@
 {
-  "version": "v2.2",
+  "version": "v3.0-streetpop",
   "game": {
     "columns": 6,
     "rows": 8
   },
   "palette": {
-    "bg": "#0B1020",
-    "panel": "#0E1426",
-    "gridLine": "#1A2340",
-    "stroke": "#F3F6FF",
-    "shadowUi": "#00F0FF",
-    "shadowAccent": "#B8FF2E",
+    "bg": "#101522",
+    "panel": "#171F33",
+    "gridLine": "#24304A",
+    "stroke": "#0D0D12",
+    "shadowUi": "#00E0FF",
+    "shadowAccent": "#FFD600",
     "ctaBg": "#FF2DAA",
-    "ctaText": "#0B1020",
+    "ctaText": "#0D0D12",
     "nodes": [
-      "#FF4F6D",
-      "#3B82FF",
+      "#FF4F38",
+      "#2B7FFF",
       "#B8FF2E",
       "#A855F7"
     ],
-    "lockIntact": "#3B82FF",
+    "lockIntact": "#00E0FF",
     "lockFissured": "#FF9900",
-    "bonusDouble": "#FFFFFF",
+    "bonusDouble": "#FFD600",
     "bonusVolt": "#00F0FF",
     "bonusShock": "#FF2DAA",
-    "malusRush": "#FF0040",
+    "malusRush": "#FF1744",
     "malusFreeze": "#5CE1E6",
-    "textPrimary": "#F3F6FF",
-    "textSecondary": "#AAB7D8"
+    "textPrimary": "#F7F7F2",
+    "textSecondary": "#B8C4DF"
   },
   "visual": {
-    "strokePx": 2,
-    "shadowOffset": 0,
+    "strokePx": 3,
+    "shadowOffset": 3,
     "gridLinePx": 1,
-    "dockCardHeightPx": 104,
-    "hudFontPx": 28,
+    "dockCardHeightPx": 106,
+    "hudFontPx": 26,
     "hudSubFontPx": 13,
     "zeroGlow": true,
     "useExternalSprites": false
@@ -52,6 +52,7 @@
         "chargeType": "combo",
         "threshold": 3,
         "maxStacks": 3,
+        "pointsPerTile": 80,
         "label": "PURGE",
         "sub": "COMBO"
       },
@@ -69,6 +70,7 @@
         "threshold": 4,
         "unlockSector": 2,
         "maxStacks": 2,
+        "pointsPerNotch": 50,
         "pauseMs": 1000,
         "label": "CLEAN",
         "sub": "CRANS"
@@ -77,6 +79,7 @@
     "auto": {
       "doubleScoreMs": 6000,
       "voltMs": 5000,
+      "voltSurgeGain": 35,
       "shockLineClear": 1,
       "spawnChanceBase": 0.06,
       "spawnChanceMax": 0.14,
@@ -231,7 +234,7 @@
   },
   "qa": {
     "qa1": {
-      "score": 2000,
+      "score": 1500,
       "sector": 2,
       "purgeProgress": 2,
       "purgeStacks": 0,
