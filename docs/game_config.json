@@ -1,5 +1,9 @@
 {
   "version": "v3.0-streetpop",
+  "game": {
+    "columns": 6,
+    "rows": 8
+  },
   "palette": {
     "bg": "#101522",
     "panel": "#171F33",
@@ -120,10 +124,10 @@
     "overchargeStartTicks": 5,
     "rushTempoMs": 4000,
     "rushSpeedMult": 1.75,
-    "rushBanner": "SURTENSION 4s",
+    "rushBanner": "SURTENSION!",
     "rushStripeColor": "#FF0040",
     "reshuffleAlertMs": 800,
-    "reshuffleBanner": "TASSEMENT",
+    "reshuffleBanner": "TASSEMENT!",
     "reshuffleExtraGravityTicks": 1,
     "freezeTileEnabledSector": 4,
     "freezeTileDurationMs": 4000,
@@ -243,7 +247,7 @@
       "score": 3800,
       "sector": 4,
       "activeMalus": "rush",
-      "banner": "SURTENSION 4s",
+      "banner": "SURTENSION!",
       "keepMalusVisible": true,
       "overchargeTicks": 1,
       "showFreezeTile": true

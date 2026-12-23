@@ -5722,3 +5722,25 @@ Dessins morts supprimés. Les dénominateurs du dock lisaient déjà `CFG.bonuse
 **Résumé :** sprites vérifiés après chargement (`'sprites'` seulement si les 16 textures existent, sinon `'procedural'`), dock en stickers inclinés, verrous à LED sans cadenas ni crans dessinés par code, favicon neutre contre le 404.
 Le secteur passe par un seul `_syncSector()`, ce qui corrige aussi une SURTENSION immédiate après un changement de secteur via PURGE/CLEAN ; `bg_arena`, CLEAN (−1 cran, +50) et `max(1600, clamp/1.75)` étaient déjà conformes.
 Rien n'a été exécuté : à contrôler sur `?qa=1` et `?qa=malus`, ainsi que la présence des 16 fichiers dans `assets/sprites/`.
+
+
+---
+## Cycle #35 [DEV] (2026-12-23 16:09)
+✅ `index.html` mis à jour (`patch (11 bloc(s))`, syntaxe OK).
+
+*(Modèle GD exécuté : `gpt-6.3-astra` | effort=`high`)*
+*(Config JSON : OK (docs/game_config.json mis à jour))*
+*(Top modèles détectés : `gpt-6.3-astra, gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gpt-6.1-sol, gpt-6-sol, gpt-6-luna, gpt-6-astra`)*
+
+### Spec
+1. SURTENSION : hitstop visuel 80 ms, slam diagonal jaune/rouge « SURTENSION! ×1.75 » 400 ms + shake sec, repli compact haut ; jamais bloquer les entrées.
+2. Rush actif : décompte réel géant 4→1 (alpha 0,22) derrière les pièces + rubans diagonaux défilants latéraux ; maintenir ces trois éléments en `?qa=malus`.
+3. Callouts inclinés −10°, gras contour `#0D0D12`, rebond puis fondu 600 ms : `COMBO ×N!` dès 4, `CRACK!`, `PURGE!`, `CLEAN!`, `FREEZE!`, `VORTEX ×N!`.
+4. Chaîne : zigzags ADD léger + cœur blanc, segment libre plus fin/translucide ; échelle 1,05→1,15 et vibration progressive, restauration au retrait/relâchement.
+5. Vortex et verrou brisé : flash blanc 65 ms + `cameras.main.shake(90,0.004)` ; CRACK! aussi sur fissure, sans cumuler les secousses.
+6. PURGE : éclairs en cascade ; FREIN : balayage cyan vertical aller-retour ; CLEAN : flash et balayage graffiti lime ; recycler les Graphics, détruire les FX temporaires.
+
+### Claude (patch (11 bloc(s)))
+1. Slam `SURTENSION! ×1.75` de 400 ms sans blocage des entrées (hitstop sur les tweens seuls), décompte filigrane et rubans pilotés par `rushActive`, donc maintenus en `?qa=malus`.
+2. Callouts, chaîne en zigzag, flash et shake Vortex/verrou, FX PURGE/FREIN/CLEAN sur un seul Graphics recyclé ; le `N` de `COMBO ×N!` est la longueur de chaîne, celui de `VORTEX ×N!` le nombre de jetons aspirés.
+3. Corrigé au passage : le cadre du FREIN restait affiché après la fin de l'effet. 11 blocs, non testés en navigateur : à vérifier avec `?qa=1` et `?qa=malus`.

@@ -66,6 +66,10 @@
 <script id="surge-config">
 window.SURGE_CONFIG = {
   "version": "v3.0-streetpop",
+  "game": {
+    "columns": 6,
+    "rows": 8
+  },
   "palette": {
     "bg": "#101522",
     "panel": "#171F33",
@@ -186,10 +190,10 @@ window.SURGE_CONFIG = {
     "overchargeStartTicks": 5,
     "rushTempoMs": 4000,
     "rushSpeedMult": 1.75,
-    "rushBanner": "SURTENSION 4s",
+    "rushBanner": "SURTENSION!",
     "rushStripeColor": "#FF0040",
     "reshuffleAlertMs": 800,
-    "reshuffleBanner": "TASSEMENT",
+    "reshuffleBanner": "TASSEMENT!",
     "reshuffleExtraGravityTicks": 1,
     "freezeTileEnabledSector": 4,
     "freezeTileDurationMs": 4000,
@@ -309,7 +313,7 @@ window.SURGE_CONFIG = {
       "score": 3800,
       "sector": 4,
       "activeMalus": "rush",
-      "banner": "SURTENSION 4s",
+      "banner": "SURTENSION!",
       "keepMalusVisible": true,
       "overchargeTicks": 1,
       "showFreezeTile": true
@@ -965,7 +969,20 @@ class GameScene extends Phaser.Scene {
 
     // Couches graphiques
 
-    this.rushStripeGfx = this.add.graphics().setDepth(2); // stries rush bords
+    this.tweens.timeScale=1;
+    this._callouts=[]; this._rushSlam=null; this._bonusFx=null; this.freinOverlay=null;
+    bake.call(this,'rush_tape',16,32,2,ctx=>{
+      ctx.fillStyle=CFG.malus.rushStripeColor||P.malusRush; ctx.fillRect(0,0,16,32);
+      ctx.fillStyle='#FFD600'; ctx.beginPath();
+      ctx.moveTo(0,16); ctx.lineTo(16,0); ctx.lineTo(16,16); ctx.lineTo(0,32); ctx.fill();
+    });
+    const tapeW=Math.max(8,this.gridX);
+    this.rushTapes=[0,this.W-tapeW].map(x=>this.add.tileSprite(x,0,tapeW,this.H,'rush_tape')
+      .setOrigin(0).setTileScale(0.5).setDepth(2).setVisible(false));
+    this.rushCount=this.add.text(this.W/2,this.gridY+this.gridH*0.45,'4',
+      this._comic(Math.floor(this.gridH*0.62),'#FFD600',0)).setOrigin(0.5).setDepth(3).setAlpha(0);
+    this.bonusGfx=this.add.graphics().setDepth(16.5).setBlendMode(Phaser.BlendModes.ADD);
+    this.flashRect=this.add.rectangle(0,0,this.W,this.H,0xFFFFFF).setOrigin(0).setDepth(20).setAlpha(0);
     this.loopPrevGfx   = this.add.graphics().setDepth(5);
     this.nodeGfx       = this.add.graphics().setDepth(10);
     this.lineGfx       = this.add.graphics().setDepth(11);
@@ -1119,42 +1136,86 @@ class GameScene extends Phaser.Scene {
   }
 
   // ── RUSH STRIPES — bords écran striés rouge net ───────────
+  // Rubans défilants + décompte filigrane, pilotés par l'état à chaque frame
   _drawRushStripes() {
-    const g=this.rushStripeGfx; g.clear();
-    if(!this.rushActive)return;
-    const rushInt=hexToInt(CFG.malus.rushStripeColor||'#FF0040');
-    const W=this.W, H=this.H;
-    // Secousse caméra 80 ms si pas déjà en cours
-    if(!this._rushShaking){
-      this._rushShaking=true;
-      this.cameras.main.shake(80,0.012);
-      this.time.delayedCall(300,()=>{this._rushShaking=false;});
+    const on=this.rushActive&&!this.isGameOver;
+    this.rushTapes.forEach((t,i)=>{
+      t.setVisible(on);
+      t.tilePositionY=(i?1:-1)*this.time.now*0.16;
+    });
+    this.rushCount.setAlpha(on?0.22:0);
+    if (!on) return;
+    const s=this.rushTimer/1000, n=Math.max(1,Math.ceil(s));
+    this.rushCount.setText(String(n)).setScale(1+0.14*Phaser.Math.Clamp(1+(s-n)*5,0,1));
+  }
+
+  // ── FX STREET-POP ────────────────────────────────────────
+  _comic(size,color,stroke=Math.round(size*0.28)) {
+    return {fontFamily:'Impact, "Arial Black", Arial, sans-serif',fontStyle:'bold',fontSize:size+'px',
+      color,stroke:'#0D0D12',strokeThickness:stroke,align:'center',padding:{x:8,y:6}};
+  }
+  // Hitstop visuel : seuls les tweens gèlent, les entrées restent actives
+  _rushSlamFx() {
+    const g=this.add.graphics();
+    [[0x0D0D12,80],[PAL.RUSH,74],[PAL.GOLD,60]].forEach(([c,h])=>g.fillStyle(c,1).fillRect(-260,-h,520,h*2));
+    const t=this.add.text(0,0,(CFG.malus.rushBanner||'SURTENSION!')+'\n×'+(CFG.malus.rushSpeedMult||1.75),
+      this._comic(56,P.malusRush)).setOrigin(0.5).setLineSpacing(-14);
+    t.setScale(Math.min(1,350/t.width));
+    const s=this._rushSlam=this.add.container(this.W/2,this.gridY+this.gridH*0.28,[g,t])
+      .setDepth(28).setAngle(-10).setScale(1.5);
+    this.tweens.timeScale=0;
+    this.time.delayedCall(80,()=>{
+      this.tweens.timeScale=1;
+      this.tweens.add({targets:s,scale:1,duration:70,ease:'Cubic.easeIn',onComplete:()=>{
+        this.cameras.main.shake(90,0.012);
+        this.tweens.add({targets:s,y:this.gridY+18,scale:0.2,angle:0,delay:150,duration:100,ease:'Cubic.easeIn',
+          onComplete:()=>{s.destroy();this._rushSlam=null;}});
+      }});
+    });
+  }
+  _callout(x,y,text,color) {
+    y=Phaser.Math.Clamp(y,this.gridY+60,this.gridY+this.gridH-40);
+    const step=y<this.gridY+this.gridH/2?48:-48;
+    while (this._callouts.some(o=>Math.abs(o.y-y)<48)) y+=step;
+    const t=this.add.text(0,y,text,this._comic(38,color)).setOrigin(0.5).setDepth(29).setAngle(-10).setScale(0.3);
+    const half=t.width/2+6;
+    t.setX(Phaser.Math.Clamp(x,half,this.W-half));
+    this._callouts.push(t);
+    this.tweens.add({targets:t,scale:1,duration:220,ease:'Back.easeOut',easeParams:[3]});
+    this.tweens.add({targets:t,alpha:0,delay:400,duration:200,onComplete:()=>{
+      this._callouts=this._callouts.filter(o=>o!==t);t.destroy();
+    }});
+  }
+  // shake() sans force : ignoré si une secousse est déjà en cours
+  _impactFlash(color=0xFFFFFF) {
+    this.tweens.killTweensOf(this.flashRect);
+    this.flashRect.setFillStyle(color).setAlpha(0.6);
+    this.tweens.add({targets:this.flashRect,alpha:0,duration:65});
+    this.cameras.main.shake(90,0.004);
+  }
+  _crack(node,broken) {
+    if (broken) this._impactFlash();
+    if (this.time.now-(this._crackAt??-1e4)<120) return; // un seul CRACK! par impact groupé
+    this._crackAt=this.time.now;
+    this._callout(node.x,node.y-20,'CRACK!',broken?colors4.clean:P.lockFissured);
+  }
+  // FX de bonus : un seul Graphics recyclé, draw(g, t de 0 à 1)
+  _playFx(ms,draw) {
+    const g=this.bonusGfx;
+    this._bonusFx?.remove();
+    this._bonusFx=this.tweens.addCounter({from:0,to:1,duration:ms,
+      onUpdate:tw=>{g.clear();draw(g,tw.getValue());},
+      onComplete:()=>{g.clear();this._bonusFx=null;}});
+  }
+  _zigzag(a,b,amp,seed) {
+    const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1;
+    const n=Math.max(2,Math.min(14,Math.round(len/11))), out=[];
+    for (let i=0;i<=n;i++) {
+      const r=Math.sin(seed*12.9898+i*78.233)*43758.5453;
+      const k=i===0||i===n?0:(i%2?1:-1)*amp*(0.4+0.6*(r-Math.floor(r)));
+      out.push({x:a.x+dx*i/n-dy/len*k,y:a.y+dy*i/n+dx/len*k});
     }
-    // Fissures rouges fixes sur les bords — 4 diagonales par coin
-    const cr=16;
-    // Coin haut-gauche
-    g.lineStyle(3,rushInt,0.90);
-    g.beginPath();g.moveTo(0,cr);g.lineTo(cr,0);g.strokePath();
-    g.beginPath();g.moveTo(0,cr*2.2);g.lineTo(cr*2.2,0);g.strokePath();
-    g.beginPath();g.moveTo(0,cr*0.5);g.lineTo(cr*0.5,0);g.strokePath();
-    // Coin haut-droit
-    g.beginPath();g.moveTo(W-cr,0);g.lineTo(W,cr);g.strokePath();
-    g.beginPath();g.moveTo(W-cr*2.2,0);g.lineTo(W,cr*2.2);g.strokePath();
-    g.beginPath();g.moveTo(W-cr*0.5,0);g.lineTo(W,cr*0.5);g.strokePath();
-    // Coin bas-gauche
-    g.beginPath();g.moveTo(0,H-cr);g.lineTo(cr,H);g.strokePath();
-    g.beginPath();g.moveTo(0,H-cr*2.2);g.lineTo(cr*2.2,H);g.strokePath();
-    g.beginPath();g.moveTo(0,H-cr*0.5);g.lineTo(cr*0.5,H);g.strokePath();
-    // Coin bas-droit
-    g.beginPath();g.moveTo(W-cr,H);g.lineTo(W,H-cr);g.strokePath();
-    g.beginPath();g.moveTo(W-cr*2.2,H);g.lineTo(W,H-cr*2.2);g.strokePath();
-    g.beginPath();g.moveTo(W-cr*0.5,H);g.lineTo(W,H-cr*0.5);g.strokePath();
-    // Bandes latérales fines (liseré)
-    g.fillStyle(rushInt,0.22);
-    g.fillRect(0,0,8,H);
-    g.fillRect(W-8,0,8,H);
-    g.fillRect(0,0,W,8);
-    g.fillRect(0,H-8,W,8);
+    return out;
   }
 
   // ── HUD ──────────────────────────────────────────────────
@@ -1605,22 +1666,23 @@ class GameScene extends Phaser.Scene {
     this.freinTimer=CFG.bonuses.active.freeze.durationMs||5000;
     SFX.frein(); vibrate([20,10,30]);
     const ox=this.gridX, oy=this.gridY, ow=this.gridW, oh=this.gridH;
-    // Overlay ambré persistant pendant toute la durée du frein
-    if(this.freinOverlay)this.freinOverlay.destroy();
+    // Cadre cyan persistant, retiré par _renderMalusBanner dès la fin du frein
+    this.freinOverlay?.destroy();
     this.freinOverlay=this.add.graphics().setDepth(9.8);
-    this.freinOverlay.lineStyle(3,0xFFAA00,0.65).strokeRoundedRect(ox-3,oy-3,ow+6,oh+6,16);
-    this.freinOverlay.fillStyle(0xFFAA00,0.07).fillRoundedRect(ox-3,oy-3,ow+6,oh+6,16);
-    // Flash d'activation court
-    const flash=this.add.graphics().setDepth(10.5);
-    flash.fillStyle(0xFFAA00,0.30).fillRoundedRect(ox-3,oy-3,ow+6,oh+6,16);
-    for(let i=0;i<14;i++){
-      const px=ox+Math.random()*ow, py=oy+Math.random()*oh;
-      flash.fillStyle(0xFFEE99,0.50).fillRect(px,py,2,5+Math.random()*7);
-    }
-    this.tweens.add({targets:flash,alpha:0,duration:500,ease:'Quad.easeIn',
-      onComplete:()=>flash.destroy()});
-    // L'overlay ambré disparaît en fin de frein (géré dans update via freinTimer)
-    this.showBanner(`FREIN\nMontée ralentie 5 s`,'#FFAA00');
+    this.freinOverlay.lineStyle(3,PAL.FREEZE_TILE,0.65).strokeRoundedRect(ox-3,oy-3,ow+6,oh+6,16);
+    this.freinOverlay.fillStyle(PAL.FREEZE_TILE,0.07).fillRoundedRect(ox-3,oy-3,ow+6,oh+6,16);
+    // Balayage cyan vertical aller-retour, avec traînée
+    this._playFx(420,(g,t)=>{
+      const down=t<0.5, y=oy+oh*(down?t*2:2-t*2);
+      g.fillStyle(PAL.FREEZE_TILE,0.18);
+      for(let i=1;i<=3;i++){
+        const e=Phaser.Math.Clamp(y+(down?-18:18)*i,oy,oy+oh);
+        g.fillRect(ox,Math.min(y,e),ow,Math.abs(y-e));
+      }
+      g.lineStyle(9,PAL.FREEZE_TILE,0.6).lineBetween(ox,y,ox+ow,y);
+      g.lineStyle(3,PAL.WHITE,0.9).lineBetween(ox,y,ox+ow,y);
+    });
+    this._callout(this.W/2,oy+oh*0.4,'FREEZE!',P.malusFreeze);
     this.freinTimerText.setText('FREIN 5.0s').setAlpha(1);
     this._updateDockHUD();
   }
@@ -1752,8 +1814,7 @@ class GameScene extends Phaser.Scene {
     this.rushTimer=CFG.malus.rushTempoMs||4000;
     SFX.rushMalus(); vibrate([30,10,50,10,30]);
     this._drawRushStripes();
-    // Bandeau brutaliste + secousse
-    this.cameras.main.shake(220,0.014);
+    this._rushSlamFx();
   }
 
   // Alerte ponctuelle : décompte réel sur ms (ou compteur fixe), puis maintien 900 ms
@@ -1789,7 +1850,11 @@ class GameScene extends Phaser.Scene {
     t.setText(label+(count?' · ':'')); c.setText(count);
     const w=t.width+c.width, k=Math.min(1,(this.gridW-24)/Math.max(1,w)), x=this.W/2-w*k/2;
     t.setScale(k).setX(x); c.setScale(k).setX(x+t.width*k);
-    for (const o of [this.malusBox,t,c]) o.setAlpha(label?1:0);
+    // Le bandeau compact prend le relais quand le slam s'est replié
+    const show=label&&(!this._rushSlam||a?.urgent);
+    for (const o of [this.malusBox,t,c]) o.setAlpha(show?1:0);
+    this._drawRushStripes();
+    if (this.freinOverlay&&!this.freinActive){this.freinOverlay.destroy();this.freinOverlay=null;}
   }
 
   // Première disponibilité d'un bonus : bandeau 2,2 s sous le dock, sans zone tactile
@@ -2225,7 +2290,7 @@ class GameScene extends Phaser.Scene {
           phase=2;
           parts.forEach(p=>p.img.setVisible(false));
           this.spawnBurst(cx,cy,PAL.WHITE,V.shardCount??14,null);
-          this.cameras.main.shake(V.shakeMs??75,V.shakeIntensity??0.006);
+          this._impactFlash();
         }
         for(let i=0;i<waves;i++){
           const u=(t-freeze-spiral-i*waveGap)/Math.max(1,shock-(waves-1)*waveGap);
@@ -2252,30 +2317,31 @@ class GameScene extends Phaser.Scene {
     if (node.lockedCrans<=0){
       node.isLocked=false;node.lockedCrans=0;
       SFX.lockedBreak();vibrate(50);
-      this.spawnFloatingText(node.x,node.y-20,'🔓 LIBÉRÉ !','#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'));
+      this._crack(node,true);
       this.locksDestroyed++;
       toClear.add(node);
     } else {
       SFX.lockedCrack();vibrate(20);
-      this.spawnFloatingText(node.x,node.y-18,'🔒 FISSURÉ','#FF9900');
+      this._crack(node,false);
     }
   }
 
   _clearAnimGuard() { if (this.animGuard){this.animGuard.remove(false);this.animGuard=null;} }
 
   _postChainResolve(toActuallyRemove,isLoop,cx,cy,gained,chainNodes) {
+    const size=toActuallyRemove.size, len=chainNodes.length;
     if (isLoop) {
       SFX.loopSurge(this.loopStreak); vibrate([30,20,45,20,35]);
       this.hitstopTimer=70;
       this.spawnElectricRing(cx,cy,PAL.SHADOW_ACC);
       this._triggerGridPulse();
-      this.showBanner(`${toActuallyRemove.size} JETONS ASPIRÉS\n+${gained}`,'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'));
+      this._callout(cx,cy-30,`VORTEX${size?' ×'+size:''}!`,'#FFD600');
     } else {
-      SFX.snap(toActuallyRemove.size,this.combo); vibrate(15);
-      this.cameras.main.shake(90,toActuallyRemove.size>=5?0.007:0.003);
-      if (toActuallyRemove.size>=5) this.showBanner(`SNAP ×${toActuallyRemove.size}!\n+${gained}`,'#'+PAL.OVERDRIVE.toString(16).padStart(6,'0'));
-      else this.spawnFloatingText(cx,cy,`+${gained}`,'#FFFFFF');
+      SFX.snap(size,this.combo); vibrate(15);
+      this.cameras.main.shake(90,size>=5?0.007:0.003);
+      if (len>=4) this._callout(cx,cy-30,`COMBO ×${len}!`,P.shadowUi);
     }
+    this.spawnFloatingText(cx,cy+(isLoop||len>=4?56:0),`+${gained}`,'#FFFFFF');
     this.applyGravity();
     if (chainNodes.length>=6) this.spawnPanicStar();
     this.updateHUD();
@@ -2380,31 +2446,18 @@ class GameScene extends Phaser.Scene {
     SFX.purgeColor();vibrate([30,15,50]);
     const col=NODE_COLORS[targetType]||PAL.WHITE;
     const colHex='#'+col.toString(16).padStart(6,'0');
-    // Onde chromatique unique depuis le centre de la grille
-    const cx=this.gridX+this.gridW/2, cy=this.gridY+this.gridH/2;
-    const maxR=Math.max(this.gridW,this.gridH)*0.80;
-    const wave=this.add.graphics().setDepth(10.6);
-    const wObj={r:8};
-    this.tweens.add({
-      targets:wObj,r:maxR,duration:250,ease:'Quad.easeOut',
-      onUpdate:()=>{
-        wave.clear();
-        const frac=wObj.r/maxR;
-        wave.lineStyle(5*(1-frac)+1,col,0.90*(1-frac));
-        wave.strokeCircle(cx,cy,wObj.r);
-        wave.lineStyle(2,col,0.40*(1-frac));
-        wave.strokeCircle(cx,cy,wObj.r*0.72);
-      },
-      onComplete:()=>wave.destroy()
+    // Éclairs en cascade : du haut de la grille, puis de tuile en tuile
+    const hits=[{x:toPurge[0].x,y:this.gridY},...toPurge.map(n=>({x:n.x,y:n.y}))];
+    this._playFx(360,(g,t)=>{
+      for(let i=1;i<hits.length;i++){
+        const age=t*1.35-(i-1)/toPurge.length;
+        if(age<0||age>0.35)continue;
+        const a=1-age/0.35, z=this._zigzag(hits[i-1],hits[i],12,Math.floor(t*12)+i);
+        g.lineStyle(9,col,a*0.5).strokePoints(z);
+        g.lineStyle(3,PAL.WHITE,a).strokePoints(z);
+        g.fillStyle(col,a*0.6).fillCircle(hits[i].x,hits[i].y,this.nodeR*1.2);
+      }
     });
-    // Flash groupé sur toutes les tuiles via un seul Graphics
-    const flashG=this.add.graphics().setDepth(10.4);
-    for(const n of toPurge){
-      flashG.fillStyle(col,0.65).fillRoundedRect(n.x-28,n.y-24,56,48,10);
-      flashG.fillStyle(0xFFFFFF,0.35).fillRoundedRect(n.x-28,n.y-24,56,20,10);
-    }
-    this.tweens.add({targets:flashG,alpha:0,scaleX:1.15,scaleY:1.15,
-      duration:200,ease:'Quad.easeOut',onComplete:()=>flashG.destroy()});
     let pts=0;
     for(const n of toPurge){
       this._removeOverchargeText(n);
@@ -2415,7 +2468,8 @@ class GameScene extends Phaser.Scene {
     if(this.score2xActive)pts*=2;
     this.score+=pts;
     this.cameras.main.shake(160,0.010);
-    this.showBanner(`PURGE x${toPurge.length}\n+${pts}`,colHex);
+    this._callout(this.W/2,this.gridY+this.gridH*0.4,'PURGE!',colHex);
+    this.spawnFloatingText(this.W/2,this.gridY+this.gridH*0.4+86,`+${pts}`,'#FFFFFF');
     this.applyGravity();this.updateHUD();
     if(this.score>this.bestScore){this.bestScore=this.score;saveData.setItem('surge_best',String(this.bestScore));}
   }
@@ -2425,32 +2479,18 @@ class GameScene extends Phaser.Scene {
     this.bonusStacks.clean=Math.max(0,this.bonusStacks.clean-1);
     SFX.cleanAll();vibrate([50,20,80,20,60]);
     this.cameras.main.shake(280,0.020);
-    // Balayage blanc diagonal : bande qui traverse la grille en 200 ms
+    // Coup de bombe lime en serpentin, avec coulures
     const gx=this.gridX, gy=this.gridY, gw=this.gridW, gh=this.gridH;
-    const sweep=this.add.graphics().setDepth(10.7);
-    const sweepObj={t:0};
-    this.tweens.add({
-      targets:sweepObj,t:1,duration:200,ease:'Cubic.easeInOut',
-      onUpdate:()=>{
-        sweep.clear();
-        const prog=sweepObj.t;
-        // Bande diagonale blanc opaque qui avance
-        const bw=gw*0.45;
-        const startX=gx-bw+(gw+bw)*prog;
-        sweep.fillStyle(0xFFFFFF,0.55);
-        // Parallélogramme diagonal
-        sweep.fillTriangle(
-          startX,gy, startX+bw,gy,
-          startX+bw-gh*0.25,gy+gh, startX-gh*0.25,gy+gh
-        );
-        // Bordure avant du sweep
-        sweep.lineStyle(3,0xFFFFFF,0.90);
-        sweep.beginPath();
-        sweep.moveTo(startX+bw,gy);
-        sweep.lineTo(startX+bw-gh*0.25,gy+gh);
-        sweep.strokePath();
-      },
-      onComplete:()=>sweep.destroy()
+    this._playFx(360,(g,t)=>{
+      const p=Math.min(1,t*1.5)*6, a=Math.min(1,(1-t)*3), path=[];
+      for(let i=0;i<=Math.ceil(p);i++){
+        const k=Math.min(i,p), f=Math.floor(k), d=k-f;
+        path.push({x:gx+22+(gw-44)*(f%2?1-d:d),y:gy+16+(gh-32)*k/6});
+      }
+      g.lineStyle(34,lime,a*0.7).strokePoints(path);
+      g.lineStyle(8,PAL.WHITE,a*0.8).strokePoints(path);
+      g.fillStyle(lime,a*0.7);
+      for(const q of path)g.fillCircle(q.x,q.y,21).fillRect(q.x-3,q.y,6,45*t);
     });
     let pts=0;
     for(let r=0;r<this.ROWS;r++)for(let c=0;c<this.COLS;c++){
@@ -2466,14 +2506,16 @@ class GameScene extends Phaser.Scene {
         n.isLocked=n.lockedCrans>0;
         if(!n.isLocked)this.locksDestroyed++;
         pts+=CFG.bonuses.active.clean.pointsPerNotch??50;
-        this.spawnFloatingText(n.x,n.y-18,n.isLocked?'🔒 FISSURÉ':'🔓 LIBÉRÉ !',n.isLocked?'#FF9900':'#C8FF00');
+        this._crack(n,!n.isLocked);
       }
     }
     this._freezeTiles.clear();
     if(this.score2xActive)pts*=2;
     this.score+=pts;
     this._triggerGridPulse();
-    this._showSectorBanner(`✨ CLEAN\n+${pts}`,'#'+(PAL.SHADOW_ACC).toString(16).padStart(6,'0'));
+    this._impactFlash(lime);
+    this._callout(this.W/2,gy+gh*0.4,'CLEAN!',colors4.clean);
+    this.spawnFloatingText(this.W/2,gy+gh*0.4+86,`+${pts}`,'#FFFFFF');
     this.pushElapsed=0;this.applyGravity();this.updateHUD();this.inDanger=false;
     if(this.score>this.bestScore){this.bestScore=this.score;saveData.setItem('surge_best',String(this.bestScore));}
     this._updateDockHUD();
@@ -3035,7 +3077,7 @@ class GameScene extends Phaser.Scene {
     if (tension>0) {
       const amp=(D.vibrationMaxPx??1.5)*tension;
       const w=time*0.002*Math.PI*(D.vibrationHz??18)+node.col*1.7+node.row;
-      size*=1+((D.scaleMax??1.08)-1)*tension;
+      size*=1+((D.scaleMax??1.095)-1)*tension; // × 1,05 de sélection : 1,05 → 1,15
       x+=Math.sin(w)*amp; y+=Math.cos(w*1.3)*amp;
     }
     const sx=node.sx??1, sy=node.sy??1;
@@ -3106,12 +3148,27 @@ class GameScene extends Phaser.Scene {
     const col=this.isLoopClosed?PAL.SHADOW_ACC:(NODE_COLORS[this.chainColor]??PAL.GOLD);
     const p=this.input.manager.pointers[this.dragId];
     const tip=this.isLoopClosed?ch[0]:(p?this._boardPoint(p):this.finger);
-    const pts=[...ch,tip], core=hexToInt(D.coreColor||'#FFFFFF');
+    const core=hexToInt(D.coreColor||'#FFFFFF');
+    const links=this.isLoopClosed?[...ch,tip]:ch;
+    const step=Math.floor(this.time.now/45), half=this.cellSize*0.54;
     g.setBlendMode(Phaser.BlendModes.ADD);
-    g.lineStyle(D.haloWidthPx??10,col,D.haloAlpha??0.38).strokePoints(pts);
-    g.lineStyle(D.coreWidthPx??2,core,1).strokePoints(pts);
-    g.fillStyle(col,0.60).fillCircle(tip.x,tip.y,9);
-    g.fillStyle(core,1).fillCircle(tip.x,tip.y,4);
+    // Tuiles validées : cadre, ancre et arc électrique plein
+    for (const n of ch) {
+      g.lineStyle(3,core,0.75).strokeRoundedRect(n.x-half,n.y-half,half*2,half*2,13);
+      g.fillStyle(core,1).fillCircle(n.x,n.y,4);
+    }
+    for (let i=1;i<links.length;i++) {
+      const z=this._zigzag(links[i-1],links[i],7,step+i);
+      g.lineStyle(D.haloWidthPx??10,col,D.haloAlpha??0.45).strokePoints(z);
+      g.lineStyle(D.coreWidthPx??3,core,1).strokePoints(z);
+    }
+    // Segment libre vers le doigt : fin et translucide
+    if (!this.isLoopClosed) {
+      const z=this._zigzag(ch[ch.length-1],tip,4,step);
+      g.lineStyle(4,col,0.28).strokePoints(z);
+      g.lineStyle(1,core,0.45).strokePoints(z);
+      g.fillStyle(col,0.35).fillCircle(tip.x,tip.y,7);
+    }
   }
 
   // ── FX ───────────────────────────────────────────────────
