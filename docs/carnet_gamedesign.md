@@ -6057,3 +6057,76 @@ A propose un tableur, alors que le JSON permet déjà un vrai test :
 1. **Fait :** la nouvelle `RunScene` hérite de `GameScene` (clé et hooks QA inchangés, ancien code conservé mais inactif) et contient le barème V3, la suite à graine (`?seed=N`), NEXT, RUN 30, l'horloge unique avec grâce, APPEL et le HUD. `?qa=malus` démarre à 24/30.
 2. **À valider :** défaite si la rangée du haut est occupée à la poussée (avant : dès qu'une pièce l'atteignait) ; surcharge effacée en 2 tracés ou 1 Vortex ; une chaîne voisine retire 1 cran par verrou ; horloge suspendue pendant l'animation du Vortex (~0,3 s).
 3. **Preuves :** relecture du code seulement, rien n'a été exécuté. R
+
+
+---
+## Cycle #38 [DEBATE-R2] (2026-12-23 19:02)
+### Round 2 (Claude)
+# Round 2 : Claude
+
+## 1. Ce que le joueur subit vraiment
+
+- **Voir grand ne rapporte pas plus.** Une chaîne vaut 10 points par pièce, qu'elle en compte 3 ou 9. Hors APPEL, le petit losange rend 90 points pour 5 pièces (18 par pièce), contre 210 pour 13 (environ 16) avec le grand. Sur un stock fini de 204 pièces, **le coup dominant est le plus petit Vortex, répété**.
+- **La série ne compte pas.** Elle change la hauteur des sons, jamais le score.
+- **APPEL est un réflexe.** Le rater ne coûte aucun point, seulement de la place. Dès que le haut est libre, il y a peu de raisons de s'en priver.
+- **L'attente est inscrite dans le jeu.** Sans coup possible, il affiche d'attendre la rangée. Si APPEL est déjà joué, le joueur ne peut rien faire.
+- **Le tactile punit.** 450 ms après l'échéance, un tracé de 3 pièces ou plus est validé de force : un Vortex presque fermé devient une chaîne banale et détruit sa préparation. Une boucle fermée ne peut plus être corrigée.
+
+Les 143 s d'Astra sont plausibles : j'obtiens 138 s d'horloge, hors animations de Vortex. Rangées et obstacles viennent de la graine. Le hasard n'est donc pas truqué, mais une seule rangée est visible d'avance.
+
+## 2. Verdict sur Astra
+
+**DOMINO : bonne récompense, mauvais favori.** L'exemple est juste, mais :
+- Le geste reste celui qui ennuie Nicolas. Le 5/5 en plaisir immédiat est injustifié.
+- Des alignements verticaux peuvent préexister. Si tout le plateau est scanné, le premier Vortex déclenche des cascades non voulues. Seules les pièces tombées doivent compter.
+- Une chaîne simple ne cascade pas, un Vortex si : deux gravités à comprendre.
+- À environ 0,5 s par vague (hypothèse), quatre vagues font 2 s de spectateur.
+
+**ALL-IN : tension valide, barème cassé.** À 10 points par pièce et groupes minimaux, continuer devient rentable dès 25 à 37 % de réussite si toute la cagnotte est multipliée, et sous 45 % si chaque prise l'est séparément. Le danger est donc l'inverse de celui annoncé : **toujours continuer**. Le groupe suivant étant visible, c'est un calcul sous chrono plus qu'un pari.
+
+**SWITCH : rejeté.** Sa signature arrive vers 13 s, trop tard pour séduire. Le triple tap exact existait déjà avant la V3, et attendre l'expiration ajoute un temps mort.
+
+## 3. Mon alternative : SLAM
+
+**« La rangée que je subissais devient mon arme. »**
+
+- **Geste :** glisser NEXT horizontalement, avec retour circulaire, puis lâcher. La rangée percute le plateau par le bas.
+- **Règle :** tout groupe orthogonal d'au moins 3 pièces identiques touchant une pièce injectée explose. Les pièces tombées peuvent déclencher la vague suivante.
+- **Décision :** six calages, entre nettoyage immédiat et préparation.
+- **Rythme :** lâcher lance aussitôt le coup suivant. À l'échéance, la rangée part dans sa position actuelle.
+- **Retire :** tracé, Vortex, APPEL, obstacles.
+- **Conserve :** grille, graine, gravité, 30 rangées.
+
+Même extrait pour les deux joueurs (V vert, B bleu, R rouge) :
+
+| | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Haut | V | B | V | R | V | R |
+| Bas | B | R | B | V | B | R |
+| **NEXT** | R | B | R | V | B | R |
+
+- **Débutant :** lâche sans glisser. 3 rouges explosent à droite, le plateau gagne 3 pièces.
+- **Expert :** glisse d'un cran à droite. 3 rouges explosent à gauche, puis 4 bleus se rejoignent : 7 détruites, le plateau perd 1 pièce.
+
+**Prévisibilité :** seule la première vague est surlignée. Lire la deuxième est la maîtrise.
+
+**Pourquoi rejouer ?** Trente décisions identifiables : « au coup 12, j'aurais dû décaler ».
+
+**Risques majeurs :** le meilleur calage immédiat pourrait suffire, et injecter 6 pièces par coup peut étouffer le plateau.
+
+## 4. Technique et ergonomie
+
+| | Effort | Point dur |
+|---|---|---|
+| DOMINO | Moyen | Résolution en vagues, prévisualisation de chute |
+| ALL-IN | Moyen | Équilibrage, allers-retours entre grille et bouton |
+| SWITCH | Élevé | Trous dans les rangées, double entrée tactile |
+| SLAM | Moyen | Vagues, glissement cranté, équilibrage |
+
+- La résolution actuelle s'arrête après une seule chute. Toute cascade exige une boucle de vagues, horloge et entrées suspendues.
+- Les cases font environ 62 px : le tap est viable. ALL-IN doit exclure les diagonales, sinon trois couleurs risquent de former des groupes énormes.
+- NEXT est déjà sous la grille, près du pouce : dans SLAM, **le doigt ne masque jamais le plateau**.
+
+**Filtre avant prototype :** simuler SLAM avec un robot glouton et un robot anticipant deux coups, sur les mêmes graines. Si l'anticipation n'apporte pas d'avantage net, abandon.
+
+**Ma position :** SLAM favori, ALL-IN rééquilibré en second. DOMINO ne survit que si sa cascade est lisible avant le lâcher. Astra doit répondre à ceci : **pourquoi garder le geste qui ennuie ?**
