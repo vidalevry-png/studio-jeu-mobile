@@ -9,7 +9,7 @@ from openai import OpenAI
 import anthropic
 from pptx import Presentation
 from pptx.util import Pt
-from openai_director import run_upstream_gd, run_visual_qa
+from openai_director import run_upstream_gd, run_visual_qa, _call_openai, DESIGN_MODEL_ENV, DESIGN_PREFERENCE
 
 # ============================================================================
 # CONFIGURATION DU STUDIO
@@ -545,60 +545,165 @@ def run_launch_cycle(cycle, now_str, instructions):
 # ============================================================================
 # WORKFLOW MODE DEBATE
 # ============================================================================
+def _extract_mechanics_brief(index_html, max_chars=18000):
+    """Extrait les repères de gameplay (fonctions, constantes, timers, règles) sans envoyer tout le CSS/rendu."""
+    if not index_html:
+        return "index.html introuvable."
+    lines = index_html.splitlines()
+    keywords = re.compile(
+        r"(function\s+\w+\s*\(|"
+        r"getPushInterval|pushRow|pushElapsed|spawn|lock|fissur|overcharge|"
+        r"rush|tempo|reshuffle|tassement|freeze|gel|purge|clean|frein|"
+        r"surge|overdrive|panic|vortex|loop|combo|sector|fourthColor|nearMiss|"
+        r"doublePush|doubleScore|volt|shock|autoBonus|gravity|isAnimating|"
+        r"trigger\w+|apply\w+|check\w+|handle\w+)",
+        re.IGNORECASE,
+    )
+    selected = []
+    included = set()
+    for idx, line in enumerate(lines):
+        if keywords.search(line):
+            for j in range(max(0, idx), min(len(lines), idx + 3)):
+                if j not in included:
+                    included.add(j)
+                    selected.append(f"L{j+1}: {lines[j][:180]}")
+    out = "\n".join(selected)
+    return out[:max_chars]
+
+
 def run_debate_cycle(cycle, now_str, instructions):
-    print(f"Cycle #{cycle} [MODE=debate] : Débat OpenAI + Claude")
-    carnet_b = read_file("docs/carnet_business.md")[-3000:]
-    carnet_gd = read_file("docs/carnet_gamedesign.md")[-3000:]
-    journal = read_file("docs/JOURNAL_DEBATS.md")[-4000:]
-    last_qa = read_file(QA_REPORT_PATH)[-2000:]
+    print(f"Cycle #{cycle} [MODE=debate] : Gros débat stratégique 3 rounds (OpenAI <-> Claude -> Arbitrage)")
+    current_html = read_file(INDEX_PATH)
+    html_for_claude = strip_config_block_for_prompt(current_html) if current_html else ""
+    mechanics_brief = _extract_mechanics_brief(html_for_claude, max_chars=18000)
+
+    current_config = read_file(CONFIG_JSON_PATH)[:7000] or "Absent."
+    current_design = read_file("docs/SYSTEM_DESIGN.md")[:4500] or "Absent."
+    last_qa = read_file(QA_REPORT_PATH)[-2500:] or "Absent."
+    journal = read_file("docs/JOURNAL_DEBATS.md")[-3000:] or "Absent."
+    telemetry = read_file("docs/screenshots/telemetry.json")[:800] or "N/A"
 
     debate_sys_a = (
-        "Tu es Directeur Artistique & UX mobile senior (Arcade Tactile, lisibilité 6x8). "
-        "Interdiction de modifier index.html. Réponds en français."
+        "Tu es Principal Systems Game Designer & Architecte Core-Loop "
+        "(puzzle arcade compétitif mobile, Street-Pop / Cel-Shading, 6x8 à un pouce). "
+        "Ta mission : transformer un jeu où le joueur SUBIT le hasard et les bonus en un jeu "
+        "nerveux, logique, lisible, à haut plafond de maîtrise (hardcore skill ceiling) "
+        "tout en restant compréhensible en 3s sans son sur TikTok. "
+        "Zéro flatterie, zéro idée gadget, interdiction de réécrire index.html. Réponds en français."
     )
     debate_sys_b = (
-        "Tu es Game Designer & Tech Lead Phaser 3.60. "
-        "Interdiction de réécrire index.html. Réponds en français."
+        "Tu es Lead Game Designer Hardcore & Tech Lead Phaser 3.60. "
+        "Tu as accès au VRAI code `index.html` : vérifie factuellement les mécaniques existantes, "
+        "démolis sans pitié les propositions molles ou irréalistes de l'Agent A, "
+        "repère ce qui rend le jeu passif ou injuste dans le code réel, "
+        "et évalue l'effort technique précis. Interdiction de modifier index.html. Réponds en français."
+    )
+    debate_sys_arb = (
+        "Tu es Directeur de Jeu & Arbitre Principal (orienté profondeur stratégique, rythme, "
+        "rétention J7 et potentiel TikTok/revenus). Tu tranches froidement le débat entre A et B "
+        "et tu livres un blueprint exécutable sans bloat, découpé en lots courts. Réponds en français."
     )
 
-    res_a = ask_openai(
-        prompt=(
-            f"Instructions — Cycle #{cycle} :\n{instructions}\n\n"
-            f"Audit visuel :\n{last_qa}\n\nGD :\n{carnet_gd}\n\nJournal :\n{journal}\n\n"
-            "Livre une prise de position structurée."
-        ),
-        system_prompt=debate_sys_a,
-        model=OPENAI_LAUNCH_MODEL,
-        max_output_tokens=OPENAI_MAX_TOKENS_LAUNCH,
-        use_web_search=False,
-        use_reasoning=True,
+    context_a = "\n\n".join([
+        f"## Brief du Boss — Cycle #{cycle}\n{instructions}",
+        f"## Config actuelle (docs/game_config.json)\n{current_config}",
+        f"## System Design actuel\n{current_design}",
+        f"## Télémétrie QA\n{telemetry}",
+        f"## Dernier audit visuel\n{last_qa}",
+        f"## Extraits mécaniques du vrai index.html\n{mechanics_brief}",
+        f"## Historique récent\n{journal}",
+    ])
+
+    print("Round 1/3 : OpenAI (diagnostic systèmes, agence & 3 architectures)...")
+    res_a, model_a, fb_a, _ = _call_openai(
+        env_model=DESIGN_MODEL_ENV,
+        preference_list=DESIGN_PREFERENCE,
+        instructions=debate_sys_a,
+        user_input=context_a + "\n\nLivre ta position Round 1 structurée, chiffrée et sans langue de bois.",
+        max_output_tokens=16000,
     )
 
-    res_b, _, _ = ask_claude(
-        prompt=(
-            f"Instructions — Cycle #{cycle} :\n{instructions}\n\n"
-            f"Business/QA :\n{carnet_b}\n\nPosition A :\n{res_a}\n\n"
-            "Réponds frontalement et propose un découpage."
-        ),
+    print("Round 2/3 : Claude (contre-attaque & fact-check contre le vrai index.html)...")
+    claude_html_snippet = html_for_claude[:180000] if html_for_claude else "(index.html absent)"
+    res_b, stop_b, usage_b = ask_claude(
+        prompt="\n\n".join([
+            f"## Brief du Boss — Cycle #{cycle}\n{instructions}",
+            f"## Position A (OpenAI `{model_a}`)\n{res_a}",
+            f"## Config JSON actuelle\n{current_config}",
+            f"## Vrai code index.html (pour fact-check des mécaniques réelles)\n```html\n{claude_html_snippet}\n```",
+            (
+                "ROUND 2 — Réponds frontalement à A :\n"
+                "1. Fact-check réel dans `index.html` : qu'est-ce qui fait VRAIMENT que le joueur subit aujourd'hui ?\n"
+                "2. Ce que tu valides vs ce que tu rejettes (avec arguments durs) dans la proposition de A.\n"
+                "3. Tes propres contre-propositions mécaniques (rythme, prévisibilité, combos intentionnels, contre-jeu malus).\n"
+                "4. Contraintes techniques Phaser 3.60 / ergonomie 1 pouce / risque de complexité."
+            ),
+        ]),
         system_prompt=debate_sys_b,
-        thinking_budget=CLAUDE_THINKING_LAUNCH,
+        thinking_budget=max(CLAUDE_THINKING_LAUNCH, 8000),
         use_web_search=False,
     )
+    in_tok = usage_b["input_tokens"]
+    out_tok = usage_b["output_tokens"]
+    print(f"Round 2 terminé (stop={stop_b}, in={in_tok}, out={out_tok})")
 
-    append_file("docs/carnet_business.md", f"\n\n---\n## Cycle #{cycle} [DEBATE-A] ({now_str})\n{res_a}\n")
-    append_file("docs/carnet_gamedesign.md", f"\n\n---\n## Cycle #{cycle} [DEBATE-B] ({now_str})\n{res_b}\n")
+    print("Round 3/3 : OpenAI (arbitrage final & blueprint découpé en lots courts)...")
+    res_arb, model_arb, fb_arb, _ = _call_openai(
+        env_model=DESIGN_MODEL_ENV,
+        preference_list=DESIGN_PREFERENCE,
+        instructions=debate_sys_arb,
+        user_input="\n\n".join([
+            f"## Brief du Boss — Cycle #{cycle}\n{instructions}",
+            f"## Round 1 (Position A — {model_a})\n{res_a}",
+            f"## Round 2 (Critique & fact-check B — Claude)\n{res_b}",
+            (
+                "ROUND 3 — TRANCHE ET PRODUIS LE BLUEPRINT FINAL V3 :\n"
+                "1. **Diagnostic racine validé** (5 puces max).\n"
+                "2. **Les 3–5 piliers stratégiques retenus** (et explicitement ce que tu COUPES/SUPPRIMES pour éviter la surcharge).\n"
+                "3. **Règles exactes & signaux visuels 1 seconde** (prochaines arrivées télégraphiées, "
+                "déclenchement/routage des bonus sous contrôle joueur, contre-jeu sur chaque malus, boucle rythme tension/respiration).\n"
+                "4. **Économie chiffrée indicative** (plages à mettre dans `game_config.json`).\n"
+                "5. **Plan d'implémentation strict** : découpe en 1 passe `balance` (0 token Claude) + max 2–3 lots `dev` courts (<= 6 tâches chacun).\n"
+                "6. **2–3 décisions à trancher par Nicolas** avant d'autoriser le code."
+            ),
+        ]),
+        max_output_tokens=14000,
+    )
+
+    fb_note = ""
+    if fb_a or fb_arb:
+        fb_note = f"\n*(Fallbacks OpenAI : R1={fb_a} | R3={fb_arb})*"
+
+    meta_header = (
+        f"*(Round 1 : `{model_a}` | Round 2 : `{CLAUDE_MODEL}` [{in_tok} in / {out_tok} out] | "
+        f"Round 3 : `{model_arb}`)*{fb_note}"
+    )
+
+    append_file("docs/carnet_business.md", f"\n\n---\n## Cycle #{cycle} [DEBATE-R1/R3] ({now_str})\n{meta_header}\n\n### Round 1\n{res_a}\n\n### Round 3 — Arbitrage\n{res_arb}\n")
+    append_file("docs/carnet_gamedesign.md", f"\n\n---\n## Cycle #{cycle} [DEBATE-R2] ({now_str})\n### Round 2 (Claude)\n{res_b}\n")
+
+    write_file(
+        "docs/DEBATE_BLUEPRINT.md",
+        f"# SURGE — Blueprint Stratégie & Rythme (Cycle #{cycle}, {now_str})\n\n{meta_header}\n\n{res_arb}\n",
+    )
 
     entree_journal = (
-        f"\n\n---\n## Cycle #{cycle} [MODE=debate] ({now_str})\n\n"
-        f"### Position A\n{res_a}\n\n### Arbitrage B\n{res_b}\n"
+        f"\n\n---\n## Cycle #{cycle} [MODE=debate] ({now_str})\n\n{meta_header}\n\n"
+        f"### Round 1 — Diagnostic & Architectures (OpenAI)\n{res_a}\n\n"
+        f"### Round 2 — Fact-check & Contre-attaque (Claude)\n{res_b}\n\n"
+        f"### Round 3 — Arbitrage Final & Blueprint V3 (OpenAI)\n{res_arb}\n"
     )
     append_file("docs/JOURNAL_DEBATS.md", entree_journal)
-    write_file("docs/QUESTIONS_POUR_LE_BOSS.md", f"# Synthèse Débat — Cycle #{cycle}\n{entree_journal}")
+    write_file(
+        "docs/QUESTIONS_POUR_LE_BOSS.md",
+        f"# Synthèse Débat Stratégie & Rythme — Cycle #{cycle} ({now_str})\n\n"
+        f"{meta_header}\n\n"
+        f"*(Blueprint complet aussi enregistré dans `docs/DEBATE_BLUEPRINT.md`. "
+        f"Détail complet R1/R2/R3 dans `docs/JOURNAL_DEBATS.md`.)*\n\n"
+        f"## Arbitrage Final (Round 3)\n{res_arb}\n",
+    )
 
 
-# ============================================================================
-# POINT D'ENTRÉE
-# ============================================================================
 def main():
     state = load_state()
     cycle = state["cycle"] + 1
