@@ -54,6 +54,7 @@ EXCLUDED_VISION_TOKENS = (
     "audio", "realtime", "transcribe", "tts", "whisper", "dall-e",
     "image", "embedding", "moderation", "sora", "search", "davinci",
     "babbage", "omni", "codex", "instruct", "preview-2024", "nano",
+    "healthcare",
 )
 
 
@@ -220,7 +221,7 @@ def normalize_sprite(raw_bytes, asset_cfg):
         rgba = rgba.crop(bbox)
 
     out_size = int(asset_cfg.get("size", 160))
-    pad_ratio = float(asset_cfg.get("pad_ratio", 0.06))
+    pad_ratio = float(asset_cfg.get("pad_ratio", 0.05))
     inner = max(16, int(round(out_size * (1.0 - 2.0 * pad_ratio))))
 
     w, h = rgba.size
@@ -248,13 +249,13 @@ def _build_prompt(art_bible, asset_cfg, model_name):
     if asset_cfg.get("kind") != "background":
         if model_name.startswith("gpt-image"):
             parts.append(
-                "STRICT: Pure transparent background, centered single isolated game asset, "
-                "crisp silhouette, zero ground shadow outside object bounds, zero extra UI frame, zero watermark."
+                "STRICT: Pure transparent background, centered single isolated cel-shaded street-pop game asset, "
+                "thick crisp dark ink contour (#0D0D12), zero ground shadow outside object bounds, zero extra UI card/frame, zero watermark."
             )
         else:
             parts.append(
-                "STRICT: Isolated single game asset centered on a completely flat solid dark background (#0E1426), "
-                "zero drop shadow outside object bounds, zero frame, zero watermark."
+                "STRICT: Isolated single cel-shaded street-pop game asset centered on a completely flat solid dark slate background (#101522), "
+                "thick crisp dark ink contour (#0D0D12), zero drop shadow outside object bounds, zero frame, zero watermark."
             )
     critique = (asset_cfg.get("last_critique") or "").strip()
     if critique:
@@ -303,32 +304,39 @@ def _load_font(size):
 
 
 def build_contact_sheet(manifest):
-    """Assemble tous les sprites présents sur le vrai fond sombre (128 px + taille jeu 48 px)."""
+    """Assemble tous les sprites sur fond acier/halftone Street-Pop (128 px + taille jeu 48 px)."""
     assets = manifest.get("assets", [])
     cols = 4
-    cell_w, cell_h = 260, 210
+    cell_w, cell_h = 264, 214
     rows = max(1, (len(assets) + cols - 1) // cols)
     pad = 24
-    header_h = 64
+    header_h = 68
 
     sheet_w = pad * 2 + cols * cell_w
     sheet_h = header_h + pad + rows * cell_h + pad
-    sheet = Image.new("RGBA", (sheet_w, sheet_h), (11, 16, 32, 255))
+    sheet = Image.new("RGBA", (sheet_w, sheet_h), (16, 21, 34, 255))
     draw = ImageDraw.Draw(sheet)
+
+    # Discret motif halftone sur le fond
+    for hy in range(12, sheet_h, 24):
+        for hx in range(12, sheet_w, 24):
+            draw.ellipse([hx - 1, hy - 1, hx + 1, hy + 1], fill=(28, 36, 58, 255))
 
     title_font = _load_font(20)
     lbl_font = _load_font(14)
     small_font = _load_font(12)
 
     draw.text(
-        (pad, 20),
-        "SURGE — Planche Contact Sprites (128 px + Apercu jeu 48 px)",
-        fill=(245, 245, 240, 255),
+        (pad, 22),
+        "SURGE Street-Pop — Planche Contact (128 px + Apercu jeu 48 px)",
+        fill=(255, 214, 0, 255),
         font=title_font,
     )
 
     ref_tile = None
-    ref_path = os.path.join(SPRITES_DIR, "tile_c2.png")
+    ref_path = os.path.join(SPRITES_DIR, "tile_c3.png")
+    if not os.path.exists(ref_path):
+        ref_path = os.path.join(SPRITES_DIR, "tile_c2.png")
     if os.path.exists(ref_path):
         ref_tile = Image.open(ref_path).convert("RGBA")
 
@@ -341,8 +349,8 @@ def build_contact_sheet(manifest):
         y1 = y0 + cell_h - 12
 
         locked = asset.get("locked", False)
-        border_col = (184, 255, 46, 255) if locked else (58, 72, 108, 255)
-        draw.rounded_rectangle([x0, y0, x1, y1], radius=12, fill=(14, 20, 38, 255), outline=border_col, width=2)
+        border_col = (184, 255, 46, 255) if locked else (70, 82, 114, 255)
+        draw.rounded_rectangle([x0, y0, x1, y1], radius=12, fill=(23, 31, 51, 255), outline=border_col, width=3)
 
         fpath = os.path.join(SPRITES_DIR, asset["file"])
         if os.path.exists(fpath):
@@ -355,7 +363,7 @@ def build_contact_sheet(manifest):
                 sheet.paste(big, (bx, by))
                 small = sp.copy()
                 small.thumbnail((48, 48), Image.Resampling.LANCZOS)
-                sheet.paste(small, (x0 + 174, y0 + 48))
+                sheet.paste(small, (x0 + 178, y0 + 48))
             elif asset.get("kind") == "overlay" and ref_tile is not None:
                 base_big = ref_tile.resize((128, 128), Image.Resampling.LANCZOS)
                 over_big = sp.resize((128, 128), Image.Resampling.LANCZOS)
@@ -365,26 +373,26 @@ def build_contact_sheet(manifest):
                 base_sm = ref_tile.resize((48, 48), Image.Resampling.LANCZOS)
                 over_sm = sp.resize((48, 48), Image.Resampling.LANCZOS)
                 base_sm.alpha_composite(over_sm)
-                sheet.alpha_composite(base_sm, (x0 + 174, y0 + 48))
+                sheet.alpha_composite(base_sm, (x0 + 178, y0 + 48))
             else:
                 big = sp.resize((128, 128), Image.Resampling.LANCZOS)
                 sheet.alpha_composite(big, (x0 + 18, y0 + 16))
                 sm = sp.resize((48, 48), Image.Resampling.LANCZOS)
-                sheet.alpha_composite(sm, (x0 + 174, y0 + 48))
-            draw.text((x0 + 178, y0 + 104), "48px", fill=(168, 180, 208, 255), font=small_font)
+                sheet.alpha_composite(sm, (x0 + 178, y0 + 48))
+            draw.text((x0 + 182, y0 + 104), "48px", fill=(176, 188, 214, 255), font=small_font)
         else:
-            draw.text((x0 + 68, y0 + 70), "MANQUANT", fill=(255, 79, 109, 255), font=lbl_font)
+            draw.text((x0 + 68, y0 + 70), "MANQUANT", fill=(255, 79, 56, 255), font=lbl_font)
 
         aid = asset["id"]
         score = asset.get("last_score")
         att = asset.get("attempts", 0)
         status = "LOCK" if locked else "OPEN"
         sc_txt = f"{score:.1f}" if isinstance(score, (int, float)) else "-"
-        draw.text((x0 + 14, y0 + 154), aid, fill=(245, 245, 240, 255), font=lbl_font)
+        draw.text((x0 + 14, y0 + 156), aid, fill=(245, 245, 240, 255), font=lbl_font)
         draw.text(
-            (x0 + 14, y0 + 175),
+            (x0 + 14, y0 + 178),
             f"{status} | score={sc_txt} | essai={att}",
-            fill=(184, 255, 46, 255) if locked else (168, 180, 208, 255),
+            fill=(184, 255, 46, 255) if locked else (176, 188, 214, 255),
             font=small_font,
         )
 
@@ -418,15 +426,16 @@ def run_vision_audit(all_ids, manifest, art_bible):
     )
 
     prompt = (
-        "Tu es Directeur Artistique mobile senior exigeant (jeu puzzle arcade nerveux, format vertical 390x844).\n"
-        "Voici la planche contact de tous les sprites (128 px ET taille réelle 48 px sur fond #0E1426).\n\n"
-        f"## ART BIBLE ATTENDUE\n{art_bible[:2500]}\n\n"
+        "Tu es Directeur Artistique Street-Pop / Cel-Shading mobile senior, très exigeant.\n"
+        "Voici la planche contact des sprites (128 px ET taille réelle 48 px sur fond #171F33).\n\n"
+        f"## ART BIBLE ATTENDUE\n{art_bible[:2800]}\n\n"
         f"## ASSETS À NOTER\n{asset_list}\n\n"
-        "Juge chaque asset sévèrement de 0 à 10 sur : cohérence de style avec l'ensemble, "
-        "lisibilité à 48 px, contraste/relief tactile, distinction anti-daltonienne, propreté des bords (zéro résidu de fond).\n"
+        "Juge chaque asset sévèrement de 0 à 10 sur : cohérence Street-Pop / encre noire épaisse #0D0D12, "
+        "lisibilité de la silhouette à 48 px, personnalité expressif/nerveux, distinction anti-daltonienne, "
+        "propreté des bords (zéro résidu de fond, centre transparent sur overlays, LED visibles sur verrous, PAS d'aimant sur FREIN).\n"
         "Réponds UNIQUEMENT avec un objet JSON strict (aucun texte autour) :\n"
         "{\n"
-        '  "global_note": "synthèse 2 lignes max sur l\'homogénéité du set",\n'
+        '  "global_note": "synthèse 2 lignes max sur l\'homogénéité Street-Pop du set",\n'
         '  "assets": {\n'
         '    "tile_c1": {"score": 7.5, "critique": "consigne concrète en 1 phrase pour régénération"},\n'
         '    "...": {"score": 8.6, "critique": ""}\n'
@@ -505,7 +514,7 @@ def main():
     for asset in selected:
         aid = asset["id"]
         fpath = os.path.join(SPRITES_DIR, asset["file"])
-        prompt = _build_prompt(art_bible, asset, img_model)
+        prompt = _build_prompt(art_bible, dict(asset, last_critique="") if aid in force_set else asset, img_model)
         print(f"Génération [{aid}] (essai #{asset.get('attempts', 0) + 1})...")
         try:
             raw_bytes = _generate_image_bytes(img_model, prompt, asset)

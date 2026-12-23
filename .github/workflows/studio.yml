@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Mode du cycle (art/balance = 0 token Claude)'
+        description: 'Street-Pop — art pour les visuels, dev après validation'
         required: true
         default: 'dev'
         type: choice
@@ -15,7 +15,7 @@ on:
           - debate
           - launch
       art_max_images:
-        description: '[mode art] Nb max d images générées sur ce run'
+        description: '[mode art] Nombre de visuels (1 à 16)'
         required: false
         default: '8'
         type: string
@@ -29,7 +29,7 @@ on:
           - low
           - high
       art_force_regen:
-        description: '[mode art] Optionnel: IDs séparés par virgule ou all'
+        description: '[mode art] IDs à régénérer séparés par des virgules ou all'
         required: false
         default: ''
         type: string

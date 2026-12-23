@@ -69,6 +69,7 @@ def main():
         "malus_scene": None,
         "has_surge_config": False,
         "surge_config_version": None,
+        "render_mode": None,
         "error_count": 0,
     }
 
@@ -103,11 +104,16 @@ def main():
             cfg_info = page.evaluate(
                 """() => {
                     const ok = typeof window.SURGE_CONFIG === 'object' && window.SURGE_CONFIG !== null;
-                    return { ok, version: ok ? (window.SURGE_CONFIG.version || null) : null };
+                    return {
+                        ok,
+                        version: ok ? (window.SURGE_CONFIG.version || null) : null,
+                        renderMode: window.__SURGE_RENDER_MODE__ || null
+                    };
                 }"""
             )
             telemetry["has_surge_config"] = cfg_info["ok"]
             telemetry["surge_config_version"] = cfg_info["version"]
+            telemetry["render_mode"] = cfg_info["renderMode"]
             page.screenshot(path=curr_gp)
 
             # 3. Télémétrie canvas + FPS estimé
@@ -199,7 +205,7 @@ def main():
     print(
         f"Captures (ok={telemetry['capture_ok']}, scene={telemetry['scene']}, "
         f"malus={telemetry['malus_scene']}, cfg={telemetry['has_surge_config']}, "
-        f"FPS={telemetry['fps_estimate']}, erreurs={len(errors)})."
+        f"mode={telemetry['render_mode']}, FPS={telemetry['fps_estimate']}, erreurs={len(errors)})."
     )
 
 
