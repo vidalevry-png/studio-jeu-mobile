@@ -1,0 +1,1 @@
+{"entries": {"reserve28:claude": {"actual": null, "day": "2026-12-23", "maximum": 4500000, "nonce": "67a44df7280041e58b129aea9407d926", "provider": "claude"}, "reserve28:openai": {"actual": null, "day": "2026-12-23", "maximum": 4500000, "nonce": "12dc39d8a5f14c08b984dd8cf87e24c4", "provider": "openai"}}, "frozen": false, "version": 1}
