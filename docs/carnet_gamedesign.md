@@ -5613,3 +5613,25 @@ Je vais analyser les changements requis et produire le fichier complet car la re
 **Résumé :** sprites avec repli procédural en cache, rendu DPR ≤ 2, layout calculé après réservation du HUD et du dock, et caméra plateau séparée du HUD.
 Tension de chaîne, gravité *squash & stretch*, VORTEX, PURGE, FREIN, CLEAN, SURTENSION, TASSEMENT et repos vivant sont pilotés par `CFG.visual`.
 Rien n'a été exécuté : voir les tests et divergences en fin de réponse.
+
+
+---
+## Cycle #30 [DEV] (2026-12-23 14:24)
+✅ `index.html` mis à jour (`patch (10 bloc(s))`, syntaxe OK).
+
+*(Modèle GD exécuté : `gpt-6.3-astra` | effort=`high`)*
+*(Config JSON : OK (docs/game_config.json mis à jour))*
+*(Top modèles détectés : `gpt-6.3-astra-healthcare, gpt-6.3-astra, gpt-6.2-sol-healthcare, gpt-6.2-sol, gpt-6.2-astra-healthcare, gpt-6.2-astra, gpt-6.1-terra-healthcare, gpt-6.1-terra`)*
+
+### Spec
+- CSS viewport : `100vh` puis `100dvh`, safe-area via `env()`, `overflow:hidden`, `touch-action:none`, `overscroll-behavior:none`, `user-select:none` et préfixe WebKit ; Phaser `Scale.FIT` centré, DPR plafonné existant.
+- Layout initial et resize : réserver HUD, dock et aide avant `cellSize=min(largeurUtile/COLS,hauteurRestante/ROWS)` ; dériver tous les Y, barres comprises, sans coordonnées verticales fixes.
+- Dock : plafonner via `CFG.visual.dockCardHeightPx` ; positionner icône, jauge, compteur et `CFG.hud.readyTag ×N` relativement aux cartes translucides ; illumination nette si disponibles, aucune coupure sur `CFG.qa.viewports`.
+- Arène : `bg_arena` sinon dégradé statique `CFG.palette.bg→gridLine` ; plateau encaissé `CFG.palette.panel` ; supprimer contours blancs et ombres dures répétées des tuiles.
+- `BootScene.preload()` : `assets/sprites/` PNG `tile_c1..c4`, `overlay_lock_intact/fissured`, `overlay_freeze`, `node_panic/overcharge`, `bonus_double/volt/shock`, `icon_purge/freeze_brake/clean` et `bg_arena.jpg` ; interception silencieuse `loaderror`.
+- Rendu : vérifier `textures.exists`, privilégier chaque sprite disponible ; sinon keycaps biseautés légers via `CFG.palette.nodes` et `NODE_SHAPES`, préserver les indicateurs spéciaux, respecter `CFG.visual.zeroGlow`.
+
+### Claude (patch (10 bloc(s)))
+**Résumé :** format logique 390×844 en `Scale.FIT` conservé (aucune coupure à 390×700) : HUD, SURGE, dock et aide sont réservés depuis `this.H` avant `cellSize`. La jauge et le bouton des cartes ne se chevauchent plus.
+Sprites chargés en `BootScene.preload()` avec repli keycap pour toutes les tuiles et icônes, sans contour blanc ; tâche 1 (CSS tactile, `dvh`, safe-area, DPR ≤ 2) déjà conforme, donc inchangée.
+Non testé en navigateur ; `drawTile`, `drawLocked`, `drawStar` et les autres anciens tracés ne sont plus appelés (à purger au Lot B), et l'effet des bonus se lit désormais dans l'aide.

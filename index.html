@@ -65,20 +65,24 @@
 <script id="surge-config">
 window.SURGE_CONFIG = {
   "version": "v2.1",
+  "game": {
+    "columns": 6,
+    "rows": 8
+  },
   "palette": {
-    "bg": "#0E0E12",
-    "panel": "#14141A",
-    "gridLine": "#2A2A33",
+    "bg": "#0B1020",
+    "panel": "#0E1426",
+    "gridLine": "#121933",
     "stroke": "#F5F5F0",
     "shadowUi": "#00F0FF",
     "shadowAccent": "#C8FF00",
     "ctaBg": "#FF2DAA",
     "ctaText": "#0E0E12",
     "nodes": [
-      "#FF4D4D",
-      "#2D7BFF",
-      "#C8FF00",
-      "#B84DFF"
+      "#FF4F6D",
+      "#3B82FF",
+      "#B8FF2E",
+      "#A855F7"
     ],
     "lockIntact": "#6688FF",
     "lockFissured": "#FF9900",
@@ -94,54 +98,17 @@ window.SURGE_CONFIG = {
     "strokePx": 3,
     "shadowOffset": 4,
     "gridLinePx": 2,
-    "dockCardHeightPx": 120,
+    "dockCardHeightPx": 104,
     "hudFontPx": 20,
-    "hudSubFontPx": 15,
-    "tileIconFontPx": 18,
-    "bannerDurationMs": 800,
-    "readyPulseMs": 1200,
-    "chargeParticleDurationMs": 420,
-    "chargeParticleCount": 7,
+    "hudSubFontPx": 14,
     "zeroGlow": true
-  },
-  "game": {
-    "canvasWidth": 390,
-    "canvasHeight": 844,
-    "columns": 6,
-    "rows": 8,
-    "directions": 8,
-    "raycastEpsilon": 1e-09,
-    "pushFrom": "bottom",
-    "resumeAdRemoveLines": 3,
-    "resumeAdMinLines": 0,
-    "resumeAdMaxLines": 8,
-    "singleAutoBonusMax": 1,
-    "color4UnlockScore": 1500
   },
   "hud": {
     "title": "SURGE",
     "playLabel": "JOUER",
     "readyTag": "TAP",
     "overdriveLabel": "SURGE",
-    "overdriveSub": "BOUCLE = +22 · 100 = PAUSE",
-    "sectorPrefix": "SEC-",
-    "scoreLabel": "SCORE",
-    "lockedSectorLabel": "SEC-02"
-  },
-  "locks": {
-    "initialCrans": 2,
-    "vortexDamageCrans": 1,
-    "cleanDamageCrans": 1,
-    "crackedAtCrans": 1
-  },
-  "overdrive": {
-    "max": 100,
-    "gainPerCompletedLoop": 22,
-    "activationFreezeMs": 3500,
-    "postPenaltyMs": 3500,
-    "postPenaltyPushMs": 1400,
-    "fullBanner": "SURGE 100 : PAUSE",
-    "endBanner": "FIN SURGE : TENSION"
+    "sectorPrefix": "SEC-"
   },
   "bonuses": {
     "active": {
@@ -150,9 +117,7 @@ window.SURGE_CONFIG = {
         "threshold": 3,
         "maxStacks": 3,
         "label": "PURGE",
-        "sub": "COMBO",
-        "scorePerTile": 80,
-        "effect": "removeSelectedColor"
+        "sub": "COMBO"
       },
       "freeze": {
         "chargeType": "vortex",
@@ -161,8 +126,7 @@ window.SURGE_CONFIG = {
         "slowFactor": 0.6,
         "durationMs": 5000,
         "label": "FREIN",
-        "sub": "VORTEX",
-        "effect": "slowPush"
+        "sub": "VORTEX"
       },
       "clean": {
         "chargeType": "locks",
@@ -171,18 +135,13 @@ window.SURGE_CONFIG = {
         "maxStacks": 2,
         "pauseMs": 1000,
         "label": "CLEAN",
-        "sub": "VERROU",
-        "scorePerCran": 50,
-        "effect": "damageAllLocks"
+        "sub": "VERROU"
       }
     },
     "auto": {
       "doubleScoreMs": 6000,
       "voltMs": 5000,
-      "voltGaugeGain": 35,
-      "voltSkipsPostPenalty": true,
       "shockLineClear": 1,
-      "shockAffectsIntactLocks": false,
       "spawnChanceBase": 0.06,
       "spawnChanceMax": 0.14,
       "weights": {
@@ -194,8 +153,36 @@ window.SURGE_CONFIG = {
         "double": "×2",
         "volt": "⚡",
         "shock": "💥"
+      },
+      "sprites": {
+        "double": "bonus_double",
+        "volt": "bonus_volt",
+        "shock": "bonus_shock"
       }
+    },
+    "gestures": {
+      "enabled": true,
+      "optional": true,
+      "cooldownMs": 10000,
+      "rewardStacks": 1,
+      "autoActivate": false,
+      "purgeComboTrigger": 3,
+      "purgeMoveInterval": 5,
+      "freezeFirstVortex": 1,
+      "freezeVortexInterval": 2,
+      "freezeRequiredTaps": 3,
+      "freezeTapWindowMs": 3000,
+      "freezeCancelTaps": 4,
+      "cleanFirstGaugeImpact": 1
     }
+  },
+  "overdrive": {
+    "max": 100,
+    "gainPerLoop": 22,
+    "durationMs": 3500,
+    "pausePush": true,
+    "fullBanner": "SURGE 100 : PAUSE",
+    "endBanner": "FIN SURGE : TENSION"
   },
   "malus": {
     "overchargeStartTicks": 5,
@@ -294,7 +281,7 @@ window.SURGE_CONFIG = {
       "overchargeChance": 0.18,
       "autoBonusChance": 0.14,
       "rushIntervalMs": 15000,
-      "reshuffleIntervalMs": 20000,
+      "reshuffleIntervalMs": 26000,
       "freezeChance": 0.14,
       "waveIntervalMs": 17000,
       "banner": "SEC-05+ : CHAOS"
@@ -328,7 +315,25 @@ window.SURGE_CONFIG = {
       "keepMalusVisible": true,
       "overchargeTicks": 1,
       "showFreezeTile": true
-    }
+    },
+    "baseUrl": "http://127.0.0.1:8765/index.html",
+    "viewports": [
+      {
+        "width": 390,
+        "height": 700
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "fpsTarget": 60,
+    "fpsWarningThreshold": 50,
+    "captureDurationMs": 10000,
+    "animationWatchdogMs": 4000,
+    "artLockScore": 8.5,
+    "artBatchSize": 8,
+    "artAssetCount": 16
   }
 };
 </script>
@@ -672,9 +677,60 @@ function bakeCaps(){
         ctx.strokeStyle=lift?'#ffffff70':'#111634';ctx.stroke();ctx.restore();
       }
     }));
+    // Replis procéduraux : tuiles spéciales et icônes du dock
+    const cap=(name,color,paint)=>bake.call(this,name,60,60,2,ctx=>{
+      rect(ctx,4,7,52,48,13,color);
+      rect(ctx,4,7,52,48,13,'#0a0c3266');
+      rect(ctx,4,3,52,48,13,color);
+      const light=ctx.createLinearGradient(0,3,0,28);
+      light.addColorStop(0,'#ffffff60');light.addColorStop(1,'#ffffff00');
+      rect(ctx,4,3,52,25,13,light);
+      ctx.translate(30,27);
+      ctx.fillStyle=ctx.strokeStyle='#111634';
+      ctx.lineWidth=4;ctx.lineCap=ctx.lineJoin='round';
+      paint(ctx);
+    });
+    const path=(ctx,p)=>{ctx.beginPath();p.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](x,y));};
+    const poly=(ctx,p)=>{path(ctx,p);ctx.closePath();ctx.fill();};
+    const star=(ctx,n,R,r)=>poly(ctx,Array.from({length:2*n},(_,i)=>{
+      const a=Math.PI*(i/n-.5),d=i%2?r:R;return [Math.cos(a)*d,Math.sin(a)*d];
+    }));
+    const bolt=ctx=>poly(ctx,[[4,-17],[-10,3],[-1,3],[-4,17],[10,-3],[1,-3]]);
+    const lock=ctx=>{ctx.fillRect(-11,-2,22,16);ctx.beginPath();ctx.arc(0,-3,7,Math.PI,0);ctx.stroke();};
+    cap('cap_lock',P.lockIntact,lock);
+    cap('cap_lock_cracked',P.lockFissured,ctx=>{
+      lock(ctx);ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5;
+      path(ctx,[[-4,-20],[3,-8],[-5,2],[5,12],[0,20]]);ctx.stroke();
+    });
+    cap('cap_freeze',P.malusFreeze,ctx=>{
+      for(let i=0;i<3;i++){
+        const a=Math.PI*(i/3+.5),x=Math.cos(a)*15,y=Math.sin(a)*15;
+        path(ctx,[[-x,-y],[x,y]]);ctx.stroke();
+      }
+    });
+    cap('cap_panic','#FFD600',ctx=>star(ctx,5,18,8));
+    cap('cap_overcharge','#FF6600',bolt);
+    cap('cap_double',P.bonusDouble,ctx=>{
+      ctx.font='bold 26px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('×2',0,1);
+    });
+    cap('cap_volt',P.bonusVolt,bolt);
+    cap('cap_shock',P.bonusShock,ctx=>star(ctx,8,18,9));
+    cap('cap_purge',colors4.purge,ctx=>poly(ctx,[[0,-16],[11,4],[0,15],[-11,4]]));
+    cap('cap_frein',colors4.frein,ctx=>{ctx.fillRect(-11,-12,8,24);ctx.fillRect(3,-12,8,24);});
+    cap('cap_clean',colors4.clean,ctx=>star(ctx,4,18,6));
 }
 class BootScene extends Phaser.Scene{
  constructor(){super({key:'BootScene'});}
+ preload(){
+  if(this.registry.get('spritesTried'))return;
+  this.registry.set('spritesTried',true);
+  this.load.on('loaderror',()=>{}); // sprite absent : repli procédural
+  this.load.setPath('assets/sprites/');
+  for(const k of ['tile_c1','tile_c2','tile_c3','tile_c4','overlay_lock_intact','overlay_lock_fissured',
+    'overlay_freeze','node_panic','node_overcharge','bonus_double','bonus_volt','bonus_shock',
+    'icon_purge','icon_freeze_brake','icon_clean'])this.load.image(k,k+'.png');
+  this.load.image('bg_arena','bg_arena.jpg');
+ }
  create(){
   window.__SURGE_SCENE__='BootScene';
   if(IS_QA&&!_qaSceneStarted){_qaSceneStarted=true;this.scene.start('GameScene');return;}
@@ -844,10 +900,14 @@ class GameScene extends Phaser.Scene {
 
     // Layout
     const COLS=CFG.game.columns, ROWS=CFG.game.rows;
+    // Réservation depuis le bas : aide, dock, SURGE, barre de poussée
     const dockCardH = CFG.visual.dockCardHeightPx || 120;
-    this.headerH = 84;
-    this.dockH   = dockCardH + 16;
-    this.footerH = this.dockH + 144;
+    const helpH = 46, gap = 8, pushH = 14;
+    this.headerH = Math.round(this.H*0.10);
+    this.odH     = Math.round(this.H*0.08);
+    this.dockY   = this.H - helpH - dockCardH;
+    this.odY     = this.dockY - gap - this.odH/2;
+    this.footerH = this.H - (this.odY - this.odH/2) + pushH;
     const availH = this.H - this.headerH - this.footerH;
     const availW = this.W * 0.96;
     this.cellSize = Math.floor(Math.min(availW/COLS, availH/ROWS));
@@ -1009,21 +1069,23 @@ class GameScene extends Phaser.Scene {
     const {W,H,gridX:x,gridY:y,gridW:w,gridH:h,cellSize:d}=this;
     const bg='plate-'+[W,H,x,y,d,DPR].join('-');
     bake.call(this,bg,W,H,DPR,ctx=>{
-      // Fond graphite bleuté dégradé vertical
-      const grad=ctx.createLinearGradient(0,0,0,H);
-      grad.addColorStop(0,'#0D1322');
-      grad.addColorStop(0.5,'#111828');
-      grad.addColorStop(1,'#0A0F1C');
-      ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-      // Vignette radiale légère
-      const vig=ctx.createRadialGradient(W/2,H/2,H*0.2,W/2,H/2,H*0.85);
-      vig.addColorStop(0,'#ffffff00');
-      vig.addColorStop(1,'#00000055');
-      ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
-      // Bordure grille extérieure
-      rect(ctx,x-5,y-5,w+10,h+10,20,'#1E2F50');
-      rect(ctx,x-4,y-4,w+8,h+8,19,'#243659');
-      rect(ctx,x-3,y-3,w+6,h+6,18,'#0C1322');
+      if(this.textures.exists('bg_arena')){
+        // Image en mode cover, légèrement assombrie pour la lisibilité
+        const img=this.textures.get('bg_arena').getSourceImage();
+        const k=Math.max(W/img.width,H/img.height), iw=img.width*k, ih=img.height*k;
+        ctx.drawImage(img,(W-iw)/2,(H-ih)/2,iw,ih);
+        ctx.fillStyle='#0B102066';
+      }else{
+        const grad=ctx.createLinearGradient(0,0,0,H);
+        grad.addColorStop(0,P.bg);
+        grad.addColorStop(1,P.gridLine);
+        ctx.fillStyle=grad;
+      }
+      ctx.fillRect(0,0,W,H);
+      // Plateau encaissé : lèvre claire en bas, arête sombre en haut
+      rect(ctx,x-5,y-4,w+10,h+10,19,'#263457');
+      rect(ctx,x-5,y-6,w+10,h+10,19,'#050813');
+      rect(ctx,x-4,y-4,w+8,h+8,18,P.panel);
       // Cellules
       for(let j=0;j<this.ROWS;j++)for(let i=0;i<this.COLS;i++){
         const cx=x+i*d+2, cy=y+j*d+2, cs=d-4;
@@ -1136,16 +1198,16 @@ class GameScene extends Phaser.Scene {
     this._comboBarY=73;
 
     // ── Jauge SURGE (Overdrive) ──
-    const odY=615;
-    this.add.graphics().fillStyle(0x182441,1).fillRoundedRect(15,odY-34,360,68,13);
-    txt4(this,87,602,'SURGE',14,'#4EEAFF');
-    this.odBarFill=this.add.rectangle(31,628,2,9,PAL.OVERDRIVE).setOrigin(0,.5).setDepth(4);
-    this.add.rectangle(31,628,189,9,0x414254).setOrigin(0,.5);
-    this.odBtn=this.add.rectangle(296,615,121,48,0x263855).setInteractive().setDepth(4);
-    this.odBtnTxt=txt4(this,296,615,'ACTIVER',15,'#4EEAFF',5);
+    const odY=this.odY;
+    this.add.graphics().fillStyle(0x182441,0.72).fillRoundedRect(15,odY-this.odH/2,360,this.odH,13);
+    txt4(this,87,odY-16,'SURGE',14,'#4EEAFF');
+    this.odBarFill=this.add.rectangle(31,odY+5,2,9,PAL.OVERDRIVE).setOrigin(0,.5).setDepth(4);
+    this.add.rectangle(31,odY+5,189,9,0x414254).setOrigin(0,.5);
+    this.odBtn=this.add.rectangle(296,odY,121,48,0x263855).setInteractive().setDepth(4);
+    this.odBtnTxt=txt4(this,296,odY,'ACTIVER',15,'#4EEAFF',5);
     this.odBtn.on('pointerdown',()=>{if(!this.pad&&!this.isDragging)this.triggerOverdrive()});
-    txt4(this,125,642,'+22 % PAR VORTEX',11,'#B3BACF');
-    this.odPct=txt4(this,183,602,'0 %',14,'#F5F5F0');
+    txt4(this,125,odY+21,'+22 % PAR VORTEX',11,'#B3BACF');
+    this.odPct=txt4(this,183,odY-16,'0 %',14,'#F5F5F0');
     // Barre poussée
     const pbY=this.gridY+this.gridH+6;
 
@@ -1227,7 +1289,7 @@ class GameScene extends Phaser.Scene {
   // ── DOCK BONUS ACTIFS — 3 cartes hauteur dockCardHeightPx ──
   createBonusDock() {
     const dockCardH=CFG.visual.dockCardHeightPx||120;
-    const dockY=this.gridY+this.gridH+97;
+    const dockY=this.dockY;
     const margin=7;
     const slotW=Math.floor((this.gridW-margin*2)/3);
 
@@ -1280,17 +1342,19 @@ class GameScene extends Phaser.Scene {
         if(!this.bonusStacks[def.key] || this.currentSector.id<def.unlockSector) this._bonusHelp(def.key);
         else this._activateBonus(def.key);
       });
-      const effect={purge:'Efface la couleur\ndominante',frein:'Ralentit la montée\npendant 5 s',clean:'Efface tout sauf\nles cadenas'};
-      this.add.text(sx+sw/2,sy+37,effect[def.key],{fontFamily:'Arial',fontSize:'13px',align:'center',color:'#F5F5F0'}).setOrigin(0.5).setDepth(15);
-      // Label + sub (titre carte)
-      const lbl=this.add.text(sx+sw/2,sy+3,def.label,{
+      // Ligne titre : icône + label, proportionnels à la carte
+      const iconKey={purge:'icon_purge',frein:'icon_freeze_brake',clean:'icon_clean'}[def.key];
+      const iconSize=Math.round(sh*0.25), rowY=sy+Math.round(sh*0.20);
+      def.icon=this.add.image(sx+8+iconSize/2,rowY,this.textures.exists(iconKey)?iconKey:'cap_'+def.key)
+        .setDisplaySize(iconSize,iconSize).setDepth(15);
+      const lbl=this.add.text(sx+14+iconSize,rowY,def.label,{
         fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
-        fontSize:Math.floor(this.W*0.036)+'px', color:def.hexCol,
+        fontSize:Math.floor(this.W*0.041)+'px', color:def.hexCol,
         stroke:P.bg, strokeThickness:3
-      }).setOrigin(0.5,0).setDepth(15);
+      }).setOrigin(0,0.5).setDepth(15);
 
       // ── Jauge segmentée horizontale ──
-      const gaugeX=sx+6, gaugeY=sy+71, gaugeW=sw-12, gaugeH=6;
+      const gaugeX=sx+8, gaugeY=sy+Math.round(sh*0.53), gaugeW=sw-16, gaugeH=6;
       const gaugeBgGfx=this.add.graphics().setDepth(14);
       gaugeBgGfx.fillStyle(0x0A0A14,1); gaugeBgGfx.fillRoundedRect(gaugeX,gaugeY,gaugeW,gaugeH,3);
       gaugeBgGfx.lineStyle(1,0x7986ac,0.28); gaugeBgGfx.strokeRoundedRect(gaugeX,gaugeY,gaugeW,gaugeH,3);
@@ -1330,10 +1394,8 @@ class GameScene extends Phaser.Scene {
   }
 
   _drawDockCard(g,x,y,w,h,shadowCol) {
-    // Ombre portée
-    g.fillStyle(0x000000,0.45).fillRoundedRect(x+2,y+3,w,h,14);
-    // Corps dock graphite
-    g.fillStyle(0x151E35,0.90).fillRoundedRect(x,y,w,h,13);
+    // Corps translucide
+    g.fillStyle(0x1A2646,0.55).fillRoundedRect(x,y,w,h,13);
     // Bordure interne lumineuse
     g.lineStyle(1,0x3D527A,0.75).strokeRoundedRect(x,y,w,h,13);
     // Bordure externe très fine
@@ -1413,13 +1475,19 @@ class GameScene extends Phaser.Scene {
 
       const tg=slot.tapGfx; tg.clear();
       const ready=!isLocked&&count>0&&!isFreinOn;
-      if(ready)tg.lineStyle(2,hexToInt(def.hexCol),1).strokeRoundedRect(slot.sx,slot.sy,slot.sw,slot.sh,13);
-      const by=slot.sy+slot.sh-36;
-      tg.fillStyle(ready?hexToInt(def.hexCol):0x2a3959,1);
-      tg.fillRoundedRect(slot.sx+5,by,slot.sw-10,30,9);
+      const col=hexToInt(def.hexCol), bh=Math.round(slot.sh*0.30);
+      const by=slot.sy+slot.sh-bh-6;
+      tg.setDepth(13.5); // au-dessus de la carte, sous jauge et textes
+      if(ready){
+        tg.fillStyle(col,0.30).fillRoundedRect(slot.sx,slot.sy,slot.sw,slot.sh,13);
+        tg.lineStyle(2.5,col,1).strokeRoundedRect(slot.sx,slot.sy,slot.sw,slot.sh,13);
+      }
+      tg.fillStyle(ready?col:0x2a3959,ready?1:0.7);
+      tg.fillRoundedRect(slot.sx+6,by,slot.sw-12,bh,9);
+      def.icon.setAlpha(ready||isFreinOn?1:0.6);
       slot.lockLbl.setVisible(false);
-      slot.tapTxt.setText((ready?'UTILISER ×':'STOCK  ')+count)
-        .setFontSize('14px').setStroke('#000',0).setColor(ready?'#090910':'#F5F5F0').setY(by+15).setAlpha(1);
+      slot.tapTxt.setText(ready?(CFG.hud.readyTag||'TAP')+' ×'+count:'STOCK '+count)
+        .setFontSize(ready?'16px':'13px').setStroke('#000',0).setColor(ready?'#090910':'#F5F5F0').setY(by+bh/2).setAlpha(1);
       slot.lbl.setColor(def.hexCol);
       if(isFreinOn)slot.chargeTxt.setText('Frein actif');
     }
@@ -1801,13 +1869,13 @@ class GameScene extends Phaser.Scene {
     const k=this.queue.shift();
     if(this.bonusStacks[k]>=this._dockSlots[k].def.maxStacks)return;
     if(k==='purge')this.swipeDir*=-1;
-    this.pad=new ReflexPad(this,615,k,this.swipeDir,(ok,t)=>{
+    this.pad=new ReflexPad(this,this.odY,k,this.swipeDir,(ok,t)=>{
       this.afterPad=1050;this.cooldown=10000;
       if(t.tried)this.attempts++;
       if(ok){
         const full=this.bonusStacks[k]>=this._dockSlots[k].def.maxStacks;
         this.hits++;this.gesturesWon.add(k);
-        if(!full)this._grantBonus(k,'Geste réussi',195,615);
+        if(!full)this._grantBonus(k,'Geste réussi',this.W/2,this.odY);
         else t.head.setText('RÉUSSI   •   STOCK PLEIN');
         t.sub.setText('Stock '+title4[k]+'   ×'+this.bonusStacks[k]);
       }
@@ -2819,23 +2887,7 @@ class GameScene extends Phaser.Scene {
         g.lineStyle(canClose?4:2.5,PAL.GOLD,canClose?1.0:0.65); g.strokeCircle(nx,ny,this.nodeR*pulse);
       }
 
-      if (node.isPanic) {
-        this.drawStar(g,nx,ny,5,radius*1.05,radius*0.50,PAL.GOLD);
-      } else if (node.isBonusNode) {
-        this.drawBonusTile(g,node,nx,ny,radius,selected,time);
-      } else if (node.isFrozen) {
-        this.drawFrozenTile(g,node,nx,ny,radius,selected,time);
-      } else if (node.isLocked) {
-        this.drawLocked(g,node,nx,ny,radius,selected);
-      } else if (node.isOvercharge) {
-        this.drawOvercharge(g,node,nx,ny,radius,selected,time);
-      } else {
-        const key='cap'+node.type;
-        const cap=this.caps[used]??=this.add.image(nx,ny,key).setDepth(10.1);
-        used++;
-        if(cap.texture.key!==key)cap.setTexture(key);
-        cap.setVisible(true).setPosition(nx,ny).setScale(this.cellSize*pop/120);
-      }
+      used=this._drawNode(g,node,nx,ny,this.cellSize*pop,time,used);
     }
 
     for(let i=used;i<this.caps.length;i++)this.caps[i].setVisible(false);
@@ -2843,6 +2895,45 @@ class GameScene extends Phaser.Scene {
       txt.setPosition(node.x+this.nodeR*0.70,node.y-this.nodeR*0.70);
 
     this._renderLoopPreview();
+  }
+
+  // Sprite si chargé, sinon keycap ; renvoie le nombre d'images du pool utilisées
+  _drawNode(g,node,x,y,size,time,used) {
+    const has=k=>this.textures.exists(k);
+    const pick=(sprite,cap)=>has(sprite)?sprite:cap;
+    const tile=pick('tile_c'+(node.type+1),'cap'+node.type);
+    const put=(key,offset=0,scale=1,tint=0xFFFFFF)=>{
+      const img=this.caps[used]??=this.add.image(x,y,key).setDepth(10.1);
+      used++;
+      if(img.texture.key!==key)img.setTexture(key);
+      img.setVisible(true).setPosition(x+offset*size,y+offset*size)
+        .setDisplaySize(size*scale,size*scale).setTint(tint);
+    };
+    const overlay=(sprite,cap)=>{
+      if(has(sprite)){put(tile,0,1,0x7A84A8);put(sprite);}
+      else put(cap);
+    };
+    if (node.isPanic) put(pick('node_panic','cap_panic'));
+    else if (node.isBonusNode) {
+      const type=node.bonusType||'double';
+      put(pick(CFG.bonuses.auto.sprites?.[type]||'bonus_'+type,'cap_'+type));
+    } else if (node.isFrozen) {
+      overlay('overlay_freeze','cap_freeze');
+      put(tile,0.24,0.40); // rappel de la couleur gelée
+    } else if (node.isLocked) {
+      if (node.lockedCrans<=(CFG.locks.crackedAtCrans||1)) overlay('overlay_lock_fissured','cap_lock_cracked');
+      else overlay('overlay_lock_intact','cap_lock');
+    } else {
+      put(tile);
+      if (node.isOvercharge) {
+        // Couleur et forme restent lisibles : badge en coin + liseré d'alerte
+        const low=node.overchargeCount<=1;
+        g.lineStyle(4,low?PAL.DANGER:PAL.OVERCHARGE,0.72+0.28*Math.abs(Math.sin(time*0.008)));
+        g.strokeRoundedRect(x-size*0.47,y-size*0.47,size*0.94,size*0.94,12);
+        put(pick('node_overcharge','cap_overcharge'),0.24,0.44);
+      }
+    }
+    return used;
   }
 
   // ── TUILE STANDARD ───────────────────────────────────────
