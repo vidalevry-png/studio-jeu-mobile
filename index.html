@@ -633,17 +633,35 @@ const rect=(ctx,x,y,w,h,r,color)=>{
 function bakeCaps(){
     NODE_COLORS.forEach((value,i)=>bake.call(this,'cap'+i,60,60,2,ctx=>{
       const color='#'+value.toString(16).padStart(6,'0');
-      rect(ctx,4,8,52,49,13,'#070d1d');
+      // Ombre portée
+      rect(ctx,4,9,52,49,13,'#070d1d');
+      // Corps principal lumineux
       rect(ctx,4,7,52,48,13,color);
-      rect(ctx,4,7,52,48,13,'#0a0c3280');
+      // Voile profondeur
+      rect(ctx,4,7,52,48,13,'#0a0c3240');
+      // Face avant légèrement remontée
       rect(ctx,4,3,52,48,13,color);
-      const light=ctx.createLinearGradient(0,3,0,51);
-      light.addColorStop(0,'#ffffff60');light.addColorStop(.38,'#ffffff00');
-      light.addColorStop(.85,'#17063616');light.addColorStop(1,'#ffffff28');
-      rect(ctx,4,3,52,48,13,light);
+      // Halo de bord (glow teinté)
+      const glow=ctx.createLinearGradient(4,3,56,51);
+      glow.addColorStop(0,'#ffffff50');
+      glow.addColorStop(0.5,'#ffffff00');
+      glow.addColorStop(1,color+'80');
+      rect(ctx,4,3,52,48,13,glow);
+      // Reflet spéculaire haut
+      const light=ctx.createLinearGradient(0,3,0,22);
+      light.addColorStop(0,'#ffffff70');
+      light.addColorStop(1,'#ffffff00');
+      rect(ctx,4,3,52,22,13,light);
+      // Reflet bas subtil
+      const sheen=ctx.createLinearGradient(0,38,0,51);
+      sheen.addColorStop(0,'#ffffff00');
+      sheen.addColorStop(1,'#ffffff22');
+      rect(ctx,4,38,52,13,13,sheen);
+      // Spécular angulaire
       ctx.beginPath();ctx.moveTo(8,15);ctx.quadraticCurveTo(9,6,18,6);
       ctx.lineTo(42,6);ctx.quadraticCurveTo(50,6,52,14);
-      ctx.strokeStyle='#ffffff91';ctx.lineWidth=1.6;ctx.stroke();
+      ctx.strokeStyle='#ffffffa0';ctx.lineWidth=1.6;ctx.stroke();
+      // Pictogramme avec lift
       ctx.translate(30,27);ctx.lineJoin='round';ctx.lineWidth=4;
       for(const lift of [1.5,0]){
         ctx.save();ctx.translate(0,lift);ctx.beginPath();
@@ -651,7 +669,7 @@ function bakeCaps(){
         if(i===1)ctx.roundRect(-9,-9,18,18,2);
         if(i===2){ctx.moveTo(0,-12);ctx.lineTo(12,0);ctx.lineTo(0,12);ctx.lineTo(-12,0);ctx.closePath();}
         if(i===3)ctx.arc(0,0,10,0,Math.PI*2);
-        ctx.strokeStyle=lift?'#ffffff66':'#111634';ctx.stroke();ctx.restore();
+        ctx.strokeStyle=lift?'#ffffff70':'#111634';ctx.stroke();ctx.restore();
       }
     }));
 }
@@ -991,13 +1009,39 @@ class GameScene extends Phaser.Scene {
     const {W,H,gridX:x,gridY:y,gridW:w,gridH:h,cellSize:d}=this;
     const bg='plate-'+[W,H,x,y,d,DPR].join('-');
     bake.call(this,bg,W,H,DPR,ctx=>{
+      // Fond graphite bleuté dégradé vertical
       const grad=ctx.createLinearGradient(0,0,0,H);
-      grad.addColorStop(0,'#0B1020');grad.addColorStop(1,'#121933');
+      grad.addColorStop(0,'#0D1322');
+      grad.addColorStop(0.5,'#111828');
+      grad.addColorStop(1,'#0A0F1C');
       ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-      rect(ctx,x-4,y-4,w+8,h+8,18,'#283554');
-      rect(ctx,x-3,y-3,w+6,h+6,17,'#0E1426');
+      // Vignette radiale légère
+      const vig=ctx.createRadialGradient(W/2,H/2,H*0.2,W/2,H/2,H*0.85);
+      vig.addColorStop(0,'#ffffff00');
+      vig.addColorStop(1,'#00000055');
+      ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
+      // Bordure grille extérieure
+      rect(ctx,x-5,y-5,w+10,h+10,20,'#1E2F50');
+      rect(ctx,x-4,y-4,w+8,h+8,19,'#243659');
+      rect(ctx,x-3,y-3,w+6,h+6,18,'#0C1322');
+      // Cellules
       for(let j=0;j<this.ROWS;j++)for(let i=0;i<this.COLS;i++){
-        rect(ctx,x+i*d+2,y+j*d+2,d-4,d-4,13,j?'#172039':'#281A30');
+        const cx=x+i*d+2, cy=y+j*d+2, cs=d-4;
+        const isTop=j===0;
+        rect(ctx,cx,cy,cs,cs,13,isTop?'#1E1030':'#111A2E');
+        // Micro-reflet haut de cellule
+        const cr=ctx.createLinearGradient(cx,cy,cx,cy+cs*0.35);
+        cr.addColorStop(0,'#ffffff0c');
+        cr.addColorStop(1,'#ffffff00');
+        rect(ctx,cx,cy,cs,cs*0.35,13,cr);
+      }
+      // Séparateurs de grille très fins
+      ctx.strokeStyle='#1E2D4820';ctx.lineWidth=0.5;
+      for(let i=1;i<this.COLS;i++){
+        ctx.beginPath();ctx.moveTo(x+i*d,y);ctx.lineTo(x+i*d,y+h);ctx.stroke();
+      }
+      for(let j=1;j<this.ROWS;j++){
+        ctx.beginPath();ctx.moveTo(x,y+j*d);ctx.lineTo(x+w,y+j*d);ctx.stroke();
       }
     });
     this.add.image(0,0,bg).setOrigin(0).setDisplaySize(W,H).setDepth(-1);
@@ -1008,29 +1052,40 @@ class GameScene extends Phaser.Scene {
   // ── RUSH STRIPES — bords écran striés rouge net ───────────
   _drawRushStripes() {
     const g=this.rushStripeGfx; g.clear();
-    if (!this.rushActive) return;
-    const rushCol=hexToInt(CFG.malus.rushStripeColor||'#FF0040');
-    const W=this.W, H=this.H, sw=18, gap=24;
-    // Bord gauche
-    for (let y=0;y<H;y+=gap) {
-      g.fillStyle(rushCol,0.70);
-      g.fillRect(0,y,sw,Math.min(gap*0.5,H-y));
+    if(!this.rushActive)return;
+    const rushInt=hexToInt(CFG.malus.rushStripeColor||'#FF0040');
+    const W=this.W, H=this.H;
+    // Secousse caméra 80 ms si pas déjà en cours
+    if(!this._rushShaking){
+      this._rushShaking=true;
+      this.cameras.main.shake(80,0.012);
+      this.time.delayedCall(300,()=>{this._rushShaking=false;});
     }
-    // Bord droit
-    for (let y=gap*0.5;y<H;y+=gap) {
-      g.fillStyle(rushCol,0.70);
-      g.fillRect(W-sw,y,sw,Math.min(gap*0.5,H-y));
-    }
-    // Bord haut
-    for (let x=0;x<W;x+=gap) {
-      g.fillStyle(rushCol,0.60);
-      g.fillRect(x,0,Math.min(gap*0.5,W-x),sw);
-    }
-    // Bord bas
-    for (let x=gap*0.5;x<W;x+=gap) {
-      g.fillStyle(rushCol,0.60);
-      g.fillRect(x,H-sw,Math.min(gap*0.5,W-x),sw);
-    }
+    // Fissures rouges fixes sur les bords — 4 diagonales par coin
+    const cr=16;
+    // Coin haut-gauche
+    g.lineStyle(3,rushInt,0.90);
+    g.beginPath();g.moveTo(0,cr);g.lineTo(cr,0);g.strokePath();
+    g.beginPath();g.moveTo(0,cr*2.2);g.lineTo(cr*2.2,0);g.strokePath();
+    g.beginPath();g.moveTo(0,cr*0.5);g.lineTo(cr*0.5,0);g.strokePath();
+    // Coin haut-droit
+    g.beginPath();g.moveTo(W-cr,0);g.lineTo(W,cr);g.strokePath();
+    g.beginPath();g.moveTo(W-cr*2.2,0);g.lineTo(W,cr*2.2);g.strokePath();
+    g.beginPath();g.moveTo(W-cr*0.5,0);g.lineTo(W,cr*0.5);g.strokePath();
+    // Coin bas-gauche
+    g.beginPath();g.moveTo(0,H-cr);g.lineTo(cr,H);g.strokePath();
+    g.beginPath();g.moveTo(0,H-cr*2.2);g.lineTo(cr*2.2,H);g.strokePath();
+    g.beginPath();g.moveTo(0,H-cr*0.5);g.lineTo(cr*0.5,H);g.strokePath();
+    // Coin bas-droit
+    g.beginPath();g.moveTo(W-cr,H);g.lineTo(W,H-cr);g.strokePath();
+    g.beginPath();g.moveTo(W-cr*2.2,H);g.lineTo(W,H-cr*2.2);g.strokePath();
+    g.beginPath();g.moveTo(W-cr*0.5,H);g.lineTo(W,H-cr*0.5);g.strokePath();
+    // Bandes latérales fines (liseré)
+    g.fillStyle(rushInt,0.22);
+    g.fillRect(0,0,8,H);
+    g.fillRect(W-8,0,8,H);
+    g.fillRect(0,0,W,8);
+    g.fillRect(0,H-8,W,8);
   }
 
   // ── HUD ──────────────────────────────────────────────────
@@ -1275,8 +1330,14 @@ class GameScene extends Phaser.Scene {
   }
 
   _drawDockCard(g,x,y,w,h,shadowCol) {
-    g.fillStyle(0x1D2946,0.84).fillRoundedRect(x,y,w,h,13);
-    g.lineStyle(1,0x576786,0.68).strokeRoundedRect(x,y,w,h,13);
+    // Ombre portée
+    g.fillStyle(0x000000,0.45).fillRoundedRect(x+2,y+3,w,h,14);
+    // Corps dock graphite
+    g.fillStyle(0x151E35,0.90).fillRoundedRect(x,y,w,h,13);
+    // Bordure interne lumineuse
+    g.lineStyle(1,0x3D527A,0.75).strokeRoundedRect(x,y,w,h,13);
+    // Bordure externe très fine
+    g.lineStyle(1,0x1A2540,0.50).strokeRoundedRect(x-1,y-1,w+2,h+2,14);
   }
 
   _bonusHelp(selected='purge'){
@@ -1450,8 +1511,24 @@ class GameScene extends Phaser.Scene {
     this.freinActive=true;
     this.freinTimer=CFG.bonuses.active.freeze.durationMs||5000;
     SFX.frein(); vibrate([20,10,30]);
-    this.showBanner(`❄ ${CFG.bonuses.active.freeze.label||'FREIN'}\nMontée ralentie 5 s`,P.shadowUi||'#00F0FF');
-    this.freinTimerText.setText('❄ FREIN 5.0s').setAlpha(1);
+    const ox=this.gridX, oy=this.gridY, ow=this.gridW, oh=this.gridH;
+    // Overlay ambré persistant pendant toute la durée du frein
+    if(this.freinOverlay)this.freinOverlay.destroy();
+    this.freinOverlay=this.add.graphics().setDepth(9.8);
+    this.freinOverlay.lineStyle(3,0xFFAA00,0.65).strokeRoundedRect(ox-3,oy-3,ow+6,oh+6,16);
+    this.freinOverlay.fillStyle(0xFFAA00,0.07).fillRoundedRect(ox-3,oy-3,ow+6,oh+6,16);
+    // Flash d'activation court
+    const flash=this.add.graphics().setDepth(10.5);
+    flash.fillStyle(0xFFAA00,0.30).fillRoundedRect(ox-3,oy-3,ow+6,oh+6,16);
+    for(let i=0;i<14;i++){
+      const px=ox+Math.random()*ow, py=oy+Math.random()*oh;
+      flash.fillStyle(0xFFEE99,0.50).fillRect(px,py,2,5+Math.random()*7);
+    }
+    this.tweens.add({targets:flash,alpha:0,duration:500,ease:'Quad.easeIn',
+      onComplete:()=>flash.destroy()});
+    // L'overlay ambré disparaît en fin de frein (géré dans update via freinTimer)
+    this.showBanner(`FREIN\nMontée ralentie 5 s`,'#FFAA00');
+    this.freinTimerText.setText('FREIN 5.0s').setAlpha(1);
     this._updateDockHUD();
   }
 
@@ -2120,39 +2197,95 @@ class GameScene extends Phaser.Scene {
   }
 
   triggerPurgeColor(targetType) {
-    if (this.isGameOver||this.isAnimating) return;
+    if(this.isGameOver||this.isAnimating)return;
     const toPurge=[];
-    for (let r=0;r<this.ROWS;r++) for (let c=0;c<this.COLS;c++) {
+    for(let r=0;r<this.ROWS;r++)for(let c=0;c<this.COLS;c++){
       const n=this.grid[r][c];
-      if (n&&!n.isLocked&&!n.isPanic&&!n.isBonusNode&&n.type===targetType) toPurge.push(n);
+      if(n&&!n.isLocked&&!n.isPanic&&!n.isBonusNode&&n.type===targetType)toPurge.push(n);
     }
-    if (toPurge.length===0){this.spawnFloatingText(this.W/2,this.gridY+this.gridH/2,'AUCUN NŒUD !','#FF4D4D');return;}
+    if(toPurge.length===0){
+      this.spawnFloatingText(this.W/2,this.gridY+this.gridH/2,'AUCUN NŒUD !','#FF4D4D');
+      return;
+    }
     SFX.purgeColor();vibrate([30,15,50]);
     const col=NODE_COLORS[targetType]||PAL.WHITE;
+    const colHex='#'+col.toString(16).padStart(6,'0');
+    // Onde chromatique unique depuis le centre de la grille
+    const cx=this.gridX+this.gridW/2, cy=this.gridY+this.gridH/2;
+    const maxR=Math.max(this.gridW,this.gridH)*0.80;
+    const wave=this.add.graphics().setDepth(10.6);
+    const wObj={r:8};
+    this.tweens.add({
+      targets:wObj,r:maxR,duration:250,ease:'Quad.easeOut',
+      onUpdate:()=>{
+        wave.clear();
+        const frac=wObj.r/maxR;
+        wave.lineStyle(5*(1-frac)+1,col,0.90*(1-frac));
+        wave.strokeCircle(cx,cy,wObj.r);
+        wave.lineStyle(2,col,0.40*(1-frac));
+        wave.strokeCircle(cx,cy,wObj.r*0.72);
+      },
+      onComplete:()=>wave.destroy()
+    });
+    // Flash groupé sur toutes les tuiles via un seul Graphics
+    const flashG=this.add.graphics().setDepth(10.4);
+    for(const n of toPurge){
+      flashG.fillStyle(col,0.65).fillRoundedRect(n.x-28,n.y-24,56,48,10);
+      flashG.fillStyle(0xFFFFFF,0.35).fillRoundedRect(n.x-28,n.y-24,56,20,10);
+    }
+    this.tweens.add({targets:flashG,alpha:0,scaleX:1.15,scaleY:1.15,
+      duration:200,ease:'Quad.easeOut',onComplete:()=>flashG.destroy()});
     let pts=0;
-    for (const n of toPurge) {
+    for(const n of toPurge){
       this._removeOverchargeText(n);
       this.grid[n.row][n.col]=null;
       this.spawnBurst(n.x,n.y,col,10,null);
       pts+=CFG.bonuses.active.purge.scorePerTile||80;
     }
-    if (this.score2xActive) pts*=2;
+    if(this.score2xActive)pts*=2;
     this.score+=pts;
     this.cameras.main.shake(160,0.010);
-    this.showBanner(`🎨 PURGE ×${toPurge.length}\n+${pts}`,'#'+col.toString(16).padStart(6,'0'));
+    this.showBanner(`PURGE x${toPurge.length}\n+${pts}`,colHex);
     this.applyGravity();this.updateHUD();
-    if (this.score>this.bestScore){this.bestScore=this.score;saveData.setItem('surge_best',String(this.bestScore));}
+    if(this.score>this.bestScore){this.bestScore=this.score;saveData.setItem('surge_best',String(this.bestScore));}
   }
 
   triggerCleanAll() {
-    if (this.isGameOver||this.isAnimating) return;
+    if(this.isGameOver||this.isAnimating)return;
     this.bonusStacks.clean=Math.max(0,this.bonusStacks.clean-1);
     SFX.cleanAll();vibrate([50,20,80,20,60]);
     this.cameras.main.shake(280,0.020);
+    // Balayage blanc diagonal : bande qui traverse la grille en 200 ms
+    const gx=this.gridX, gy=this.gridY, gw=this.gridW, gh=this.gridH;
+    const sweep=this.add.graphics().setDepth(10.7);
+    const sweepObj={t:0};
+    this.tweens.add({
+      targets:sweepObj,t:1,duration:200,ease:'Cubic.easeInOut',
+      onUpdate:()=>{
+        sweep.clear();
+        const prog=sweepObj.t;
+        // Bande diagonale blanc opaque qui avance
+        const bw=gw*0.45;
+        const startX=gx-bw+(gw+bw)*prog;
+        sweep.fillStyle(0xFFFFFF,0.55);
+        // Parallélogramme diagonal
+        sweep.fillTriangle(
+          startX,gy, startX+bw,gy,
+          startX+bw-gh*0.25,gy+gh, startX-gh*0.25,gy+gh
+        );
+        // Bordure avant du sweep
+        sweep.lineStyle(3,0xFFFFFF,0.90);
+        sweep.beginPath();
+        sweep.moveTo(startX+bw,gy);
+        sweep.lineTo(startX+bw-gh*0.25,gy+gh);
+        sweep.strokePath();
+      },
+      onComplete:()=>sweep.destroy()
+    });
     let pts=0;
-    for (let r=0;r<this.ROWS;r++) for (let c=0;c<this.COLS;c++) {
+    for(let r=0;r<this.ROWS;r++)for(let c=0;c<this.COLS;c++){
       const n=this.grid[r][c];
-      if (n&&!n.isLocked){
+      if(n&&!n.isLocked){
         this._removeOverchargeText(n);
         this.spawnBurst(n.x,n.y,n.isPanic?PAL.GOLD:NODE_COLORS[n.type]||PAL.WHITE,8,null);
         this.grid[r][c]=null;
@@ -2160,12 +2293,12 @@ class GameScene extends Phaser.Scene {
       }
     }
     this._freezeTiles.clear();
-    if (this.score2xActive) pts*=2;
+    if(this.score2xActive)pts*=2;
     this.score+=pts;
     this._triggerGridPulse();
-    this._showSectorBanner(`✨ CLEAN\n+${pts}`,'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'));
+    this._showSectorBanner(`✨ CLEAN\n+${pts}`,'#'+(PAL.SHADOW_ACC).toString(16).padStart(6,'0'));
     this.pushElapsed=0;this.applyGravity();this.updateHUD();this.inDanger=false;
-    if (this.score>this.bestScore){this.bestScore=this.score;saveData.setItem('surge_best',String(this.bestScore));}
+    if(this.score>this.bestScore){this.bestScore=this.score;saveData.setItem('surge_best',String(this.bestScore));}
     this._updateDockHUD();
   }
 
@@ -2858,15 +2991,29 @@ class GameScene extends Phaser.Scene {
   // ── CHAÎNE ───────────────────────────────────────────────
   renderChain() {
     const g=this.lineGfx; g.clear();
-    if(!this.isDragging||!this.chain.length)return;
+    if(!this.isDragging&&!this.chainFadeTimer){
+      return;
+    }
     const col=this.isLoopClosed?PAL.SHADOW_ACC:(NODE_COLORS[this.chainColor]??PAL.GOLD);
     const tip=this.isLoopClosed?this.chain[0]:this.finger;
-    for(const [width,color,alpha] of [[15,col,.38],[8,col,.95],[3,PAL.WHITE,1]]){
-      g.lineStyle(width,color,alpha).beginPath().moveTo(this.chain[0].x,this.chain[0].y);
-      for(let i=1;i<this.chain.length;i++)g.lineTo(this.chain[i].x,this.chain[i].y);
-      g.lineTo(tip.x,tip.y).strokePath();
+    const alpha=this.chainFadeAlpha!==undefined?this.chainFadeAlpha:1;
+    if(!this.chain.length)return;
+    g.lineStyle(9,col,0.70*alpha).beginPath().moveTo(this.chain[0].x,this.chain[0].y);
+    for(let i=1;i<this.chain.length;i++)g.lineTo(this.chain[i].x,this.chain[i].y);
+    g.lineTo(tip.x,tip.y).strokePath();
+    g.lineStyle(2.5,PAL.WHITE,0.85*alpha).beginPath().moveTo(this.chain[0].x,this.chain[0].y);
+    for(let i=1;i<this.chain.length;i++)g.lineTo(this.chain[i].x,this.chain[i].y);
+    g.lineTo(tip.x,tip.y).strokePath();
+    g.fillStyle(PAL.WHITE,1*alpha).fillCircle(tip.x,tip.y,5);
+    g.fillStyle(col,0.60*alpha).fillCircle(tip.x,tip.y,9);
+    if(!this.isDragging&&this.chainFadeTimer){
+      this.chainFadeAlpha=(this.chainFadeAlpha||1)-0.07;
+      if(this.chainFadeAlpha<=0){
+        this.chainFadeAlpha=1;
+        this.chainFadeTimer=false;
+        g.clear();
+      }
     }
-    g.fillStyle(PAL.WHITE,1).fillCircle(tip.x,tip.y,5);
   }
 
   // ── FX ───────────────────────────────────────────────────
