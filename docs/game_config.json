@@ -1,19 +1,31 @@
 {
   "version": "v2.1",
+  "game": {
+    "columns": 6,
+    "rows": 8,
+    "directions": 8,
+    "raycastEpsilon": 1e-09,
+    "fourthColorScore": 1500,
+    "reviveRemoveRows": 3,
+    "comboWindowMs": 3000,
+    "lockIntactHits": 2,
+    "lockFissuredHits": 1
+  },
   "palette": {
-    "bg": "#0E0E12",
-    "panel": "#14141A",
-    "gridLine": "#2A2A33",
+    "bg": "#0B1020",
+    "bgBottom": "#121933",
+    "panel": "#0E1426",
+    "gridLine": "#202C48",
     "stroke": "#F5F5F0",
     "shadowUi": "#00F0FF",
-    "shadowAccent": "#C8FF00",
+    "shadowAccent": "#B8FF2E",
     "ctaBg": "#FF2DAA",
     "ctaText": "#0E0E12",
     "nodes": [
-      "#FF4D4D",
-      "#2D7BFF",
-      "#C8FF00",
-      "#B84DFF"
+      "#FF4F6D",
+      "#3B82FF",
+      "#B8FF2E",
+      "#A855F7"
     ],
     "lockIntact": "#6688FF",
     "lockFissured": "#FF9900",
@@ -22,61 +34,257 @@
     "bonusShock": "#FF2DAA",
     "malusRush": "#FF0040",
     "malusFreeze": "#5CE1E6",
+    "malusStripeDark": "#100B15",
+    "panic": "#FFD600",
+    "overcharge": "#FF4F6D",
+    "danger": "#FF1744",
+    "purge": "#FF79BA",
+    "freezeBrake": "#50EDFF",
+    "clean": "#B8FF2E",
     "textPrimary": "#F5F5F0",
-    "textSecondary": "#B8B8C2"
+    "textSecondary": "#B8C6E2",
+    "textDisabled": "#8291AE",
+    "dockBg": "#131D35",
+    "dockLocked": "#101729",
+    "dockTrack": "#30405E",
+    "dockReadyText": "#0B1020",
+    "chainCore": "#FFFFFF",
+    "specular": "#FFFFFF",
+    "tileShade": "#101633"
   },
   "visual": {
     "strokePx": 3,
     "shadowOffset": 4,
-    "gridLinePx": 2,
-    "dockCardHeightPx": 120,
+    "gridLinePx": 1,
+    "tileStrokePx": 0,
+    "tileShadowOffsetPx": 0,
+    "dockCardHeightPx": 88,
     "hudFontPx": 20,
-    "hudSubFontPx": 15,
-    "tileIconFontPx": 18,
-    "bannerDurationMs": 800,
-    "readyPulseMs": 1200,
-    "chargeParticleDurationMs": 420,
-    "chargeParticleCount": 7,
-    "zeroGlow": true
-  },
-  "game": {
-    "canvasWidth": 390,
-    "canvasHeight": 844,
-    "columns": 6,
-    "rows": 8,
-    "directions": 8,
-    "raycastEpsilon": 1e-09,
-    "pushFrom": "bottom",
-    "resumeAdRemoveLines": 3,
-    "resumeAdMinLines": 0,
-    "resumeAdMaxLines": 8,
-    "singleAutoBonusMax": 1,
-    "color4UnlockScore": 1500
+    "hudSubFontPx": 14,
+    "zeroGlow": true,
+    "actionBlendMode": "ADD",
+    "nodeShapes": [
+      "triangle",
+      "square",
+      "diamond",
+      "circle"
+    ],
+    "assets": {
+      "basePath": "assets/sprites/",
+      "proceduralFallback": true,
+      "sprites": {
+        "tile_c1": "tile_c1.png",
+        "tile_c2": "tile_c2.png",
+        "tile_c3": "tile_c3.png",
+        "tile_c4": "tile_c4.png",
+        "overlay_lock_intact": "overlay_lock_intact.png",
+        "overlay_lock_fissured": "overlay_lock_fissured.png",
+        "overlay_freeze": "overlay_freeze.png",
+        "node_panic": "node_panic.png",
+        "node_overcharge": "node_overcharge.png",
+        "bonus_double": "bonus_double.png",
+        "bonus_volt": "bonus_volt.png",
+        "bonus_shock": "bonus_shock.png",
+        "icon_purge": "icon_purge.png",
+        "icon_freeze_brake": "icon_freeze_brake.png",
+        "icon_clean": "icon_clean.png",
+        "bg_arena": "bg_arena.jpg"
+      }
+    },
+    "layout": {
+      "scaleMode": "FIT",
+      "maxDpr": 2,
+      "useDynamicViewport": true,
+      "respectSafeArea": true,
+      "touchAction": "none",
+      "overscrollBehavior": "none",
+      "userSelect": "none",
+      "sidePaddingPx": 12,
+      "headerHeightPx": 76,
+      "headerGapPx": 8,
+      "boardPaddingPx": 6,
+      "boardRadiusPx": 16,
+      "meterStripHeightPx": 36,
+      "helpHeightPx": 32,
+      "bottomPaddingPx": 8,
+      "dockGapPx": 6,
+      "dockRadiusPx": 12,
+      "dockAlpha": 0.88,
+      "tileSizeRatio": 0.94,
+      "tileRadiusRatio": 0.21,
+      "tileBevelRatio": 0.11,
+      "tileHighlightAlpha": 0.3,
+      "tileShadeAlpha": 0.26
+    },
+    "dock": {
+      "labelFontPx": 15,
+      "subFontPx": 11,
+      "stockFontPx": 17,
+      "iconSizePx": 26,
+      "segmentHeightPx": 6,
+      "segmentGapPx": 3,
+      "readyStrokePx": 2,
+      "readyPulseScale": 1.035,
+      "readyPulseMs": 620,
+      "activeCountdownDecimals": 1,
+      "chargeFlightMs": 260,
+      "chargeImpactMs": 110
+    },
+    "input": {
+      "magneticRadiusRatio": 0.6,
+      "pointerFollowLagMs": 0,
+      "chainHaloWidthPx": 10,
+      "chainHaloAlpha": 0.38,
+      "chainCoreWidthPx": 2.5,
+      "chainCoreAlpha": 1
+    },
+    "tension": {
+      "startNodes": 3,
+      "maxNodes": 6,
+      "scaleMin": 1.03,
+      "scaleMax": 1.09,
+      "vibrationMinPx": 0.3,
+      "vibrationMaxPx": 1.2,
+      "vibrationHz": 28,
+      "arcIntervalMinMs": 48,
+      "arcIntervalMaxMs": 130,
+      "arcLifetimeMs": 75,
+      "arcAmplitudePx": 5,
+      "arcSegments": 6,
+      "pitchBaseHz": 330,
+      "pitchStepSemitones": 2,
+      "pitchMaxHz": 1320,
+      "noteDurationMs": 85,
+      "noteGain": 0.055,
+      "cameraZoomRest": 1,
+      "cameraZoomReady": 1.03,
+      "cameraZoomInMs": 100,
+      "cameraZoomOutMs": 140,
+      "readyFlashMs": 65,
+      "readyFlashAlpha": 0.19
+    },
+    "gravity": {
+      "ease": "Quad.In",
+      "baseDurationMs": 85,
+      "durationPerSqrtRowMs": 55,
+      "maxDurationMs": 250,
+      "landingScaleX": 1.2,
+      "landingScaleY": 0.8,
+      "landingCompressMs": 42,
+      "landingRestoreMs": 115,
+      "landingEase": "Back.Out"
+    },
+    "vortex": {
+      "totalMs": 320,
+      "preFreezeMs": 60,
+      "spiralMs": 180,
+      "shockwaveMs": 80,
+      "flashColor": "#FFFFFF",
+      "spiralTurns": 1.35,
+      "spiralDecay": 3.8,
+      "trailSamples": 5,
+      "trailAlpha": 0.48,
+      "shockwaveCount": 2,
+      "shockwaveGapMs": 24,
+      "shockwaveRadiusCells": 3.2,
+      "shockwaveStrokePx": 4,
+      "radialParticles": 22,
+      "shakeMs": 90,
+      "shakeIntensity": 0.008
+    },
+    "purge": {
+      "cascadeGapMs": 40,
+      "targetFlashMs": 45,
+      "arcLifetimeMs": 95,
+      "arcSegments": 7,
+      "arcAmplitudePx": 8,
+      "haloWidthPx": 9,
+      "coreWidthPx": 2,
+      "burstParticlesPerTile": 5
+    },
+    "freezeBrake": {
+      "waveDurationMs": 380,
+      "waveHeightCells": 1.4,
+      "waveAlpha": 0.42,
+      "iceParticles": 18,
+      "frostPulseMs": 850,
+      "frostBarAlpha": 0.85
+    },
+    "clean": {
+      "scanDurationMs": 350,
+      "scanDirection": "topToBottom",
+      "laserCorePx": 3,
+      "laserHaloPx": 16,
+      "laserTrailPx": 24,
+      "impactFlashMs": 55,
+      "particlesPerImpact": 6
+    },
+    "malus": {
+      "stripeWidthPx": 10,
+      "stripePatternPx": 32,
+      "stripeSpeedPxPerSec": 125,
+      "stripeAngleDeg": 45,
+      "reshuffleTelegraphMs": 500,
+      "reshuffleChevrons": "▼▼▼",
+      "reshufflePulseMs": 125,
+      "reshuffleDropMs": 95,
+      "reshuffleShakeMs": 105,
+      "reshuffleShakeYPx": 7,
+      "bannerShakeMs": 80,
+      "bannerShakeIntensity": 0.004
+    },
+    "idle": {
+      "specularIntervalMinMs": 2600,
+      "specularIntervalMaxMs": 5200,
+      "specularDurationMs": 350,
+      "specularAlpha": 0.26,
+      "specularWidthRatio": 0.24,
+      "overchargeUrgentTicks": 2,
+      "overchargePulseMs": 800,
+      "overchargeUrgentPulseMs": 280,
+      "overchargePulseScale": 1.075,
+      "dangerThreshold": 0.7,
+      "topRowVibrationPx": 0.85,
+      "topRowVibrationHz": 17
+    },
+    "performance": {
+      "maxActiveParticles": 80,
+      "maxActiveArcs": 12,
+      "poolEffects": true,
+      "cacheProceduralTextures": true
+    }
   },
   "hud": {
     "title": "SURGE",
     "playLabel": "JOUER",
     "readyTag": "TAP",
     "overdriveLabel": "SURGE",
-    "overdriveSub": "BOUCLE = +22 · 100 = PAUSE",
     "sectorPrefix": "SEC-",
     "scoreLabel": "SCORE",
-    "lockedSectorLabel": "SEC-02"
-  },
-  "locks": {
-    "initialCrans": 2,
-    "vortexDamageCrans": 1,
-    "cleanDamageCrans": 1,
-    "crackedAtCrans": 1
-  },
-  "overdrive": {
-    "max": 100,
-    "gainPerCompletedLoop": 22,
-    "activationFreezeMs": 3500,
-    "postPenaltyMs": 3500,
-    "postPenaltyPushMs": 1400,
-    "fullBanner": "SURGE 100 : PAUSE",
-    "endBanner": "FIN SURGE : TENSION"
+    "bestLabel": "BEST",
+    "pushLabel": "POUSSÉE",
+    "comboLabel": "COMBO",
+    "loopLabel": "BOUCLE",
+    "loopHint": "RELIE • FERME • DÉCHARGE",
+    "loopReady": "VORTEX PRÊT",
+    "vortexLabel": "VORTEX",
+    "stockLabel": "STOCK",
+    "lockedLabel": "VERROUILLÉ",
+    "lockedSectorLabel": "SEC-02",
+    "chargingLabel": "CHARGE",
+    "activeLabel": "ACTIF",
+    "fullLabel": "MAX",
+    "helpLabel": "?  COMMENT GAGNER DES BONUS",
+    "guideTitle": "BONUS / PAUSE",
+    "resumeLabel": "REPRENDRE",
+    "purgeTargetLabel": "CHOISIS UNE COULEUR",
+    "freezeEndLabel": "FIN FREIN",
+    "panicLabel": "PANIC !",
+    "overchargeLabel": "SURCHARGE",
+    "waveLabel": "DOUBLE POUSSÉE",
+    "reviveLabel": "REPRENDRE",
+    "gameOverLabel": "FIN DE PARTIE",
+    "secondsSuffix": "s"
   },
   "bonuses": {
     "active": {
@@ -87,7 +295,11 @@
         "label": "PURGE",
         "sub": "COMBO",
         "scorePerTile": 80,
-        "effect": "removeSelectedColor"
+        "effect": "removeSelectedColor",
+        "icon": "icon_purge",
+        "paletteKey": "purge",
+        "description": "Efface la couleur choisie.",
+        "chargeHint": "Enchaîne les coups pour charger."
       },
       "freeze": {
         "chargeType": "vortex",
@@ -97,7 +309,11 @@
         "durationMs": 5000,
         "label": "FREIN",
         "sub": "VORTEX",
-        "effect": "slowPush"
+        "effect": "slowPush",
+        "icon": "icon_freeze_brake",
+        "paletteKey": "freezeBrake",
+        "description": "Ralentit la montée.",
+        "chargeHint": "Ferme des boucles."
       },
       "clean": {
         "chargeType": "locks",
@@ -108,11 +324,16 @@
         "label": "CLEAN",
         "sub": "VERROU",
         "scorePerCran": 50,
-        "effect": "damageAllLocks"
+        "effect": "damageAllLocks",
+        "icon": "icon_clean",
+        "paletteKey": "clean",
+        "description": "Retire un cran à chaque verrou.",
+        "chargeHint": "Brise des crans de verrou."
       }
     },
     "auto": {
       "doubleScoreMs": 6000,
+      "doubleScoreMultiplier": 2,
       "voltMs": 5000,
       "voltGaugeGain": 35,
       "voltSkipsPostPenalty": true,
@@ -120,6 +341,7 @@
       "shockAffectsIntactLocks": false,
       "spawnChanceBase": 0.06,
       "spawnChanceMax": 0.14,
+      "maxOnBoard": 1,
       "weights": {
         "double": 0.5,
         "volt": 0.3,
@@ -129,8 +351,36 @@
         "double": "×2",
         "volt": "⚡",
         "shock": "💥"
+      },
+      "sprites": {
+        "double": "bonus_double",
+        "volt": "bonus_volt",
+        "shock": "bonus_shock"
       }
+    },
+    "gestures": {
+      "enabled": true,
+      "optional": true,
+      "cooldownMs": 10000,
+      "rewardStacks": 1,
+      "autoActivate": false,
+      "purgeComboTrigger": 3,
+      "purgeMoveInterval": 5,
+      "freezeFirstVortex": 1,
+      "freezeVortexInterval": 2,
+      "freezeRequiredTaps": 3,
+      "freezeTapWindowMs": 3000,
+      "freezeCancelTaps": 4,
+      "cleanFirstGaugeImpact": 1
     }
+  },
+  "overdrive": {
+    "max": 100,
+    "gainPerLoop": 22,
+    "durationMs": 3500,
+    "pausePush": true,
+    "fullBanner": "SURGE 100 : PAUSE",
+    "endBanner": "FIN SURGE : TENSION"
   },
   "malus": {
     "overchargeStartTicks": 5,
@@ -263,6 +513,24 @@
       "keepMalusVisible": true,
       "overchargeTicks": 1,
       "showFreezeTile": true
-    }
+    },
+    "baseUrl": "http://127.0.0.1:8765/index.html",
+    "viewports": [
+      {
+        "width": 390,
+        "height": 700
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "fpsTarget": 60,
+    "fpsWarningThreshold": 50,
+    "captureDurationMs": 10000,
+    "animationWatchdogMs": 4000,
+    "artLockScore": 8.5,
+    "artBatchSize": 8,
+    "artAssetCount": 16
   }
 }

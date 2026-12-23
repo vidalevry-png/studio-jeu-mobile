@@ -1250,3 +1250,8 @@ Les valeurs économiques — seuils, caps, durées, scores — sont des candidat
 Le titre installe une direction. Le gameplay commence à avoir une structure, mais il ne raconte ni l’action, ni l’économie, ni la menace. Aujourd’hui, c’est un **prototype visuellement prometteur mais systématiquement opaque**.
 
 Avant de polir davantage les tuiles, il faut rendre visible ce qui fait SURGE : **boucle → Vortex → charge → pouvoir → poussée → malus**.
+
+
+---
+## Cycle #29 [VISUAL QA] (2026-12-23 14:07)
+
