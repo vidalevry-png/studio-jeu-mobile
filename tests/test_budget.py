@@ -418,3 +418,43 @@ class IntegratedRehearsal(unittest.TestCase):
             rehearse(second, "retry", "Stock", self.items,
                       lambda _: self.fail("over-budget retry reached QA"), today)
         self.assertNotIn("retry:claude", second.read()[1]["entries"])
+
+
+class Pilot(unittest.TestCase):
+    setUp = IndependentWitness.setUp
+    writer = Budget.writer
+    fresh = IndependentWitness.fresh
+
+    def test_ceiling_and_no_second_pilot(self):
+        from studio_pilot import simulate_pilot
+        report = simulate_pilot(self.store, 1000000, 2000, today)
+        self.assertTrue(report["simulated"])
+        self.assertEqual(report["reserved"], {"claude":126000, "openai":129600})
+        self.assertEqual(report["simulated_cost"], report["reserved"])
+        with self.assertRaises(Blocked):
+            simulate_pilot(self.fresh("rerun"), 1000000, 2000, today)
+
+    def test_aggregate_both_claude_calls_before_writing(self):
+        from studio_pilot import simulate_pilot
+        with self.assertRaises(Blocked):
+            simulate_pilot(self.store, 4800000, 0, today)
+        self.assertEqual(self.store.read()[0], self.anchor)
+
+    def test_openai_alone_over_limit(self):
+        from studio_pilot import simulate_pilot
+        with self.assertRaises(Blocked):
+            simulate_pilot(self.store, 4700000, 0, today)
+        self.assertEqual(self.store.read()[0], self.anchor)
+
+    def test_stale_rates_or_missing_tax(self):
+        from studio_pilot import estimate_plan
+        for day, tax in [("2026-12-24", 2000), (DAY, None)]:
+            with self.assertRaises(Blocked):
+                estimate_plan(day, 1000000, tax)
+
+    def test_manual_spend_limits_pilot(self):
+        from studio_pilot import simulate_pilot
+        reserve(self.store, "manual", [C]*5, today)
+        with self.assertRaises(Blocked):
+            simulate_pilot(self.fresh("next"), 1000000, 2000, today)
+        self.assertEqual(len(self.store.read()[1]["entries"]), 1)
