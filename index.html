@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SURGE • Défi Vortex 02</title>
+<title>SURGE 04 • Réflexe</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -34,14 +34,14 @@
 <body>
 <dialog id="guide" aria-labelledby="guide-title">
 <h2 id="guide-title">BONUS · PARTIE EN PAUSE</h2>
-<p>Chaque jauge remplie ajoute <b>1 utilisation</b> au stock. Touche le bouton coloré pour en dépenser une.</p>
+<p>Les gestes sont facultatifs et espacés de 10 s minimum. Chaque jauge remplie ajoute <b>1 utilisation</b> au stock. Touche le bouton coloré pour en dépenser une.</p>
 <h3 style="color:#ff65af">PURGE <span id="stock-purge"></span></h3>
-<p>Enchaîne deux coups à moins de 3 s d’intervalle pour gagner un cran. <b>3 crans</b> donnent une Purge. Elle efface la couleur la plus présente parmi les jetons ordinaires.</p>
+<p>Enchaîne deux coups à moins de 3 s d’intervalle pour gagner un cran. <b>3 crans</b> donnent une Purge. Elle efface la couleur dominante. À ×3 de combo ou tous les 5 coups, glisse dans le sens indiqué sur la bande rose pour en gagner une de plus.</p>
 <h3 style="color:#48eeff">FREIN <span id="stock-frein"></span></h3>
-<p>Ferme <b>2 Vortex</b> ou fais apparaître une étoile Panic. Le Frein ralentit la montée pendant <b>5 s</b>.</p>
+<p>Ferme <b>2 Vortex</b> ou fais apparaître une étoile Panic. La cible bleue apparaît après le premier Vortex puis tous les deux Vortex. Tape 3 fois en 3 s, puis rejoue sur la grille. Une quatrième touche annule le gain. Le Frein ralentit la montée pendant <b>5 s</b>.</p>
 <h3 style="color:#c8ff00">CLEAN <span id="stock-clean"></span></h3>
-<p>Dès le secteur 2, fais une chaîne près d’un cadenas ou entoure-le avec un Vortex. <b>4 impacts</b> suffisent. CLEAN vide la grille <b>sauf les cadenas</b>, même fissurés.</p>
-<h3>JETONS SPÉCIAUX</h3>
+<p>Dès le secteur 2, fais une chaîne près d’un cadenas ou entoure-le avec un Vortex. <b>4 impacts</b> suffisent. CLEAN vide la grille <b>sauf les cadenas</b>, même fissurés. Au premier impact de chaque jauge, maintiens la bande citron puis relâche dans le vert.</p>
+<h3>SURGE</h3><p>Chaque Vortex charge 22 % de la jauge. À 100 %, touche ACTIVER pour stopper la montée pendant 3,5 s. Elle accélère brièvement ensuite.</p><h3>JETONS SPÉCIAUX</h3>
 <p>Relie un jeton spécial à ta chaîne pour activer son effet immédiatement. Il ne va pas dans le stock.</p>
 <button onclick="this.parentNode.close()">REPRENDRE</button>
 </dialog>
@@ -426,8 +426,8 @@ const IS_QA1    = QA_PARAM.includes('qa=1');
 const IS_QA_MAL = QA_PARAM.includes('qa=malus');
 const IS_QA     = IS_QA1 || IS_QA_MAL;
 const saveData = {
-  getItem(key){try{return window.localStorage.getItem('trial01_'+key)}catch{return null}},
-  setItem(key,v){try{window.localStorage.setItem('trial01_'+key,v)}catch{}}
+  getItem(key){try{return window.localStorage.getItem('trial04_'+key)}catch{return null}},
+  setItem(key,v){try{window.localStorage.setItem('trial04_'+key,v)}catch{}}
 };
 let _qaSceneStarted = false;
 
@@ -576,122 +576,194 @@ const SFX = {
 // ============================================================================
 // BOOT SCENE
 // ============================================================================
-class BootScene extends Phaser.Scene {
-  constructor() { super({ key:'BootScene' }); }
-
-  create() {
-    window.__SURGE_SCENE__ = 'BootScene';
-    if (IS_QA && !_qaSceneStarted) {
-      _qaSceneStarted = true;
-      this.scene.start('GameScene');
-      return;
-    }
-
-    const W=this.scale.width, H=this.scale.height;
-    this.add.rectangle(0,0,W,H,PAL.BG,1).setOrigin(0);
-
-    const tbW=Math.floor(W*0.78), tbH=Math.floor(H*0.17);
-    const tbX=(W-tbW)/2, tbY=H*0.19;
-    const btnW=Math.floor(W*0.68), btnH=76;
-    const btnX=(W-btnW)/2, btnY=H*0.68;
-
-    // Panel SURGE
-    const panGfx=this.add.graphics().setDepth(1);
-    panGfx.fillStyle(PAL.SHADOW_UI,1); panGfx.fillRoundedRect(tbX+5,tbY+5,tbW,tbH,8);
-    panGfx.fillStyle(PAL.SHADOW_ACC,1); panGfx.fillRoundedRect(tbX,tbY,tbW,tbH,8);
-    panGfx.lineStyle(3,PAL.CREAM,1); panGfx.strokeRoundedRect(tbX,tbY,tbW,tbH,8);
-
-    this.add.text(W/2,tbY+tbH/2,CFG.hud.title,{
-      fontFamily:'"Segoe UI",system-ui,sans-serif', fontStyle:'bold',
-      fontSize:Math.floor(W*0.17)+'px', color: P.ctaText
-    }).setOrigin(0.5).setDepth(2);
-
-    this.add.text(W/2,tbY+tbH+22,'D É F I    0 2     /     V O R T E X',{
-      fontFamily:'"Segoe UI",system-ui,sans-serif',
-      fontSize:Math.floor(W*0.030)+'px', color:'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'),
-      stroke:P.bg, strokeThickness:3
-    }).setOrigin(0.5).setDepth(2);
-
-    if (IS_QA) {
-      this.add.text(W/2,tbY+tbH+54,'🔧 MODE QA',{
-        fontFamily:'"Segoe UI",system-ui,sans-serif', fontStyle:'bold',
-        fontSize:Math.floor(W*0.028)+'px', color:'#FF1744',
-        backgroundColor:P.bg, padding:{x:8,y:4}
-      }).setOrigin(0.5).setDepth(2);
-    }
-
-    const label=(y,str,size,color)=>this.add.text(W/2,y,str,{
-      fontFamily:'Arial, sans-serif',fontSize:size+'px',fontStyle:'bold',color,align:'center',lineSpacing:6
-    }).setOrigin(0.5).setDepth(3);
-    const art=this.add.graphics().setDepth(2);
-    const points=[[195,361],[226,392],[195,423],[164,392],[195,361]];
-    art.lineStyle(4,PAL.CREAM,1);
-    art.beginPath(); art.moveTo(...points[0]);points.slice(1).forEach(p=>art.lineTo(...p));art.strokePath();
-    for(const [x,y] of points.slice(0,4)){
-      art.fillStyle(0xFF4D4D,1);art.fillRoundedRect(x-11,y-11,22,22,4);
-      art.lineStyle(2,PAL.CREAM,1);art.strokeRoundedRect(x-11,y-11,22,22,4);
-      art.fillStyle(PAL.BG,1);art.fillTriangle(x,y-6,x-6,y+5,x+6,y+5);
-    }
-    label(470,'3 VORTEX EN UNE PARTIE',23,'#F5F5F0');
-    label(520,'Relie 3 jetons de même couleur.\nÀ partir de 4, reviens au premier.',15,'#CDD1E0');
-    label(701,'RECORD   /   '+(saveData.getItem('surge_best')||0)+' PTS',15,'#C8FF00');
-    // Bouton JOUER
-    const btnGfx=this.add.graphics().setDepth(2);
-    btnGfx.fillStyle(PAL.SHADOW_UI,1); btnGfx.fillRoundedRect(btnX+5,btnY+5,btnW,btnH,10);
-    btnGfx.fillStyle(PAL.CTA_BG,1); btnGfx.fillRoundedRect(btnX,btnY,btnW,btnH,10);
-    btnGfx.lineStyle(3,PAL.CREAM,1); btnGfx.strokeRoundedRect(btnX,btnY,btnW,btnH,10);
-
-    const btnHit=this.add.rectangle(btnX,btnY,btnW,btnH,0,0).setOrigin(0).setInteractive({useHandCursor:true}).setDepth(3);
-    this.add.text(btnX+btnW/2,btnY+btnH/2,''+CFG.hud.playLabel,{
-      fontFamily:'"Segoe UI",system-ui,sans-serif', fontStyle:'bold',
-      fontSize:Math.floor(W*0.072)+'px', color:P.ctaText
-    }).setOrigin(0.5).setDepth(4);
-
-    btnHit.on('pointerdown',()=>{ SFX.init(); this.tweens.killAll(); this.scene.start('GameScene'); });
-
-    // Jetons flottants
-    this._floatTokens=[];
-    const tokenDefs=[
-      {x:38,y:94,size:26,col:NODE_COLORS[2],shape:'diamond',speed:0.7},
-      {x:346,y:75,size:32,col:NODE_COLORS[0],shape:'triangle',speed:1},
-      {x:60,y:763,size:31,col:NODE_COLORS[1],shape:'square',speed:0.8},
-      {x:330,y:750,size:31,col:NODE_COLORS[3],shape:'circle',speed:0.6}
-    ];
-    for (const td of tokenDefs)
-      this._floatTokens.push({...td,baseY:td.y,t:Math.random()*Math.PI*2});
-    this.tokenGfx=this.add.graphics().setDepth(0);
-    this._t=0;
+const lime=0xC8FF00, paper=0xF5F5F0, dark=0x0E0E12;
+const tone={frein:0x4EEAFF,purge:0xFF559F,clean:lime};
+const colors4={frein:'#4EEAFF',purge:'#FF559F',clean:'#C8FF00'};
+const title4={frein:'FREIN',purge:'PURGE',clean:'CLEAN'};
+const gestures=['frein','purge','clean'];
+function txt4(s,x,y,t,n,c='#F5F5F0',depth=4){
+  return s.add.text(x,y,t,{fontFamily:'Arial, sans-serif',fontSize:n+'px',fontStyle:'bold',align:'center',color:c,lineSpacing:4}).setOrigin(.5).setDepth(depth);
+}
+function choice(s,y,text,col,cb){
+ const g=s.add.graphics().setDepth(3);
+ g.fillStyle(col===lime?0xFF4098:0x55546B,1).fillRoundedRect(30,y-24,338,59,9);
+ g.fillStyle(col).fillRoundedRect(26,y-29,338,59,9);
+ g.lineStyle(2,paper).strokeRoundedRect(26,y-29,338,59,9);
+ txt4(s,195,y,text,19,col===lime?'#101015':'#F5F5F0');
+ s.add.rectangle(195,y,338,59,0,0).setDepth(6).setInteractive({useHandCursor:true}).on('pointerup',cb);
+}
+function backdrop(s){
+ const g=s.add.graphics();
+ g.fillStyle(dark).fillRect(0,0,390,844);
+ for(let y=16;y<840;y+=18)for(let x=15;x<390;x+=18)g.fillStyle(0x444450,.5).fillCircle(x,y,1);
+ for(let k=0;k<6;k++){
+   g.fillStyle(lime).fillTriangle(16+k*11,18,23+k*11,18,16+k*11,30);
+ }
+ txt4(s,312,24,'04   /   RÉFLEXE',13,'#C8FF00');
+}
+class BootScene extends Phaser.Scene{
+ constructor(){super({key:'BootScene'});}
+ create(){
+  window.__SURGE_SCENE__='BootScene';
+  if(IS_QA&&!_qaSceneStarted){_qaSceneStarted=true;this.scene.start('GameScene');return;}
+  backdrop(this);
+  const title=(x,y,c)=>txt4(this,x,y,'SURGE',88,c).setFontStyle('bold italic').setScale(.99,1.08);
+  title(201,131,'#FF408D');title(195,125,'#C8FF00');
+  txt4(this,195,198,'3 VORTEX   /   UNE SEULE PARTIE',15);
+  const g=this.add.graphics().setDepth(1);
+  const points=[[195,249],[277,331],[195,413],[113,331]];
+  for(let i=0;i<4;i++){
+    const [x,y]=points[i], [u,v]=points[(i+1)%4];
+    g.lineStyle(8,0xF5F5F0).lineBetween(x,y,u,v);
   }
-
-  update(time,delta) {
-    if (!this.tokenGfx||!this._floatTokens) return;
-    this._t+=delta/1000;
-    const g=this.tokenGfx; g.clear();
-    for (const tk of this._floatTokens) {
-      const dy=Math.sin(this._t*tk.speed+tk.t)*10;
-      const cx=tk.x, cy=tk.baseY+dy, sz=tk.size;
-      g.fillStyle(PAL.SHADOW,0.80); this._drawShape(g,tk.shape,cx+4,cy+4,sz*0.5);
-      g.fillStyle(tk.col,0.90); this._drawShape(g,tk.shape,cx,cy,sz*0.5);
-      g.lineStyle(3,PAL.CREAM,0.85); this._strokeShape(g,tk.shape,cx,cy,sz*0.5);
+  for(const [x,y] of points){
+    g.fillStyle(0x932B60).fillRoundedRect(x-19,y-17,48,48,8);
+    g.fillStyle(0xFF4D4D).fillRoundedRect(x-24,y-24,48,48,8);
+    g.lineStyle(3,paper).strokeRoundedRect(x-24,y-24,48,48,8);
+    g.fillStyle(dark).fillTriangle(x,y-13,x-13,y+10,x+13,y+10);
+  }
+  const rotor=this.add.graphics().setDepth(3).setPosition(195,331);
+  for(let i=0;i<3;i++){
+    const a=2*Math.PI*i/3;
+    rotor.lineStyle(6,[lime,0x4EEAFF,0xFF559F][i]).beginPath();
+    for(let j=0;j<=32;j++){
+      const b=a+j*.067, r=8+j*.9;
+      rotor[j?'lineTo':'moveTo'](Math.cos(b)*r,Math.sin(b)*r);
     }
+    rotor.strokePath();
   }
-  _drawShape(g,shape,cx,cy,r) {
-    if (shape==='circle') g.fillCircle(cx,cy,r);
-    else if (shape==='square') g.fillRoundedRect(cx-r,cy-r,r*2,r*2,4);
-    else if (shape==='triangle') g.fillTriangle(cx,cy-r,cx+r*0.87,cy+r*0.5,cx-r*0.87,cy+r*0.5);
-    else if (shape==='diamond') g.fillPoints([{x:cx,y:cy-r},{x:cx+r,y:cy},{x:cx,y:cy+r},{x:cx-r,y:cy}],true);
+  this.tweens.add({targets:rotor,angle:360,duration:4500,repeat:-1});
+  const bead=this.add.circle(195,249,8,lime).setStrokeStyle(3,dark).setDepth(6);
+  this.tweens.chain({targets:bead,loop:-1,tweens:[...points.slice(1),points[0]].map(([x,y])=>({x,y,duration:410,ease:'Sine.easeInOut'}))});
+  txt4(this,195,488,'Relie 3 jetons de même couleur.\nÀ partir de 4, reviens au premier.',17);
+  txt4(this,195,548,'RECORD    '+(saveData.getItem('surge_best')||0)+'  PTS',14,'#B3BACF');
+  choice(this,609,'JOUER   →',lime,()=>{SFX.init();this.scene.start('GameScene')});
+  choice(this,690,'ATELIER DES GESTES',0x22232F,()=>this.scene.start('Lab'));
+  txt4(this,195,773,'TAPE     /     GLISSE     /     MAINTIENS',13,'#4EEAFF');
+ }
+}
+// Shared gesture recognition in the game and the practice room.
+class ReflexPad {
+ constructor(scene,y,key,dir,end,training=false){
+  this.s=scene;this.y=y;this.key=key;this.dir=dir;this.end=end;
+  this.total=key==='purge'?2700:3000;
+  this.waiting=training;this.left=this.total;this.n=0;this.held=null;this.done=false;
+  this.bg=scene.add.rectangle(195,y,358,67,tone[key]).setStrokeStyle(2,paper).setDepth(33).setInteractive();
+  this.g=scene.add.graphics().setDepth(34);
+  this.head=txt4(scene,195,y-16,'',16,'#101015',35);
+  this.sub=txt4(scene,195,y+4,'',14,'#101015',35);
+  this.bg.on('pointerdown',p=>{
+    if(this.done||this.held||scene.isDragging||scene.isGameOver)return;
+    this.waiting=false;this.tried=true;
+    if(this.key==='frein'&&this.n===3){this.n++;this.finish(false,'Une touche en trop');return;}
+    this.held={id:p.id,x:p.x,y:p.y,at:this.left};
+    this.draw();
+  });
+  this.draw();
+ }
+ move(p){
+  let h=this.held;
+  if(!h||h.id!==p.id)return;
+  if(Math.abs(p.y-h.y)>38||(this.key!=='purge'&&Math.hypot(p.x-h.x,p.y-h.y)>20))h.cancel=true;
+ }
+ up(p){
+  let h=this.held;
+  if(!h||h.id!==p.id||this.done)return;
+  this.move(p);this.held=null;
+  if(h.cancel||p.event?.type?.includes('cancel')){this.draw();return;}
+  if(this.key==='frein'){
+   this.n++;
+   if(this.n>3)this.finish(false,'Une touche en trop');
+   else this.draw();
+  }else if(this.key==='purge'){
+   const dx=(p.x-h.x)*this.dir;
+   if(dx>=75)this.finish(true);
+   else if(dx<=-24)this.finish(false,'Sens inversé');
+   else this.draw();
+  }else{
+   const ms=h.at-this.left;
+   this.finish(ms>=600&&ms<=1100,ms<600?'Trop tôt':'Trop tard');
   }
-  _strokeShape(g,shape,cx,cy,r) {
-    if (shape==='circle') g.strokeCircle(cx,cy,r);
-    else if (shape==='square') g.strokeRoundedRect(cx-r,cy-r,r*2,r*2,4);
-    else if (shape==='triangle') g.strokePoints([{x:cx,y:cy-r},{x:cx+r*0.87,y:cy+r*0.5},{x:cx-r*0.87,y:cy+r*0.5}],true);
-    else if (shape==='diamond') g.strokePoints([{x:cx,y:cy-r},{x:cx+r,y:cy},{x:cx,y:cy+r},{x:cx-r,y:cy}],true);
+ }
+ tick(delta){
+  if(this.done||this.waiting)return;
+  this.left=Math.max(0,this.left-delta);
+  if(this.left<=0){this.finish(this.key==='frein'&&this.n===3,this.n?'Pas assez de touches':'Temps écoulé');return;}
+  this.draw();
+ }
+ draw(){
+  const k=this.key,g=this.g;g.clear();
+  const elapsed=this.held?this.held.at-this.left:0;
+  let a='',b='';
+  if(k==='frein'){
+   a=this.n===3?'STOP !  REJOUE SUR LA GRILLE':'3 TOUCHES EXACTES    +1 FREIN';
+   b=this.n+' / 3    •    '+(this.n===3?'Validation à la fin':'Tape dans cette zone');
+  }else if(k==='purge'){
+   a=this.dir===1?'GLISSE À DROITE    +1 PURGE':'GLISSE À GAUCHE    +1 PURGE';
+   b=this.dir===1?'→    →    →    →    →    →    →':'←    ←    ←    ←    ←    ←    ←';
+  }else{
+   a='MAINTIENS PUIS RELÂCHE    +1 CLEAN';
+   b=!this.held?'Vise le vert':elapsed<600?'Encore un peu…':elapsed<=1100?'RELÂCHE !':'Trop tard';
+   g.fillStyle(0x191926).fillRoundedRect(36,this.y+14,318,9,3);
+   g.fillStyle(0x21D776).fillRect(36+120,this.y+14,100,9);
+   g.lineStyle(2,dark,.72);
+   for(let x=156;x<=248;x+=10)g.lineBetween(x,this.y+22,x+7,this.y+14);
+   g.fillStyle(0xffffff).fillRect(34+Math.min(315,elapsed/5),this.y+11,5,14);
   }
+  this.head.setText(a);this.sub.setText(b);
+  g.fillStyle(dark,.2).fillRect(23,this.y+27,344,4);
+  g.fillStyle(dark).fillRect(23,this.y+27,344*this.left/this.total,4);
+ }
+ finish(ok,reason){
+  if(this.done)return;
+  this.done=true;this.held=null;this.g.clear();
+  this.bg.disableInteractive().setFillStyle(ok?lime:0x323445);
+  this.head.setColor(ok?'#101015':'#F5F5F0').setText(ok?'RÉUSSI   •   '+title4[this.key]+' +1':reason.toUpperCase());
+  this.sub.setColor(ok?'#101015':'#CDD1E0').setText(ok?'Geste validé':'Aucun bonus perdu');
+  this.end(ok,this);
+ }
+ destroy(){for(const o of [this.g,this.bg,this.head,this.sub])o.destroy()}
+}
+class Lab extends Phaser.Scene{
+ constructor(){super({key:'Lab'});}
+ create(){
+  backdrop(this);this.index=0;this.wins=[false,false,false];this.dir=1;
+  txt4(this,195,90,'ATELIER',45,'#C8FF00');
+  txt4(this,195,135,'Sans pression   /   Aucun point en jeu',15);
+  this.buttons=gestures.map((k,i)=>{
+    const x=73+i*122;
+    const r=this.add.rectangle(x,205,112,54,0x242530).setStrokeStyle(2,tone[k]).setInteractive();
+    r.on('pointerup',()=>{if(!this.pad?.held)this.select(i)});
+    return txt4(this,x,205,title4[k],16,colors4[k]);
+  });
+  this.caption=txt4(this,195,281,'',21);
+  this.explain=txt4(this,195,354,'',16);
+  this.record=txt4(this,195,425,'',14,'#C8FF00');
+  txt4(this,195,470,'Le premier contact lance le chrono.',14,'#BFC4D7');
+  choice(this,650,'JOUER   →',lime,()=>this.scene.start('GameScene'));
+  choice(this,734,'MENU',0x242530,()=>this.scene.start('BootScene'));
+  this.input.on('pointermove',p=>this.pad?.move(p));
+  this.input.on('pointerup',p=>this.pad?.up(p));
+  this.input.on('pointerupoutside',p=>this.pad?.up(p));
+  this.select(0);
+ }
+ select(i){
+  this.index=i;this.pad?.destroy();const k=gestures[i];
+  this.buttons.forEach((b,j)=>b.setAlpha(i===j?1:.56));
+  this.caption.setText(['01   /   Trois touches','02   /   Glissé','03   /   Précision'][i]).setColor(colors4[k]);
+  this.explain.setText(['Tape trois fois et arrête-toi.\nUne quatrième touche annule le gain.\nLe Frein ralentit la montée pendant 5 s.','Suis la flèche d’un seul geste.\nLa Purge efface la couleur dominante.','Garde le doigt sur la bande.\nRelâche quand le curseur est dans le vert.\nClean efface tout sauf les cadenas.'][i]);
+  this.record.setText(this.wins.filter(Boolean).length+' / 3 GESTES MAÎTRISÉS');
+  this.pad=new ReflexPad(this,535,k,this.dir,(ok,pad)=>{
+    if(ok)this.wins[i]=true;
+    if(i===1)this.dir*=-1;
+    this.record.setText(this.wins.filter(Boolean).length+' / 3 GESTES MAÎTRISÉS');
+    pad.sub.setText(ok?'Bien joué !':'Essaie encore');
+    this.time.delayedCall(1200,()=>{if(this.pad===pad)this.select(ok?(i+1)%3:i)});
+  },true);
+ }
+ update(t,delta){this.pad?.tick(delta)}
 }
 
-// ============================================================================
-// GAME SCENE
-// ============================================================================
 class GameScene extends Phaser.Scene {
   constructor() { super({ key:'GameScene' }); }
 
@@ -703,9 +775,9 @@ class GameScene extends Phaser.Scene {
     // Layout
     const COLS=CFG.game.columns, ROWS=CFG.game.rows;
     const dockCardH = CFG.visual.dockCardHeightPx || 120;
-    this.headerH = Math.floor(this.H*0.13);
+    this.headerH = 84;
     this.dockH   = dockCardH + 16;
-    this.footerH = Math.floor(this.H*0.06) + this.dockH;
+    this.footerH = 280;
     const availH = this.H - this.headerH - this.footerH;
     const availW = this.W * 0.96;
     this.cellSize = Math.floor(Math.min(availW/COLS, availH/ROWS));
@@ -723,6 +795,8 @@ class GameScene extends Phaser.Scene {
     this.activeColorCount=3;
     this.rowsSpawned=0;
     this.firstSnapDone=false;
+    this.queue=[];this.pad=null;this.cooldown=0;this.swipeDir=-1;
+    this.attempts=0;this.hits=0;this.gesturesWon=new Set();this.moves=0;this.dragId=null;
     this.currentSector=SECTORS[0];
 
     this.combo=0; this.comboTimer=0; this.maxComboRun=0;
@@ -918,10 +992,10 @@ class GameScene extends Phaser.Scene {
     const fsSec=Math.floor(W*0.028)+'px';
 
     // Score shadow + score (grand, blanc/crème)
-    this.scoreShadow=this.add.text(this.gridX+4,hH*0.06+4,'0',{
+    this.scoreShadow=this.add.text(this.gridX+1,hH*0.06+2,'0',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
       fontSize:fsBig, color:'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0')
-    }).setAlpha(1.0);
+    }).setAlpha(0.35);
     this.scoreText=this.add.text(this.gridX,hH*0.06,'0',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
       fontSize:fsBig, color:P.textPrimary
@@ -936,16 +1010,17 @@ class GameScene extends Phaser.Scene {
     this._drawSectorBadge();
 
     // BEST
-    this.bestText=this.add.text(this.gridX,hH*0.72,`BEST ${this.bestScore}`,{
+    this.bestText=this.add.text(this.gridX,53,`BEST ${this.bestScore}`,{
       fontFamily:'"Segoe UI",system-ui,sans-serif',
       fontSize:fsSec, color:'#A6B3D0'
     });
 
-    this.goalText=this.add.text(W/2,36,'VORTEX  0/3',{
+    this.goalText=this.add.text(W/2,25,'VORTEX  0/3',{
       fontFamily:'Arial, sans-serif',fontStyle:'bold',fontSize:'16px',color:'#C8FF00'
     }).setOrigin(0.5).setDepth(12);
+    this.goalDots=[-1,0,1].map(i=>this.add.rectangle(W/2+i*21,52,11,11,0x272737).setStrokeStyle(2,lime).setRotation(Math.PI/4).setDepth(10));
     // Combo
-    this.comboText=this.add.text(this.gridX+this.gridW,hH*0.52,'',{
+    this.comboText=this.add.text(this.gridX+this.gridW,41,'',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
       fontSize:Math.floor(W*0.050)+'px', color:'#FFD600',
       stroke:P.bg, strokeThickness:3
@@ -954,44 +1029,19 @@ class GameScene extends Phaser.Scene {
     this.comboBarFg=this.add.graphics().setAlpha(0);
     this._comboBarW=Math.floor(this.gridW*0.34);
     this._comboBarX=this.gridX+this.gridW-this._comboBarW;
-    this._comboBarY=hH*0.88;
+    this._comboBarY=73;
 
     // ── Jauge SURGE (Overdrive) ──
-    const odY=this.gridY+this.gridH+20;
-    // Shadow + fond
-    this.add.rectangle(this.gridX+4,odY+4,this.gridW,10,PAL.SHADOW_ACC,1).setOrigin(0,0.5);
-    this.odBarBg=this.add.rectangle(this.gridX,odY,this.gridW,10,PAL.GRID_LINE,1).setOrigin(0,0.5);
-    this.odBarFill=this.add.rectangle(this.gridX,odY,2,10,PAL.OVERDRIVE,1).setOrigin(0,0.5);
-    this.add.rectangle(this.gridX,odY,this.gridW,10,0,0).setOrigin(0,0.5).setStrokeStyle(2,PAL.CREAM,0.60);
-    // Graduation 50%
-    const odG=this.add.graphics().setDepth(2);
-    odG.lineStyle(1,PAL.CREAM,0.40);
-    odG.lineBetween(this.gridX+this.gridW*0.5,odY-6,this.gridX+this.gridW*0.5,odY+6);
-
-    // Label SURGE + sous-label
-    this.odLabel=this.add.text(this.gridX,odY-16,CFG.hud.overdriveLabel,{
-      fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
-      fontSize:Math.floor(W*0.024)+'px', color:'#'+PAL.OVERDRIVE.toString(16).padStart(6,'0'),
-      stroke:P.bg, strokeThickness:3
-    }).setAlpha(0.90);
-    this.odSubLabel=this.add.text(this.gridX+this.gridW,odY-16,CFG.hud.overdriveSub||'',{
-      fontFamily:'"Segoe UI",system-ui,sans-serif',
-      fontSize:Math.floor(W*0.019)+'px', color:P.textSecondary
-    }).setOrigin(1,1).setAlpha(0.75);
-
-    // Bouton SURGE
-    const btnW2=Math.floor(this.gridW*0.32), btnH2=22;
-    const btnX2=this.gridX+this.gridW-btnW2;
-    this.odBtnGfx=this.add.graphics().setDepth(2);
-    this.odBtn=this.add.rectangle(btnX2,odY-btnH2/2,btnW2,btnH2,PAL.OVERDRIVE,0.12)
-      .setOrigin(0).setInteractive({useHandCursor:true}).setDepth(3);
-    this.odBtnTxt=this.add.text(btnX2+btnW2/2,odY,'SURGE ⚡',{
-      fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
-      fontSize:Math.floor(W*0.022)+'px', color:'#'+PAL.OVERDRIVE.toString(16).padStart(6,'0'),
-      stroke:P.bg, strokeThickness:3
-    }).setOrigin(0.5).setAlpha(0.42).setDepth(4);
-    this.odBtn.on('pointerdown',()=>this.triggerOverdrive());
-
+    const odY=615;
+    this.add.rectangle(195,odY,358,67,0x181921).setStrokeStyle(2,0x44475D);
+    txt4(this,87,602,'SURGE',14,'#4EEAFF');
+    this.odBarFill=this.add.rectangle(31,628,2,9,PAL.OVERDRIVE).setOrigin(0,.5).setDepth(4);
+    this.add.rectangle(31,628,189,9,0x414254).setOrigin(0,.5);
+    this.odBtn=this.add.rectangle(296,615,121,48,0x292B3B).setInteractive().setDepth(4);
+    this.odBtnTxt=txt4(this,296,615,'ACTIVER',15,'#4EEAFF',5);
+    this.odBtn.on('pointerdown',()=>{if(!this.pad&&!this.isDragging)this.triggerOverdrive()});
+    txt4(this,125,642,'+22 % PAR VORTEX',11,'#B3BACF');
+    this.odPct=txt4(this,183,602,'0 %',14,'#F5F5F0');
     // Barre poussée
     const pbY=this.gridY+this.gridH+6;
     this.add.rectangle(this.gridX+3,pbY+3,this.gridW,5,PAL.SHADOW_ACC,1).setOrigin(0,0.5);
@@ -1078,7 +1128,7 @@ class GameScene extends Phaser.Scene {
   // ── DOCK BONUS ACTIFS — 3 cartes hauteur dockCardHeightPx ──
   createBonusDock() {
     const dockCardH=CFG.visual.dockCardHeightPx||120;
-    const dockY=this.gridY+this.gridH+40;
+    const dockY=661;
     const margin=5;
     const slotW=Math.floor((this.gridW-margin*2)/3);
 
@@ -1109,7 +1159,7 @@ class GameScene extends Phaser.Scene {
     ];
 
     this._dockSlots={};
-    const help=this.add.text(this.W/2, dockY+dockCardH+24,'?   COMMENT GAGNER DES BONUS',{
+    const help=this.add.text(this.W/2, 807,'?   COMMENT GAGNER DES BONUS',{
       fontFamily:'Arial',fontStyle:'bold',fontSize:'14px',color:'#F5F5F0',padding:{x:12,y:11}
     }).setOrigin(0.5).setDepth(16).setInteractive({useHandCursor:true});
     help.on('pointerdown',()=>this._bonusHelp());
@@ -1195,6 +1245,7 @@ class GameScene extends Phaser.Scene {
   _bonusHelp(){
     const d=document.getElementById('guide');
     if(d.open||this.isGameOver||this.isDragging)return;
+    if(this.pad?.held)return;
     for(const [key,slot] of Object.entries(this._dockSlots)){
       document.getElementById('stock-'+key).textContent='· Stock '+this.bonusStacks[key]+' / '+slot.def.maxStacks;
     }
@@ -1305,7 +1356,7 @@ class GameScene extends Phaser.Scene {
   }
 
   _activateBonus(key) {
-    if (this.isGameOver||this.isAnimating||this.isDragging||(key==='frein'&&this.freinActive)) return;
+    if (this.pad?.held||this.isGameOver||this.isAnimating||this.isDragging||(key==='frein'&&this.freinActive)) return;
     SFX.init();
     const slot=this._dockSlots?.[key];
     const def=slot?.def;
@@ -1371,6 +1422,7 @@ class GameScene extends Phaser.Scene {
 
   _tickLockHitCharge(nx,ny) {
     const thresh=CFG.bonuses.active.clean.threshold||4;
+    if(this.currentSector.id>=2 && this._locksHitForClean===0)this._offer('clean');
     this._locksHitForClean++;
     if (this._locksHitForClean>=thresh) {
       this._locksHitForClean=0;
@@ -1570,6 +1622,8 @@ class GameScene extends Phaser.Scene {
   startGhostTutorial() {
     this.ghostActive=true;
     const p1=this.cellCenter(2,4),p2=this.cellCenter(3,5),p3=this.cellCenter(2,6),p4=this.cellCenter(1,5);
+    this.ghostPath=this.add.graphics().setDepth(24);
+    this.ghostPath.lineStyle(4,0xFFFFFF,.78).strokePoints([p1,p2,p3,p4],true);
     this.ghostDot=this.add.circle(p1.x,p1.y,this.nodeR*0.60,PAL.WHITE,0.9).setDepth(26);
     this.ghostRing=this.add.circle(p1.x,p1.y,this.nodeR*1.05).setStrokeStyle(3,PAL.GOLD,0.95).setDepth(25);
     this.ghostHint=this.add.text(this.W/2,this.gridY+this.cellSize*2.7,'SUIS LES 4 TRIANGLES ROUGES\nREVIENS AU PREMIER SANS LÂCHER',{
@@ -1592,19 +1646,48 @@ class GameScene extends Phaser.Scene {
     if (!this.ghostActive) return;
     this.ghostActive=false;
     saveData.setItem('surge_v11_played','1');
+    this.ghostPath?.destroy();
     if (this.ghostTween) this.ghostTween.stop();
     if (this.ghostDot) this.ghostDot.destroy();
     if (this.ghostRing) this.ghostRing.destroy();
     if (this.ghostHint) this.ghostHint.destroy();
   }
 
+  _offer(k){
+    if(IS_QA||this.isGameOver||this.bonusStacks[k]>=this._dockSlots[k].def.maxStacks)return;
+    if(!this.queue.includes(k)&&this.pad?.key!==k)this.queue.push(k);
+  }
+  _advancePad(delta){
+    if(this.isGameOver)return;
+    this.cooldown=Math.max(0,this.cooldown-delta);
+    if(this.pad){
+      this.pad.tick(delta);
+      if(this.pad.done && (this.afterPad-=delta)<=0){this.pad.destroy();this.pad=null;}
+      return;
+    }
+    if(this.cooldown>0||this.isAnimating||this.isDragging||this.ghostActive||!this.queue.length)return;
+    const k=this.queue.shift();
+    if(this.bonusStacks[k]>=this._dockSlots[k].def.maxStacks)return;
+    if(k==='purge')this.swipeDir*=-1;
+    this.pad=new ReflexPad(this,615,k,this.swipeDir,(ok,t)=>{
+      this.afterPad=1050;this.cooldown=10000;
+      if(t.tried)this.attempts++;
+      if(ok){
+        const full=this.bonusStacks[k]>=this._dockSlots[k].def.maxStacks;
+        this.hits++;this.gesturesWon.add(k);
+        if(!full)this._grantBonus(k,'Geste réussi',195,615);
+        else t.head.setText('RÉUSSI   •   STOCK PLEIN');
+        t.sub.setText('Stock '+title4[k]+'   ×'+this.bonusStacks[k]);
+      }
+    });
+  }
   onPointerDown(pointer) {
-    if (this.isGameOver||this.isAnimating) return;
-    SFX.init(); this.stopGhostTutorial();
+    if (this.isGameOver||this.isAnimating||this.isDragging||this.pad?.held) return;
     const cell=this.pointerToCell(pointer.x,pointer.y); if (!cell) return;
     const node=this.grid[cell.row][cell.col]; if (!node) return;
     if (node.isLocked){this._refuseLockedNode(node);return;}
     if (node.isFrozen&&CFG.malus.freezeTileBlocksSelection){this._refuseFrozenNode(node);return;}
+    SFX.init();this.stopGhostTutorial();this.dragId=pointer.id;
     this.isDragging=true;
     this.chain=[node];
     this.chainColor=node.isPanic?null:(node.isBonusNode?null:node.type);
@@ -1627,6 +1710,8 @@ class GameScene extends Phaser.Scene {
   }
 
   onPointerMove(pointer) {
+    this.pad?.move(pointer);
+    if(pointer.id!==this.dragId||this.isLoopClosed)return;
     if (!this.isDragging||this.isGameOver||this.hitstopTimer>0||this.isAnimating) return;
     const cell=this.pointerToCell(pointer.x,pointer.y); if (!cell) return;
     const node=this.grid[cell.row][cell.col]; if (!node) return;
@@ -1659,9 +1744,12 @@ class GameScene extends Phaser.Scene {
     for (const n of this.chain) if (!n.isPanic&&!n.isBonusNode){this.chainColor=n.type;break;}
   }
 
-  onPointerUp() {
+  onPointerUp(pointer) {
+    if(pointer)this.pad?.up(pointer);
+    if(pointer && pointer.id!==this.dragId)return;
     if (!this.isDragging) return;
     this.isDragging=false;
+    if(pointer?.event?.type?.includes('cancel')){this.chain=[];this.isLoopClosed=false;this.chainColor=null;return;}
     if (this.isAnimating){this.chain=[];this.chainColor=null;this.isLoopClosed=false;return;}
 
     if (this.chain.length>=3) {
@@ -1683,7 +1771,7 @@ class GameScene extends Phaser.Scene {
   }
 
   resolveChain(isLoop) {
-    this.firstSnapDone=true;
+    this.firstSnapDone=true;this.moves++;
     const chainNodes=[...this.chain];
     const toClear=new Set(chainNodes);
     let suckedCount=0;
@@ -1742,13 +1830,16 @@ class GameScene extends Phaser.Scene {
     if (this.combo>this.maxComboRun) this.maxComboRun=this.combo;
     if (isLoop){
       this.loopStreak++;this.loopsClosedRun++;
+      if(this.loopsClosedRun%2===1)this._offer('frein');
       if (!IS_QA) saveData.setItem('loopLearned','1');
+      this.goalDots.slice(0,this.loopsClosedRun).forEach(d=>d.setFillStyle(lime));
       this.goalText.setText(this.loopsClosedRun>=3?'DÉFI OK  ×'+this.loopsClosedRun:'VORTEX  '+this.loopsClosedRun+'/3');
       if(this.loopsClosedRun===3)this.showBanner('3 VORTEX  •  DÉFI RÉUSSI','#C8FF00');
     }
     if (chainNodes.length>this.longestChain) this.longestChain=chainNodes.length;
 
     if (this.combo>=2) this._tickComboCharge();
+    if (this.combo===3||this.moves%5===0)this._offer('purge');
     if (isLoop) this._tickVortexCharge(cx,cy);
 
     const scorePerTile=CFG.bonuses.active.purge.scorePerTile||80;
@@ -1789,9 +1880,14 @@ class GameScene extends Phaser.Scene {
     if (isLoop) {
       this.isAnimating=true;
       this._clearAnimGuard();
+      let resolved=false;
+      const finishVortex=()=>{
+        if(resolved)return;
+        resolved=true;this._clearAnimGuard();this.isAnimating=false;
+        this._postChainResolve(toActuallyRemove,isLoop,cx,cy,gained,chainNodes);
+      };
       this.animGuard=this.time.delayedCall(600,()=>{
-        if (this.isAnimating){this.isAnimating=false;this._clearAnimGuard();
-          this._postChainResolve(toActuallyRemove,isLoop,cx,cy,gained,chainNodes);}
+        finishVortex();
       });
       const total=toActuallyRemove.size;
       if (total===0){this.isAnimating=false;this._clearAnimGuard();
@@ -1803,8 +1899,7 @@ class GameScene extends Phaser.Scene {
         this.grid[n.row][n.col]=null;
         const tc=this.add.circle(n.x,n.y,this.nodeR*0.52,col,0.9).setDepth(16);
         this.tweens.add({targets:tc,x:cx,y:cy,scaleX:0,scaleY:0,angle:360,duration:220,ease:'Cubic.easeIn',
-          onComplete:()=>{tc.destroy();done++;if(done===total){this._clearAnimGuard();this.isAnimating=false;
-            this._postChainResolve(toActuallyRemove,isLoop,cx,cy,gained,chainNodes);}}});
+          onComplete:()=>{tc.destroy();done++;if(done===total)finishVortex();}});
       });
     } else {
       toActuallyRemove.forEach(n=>{
@@ -1841,7 +1936,7 @@ class GameScene extends Phaser.Scene {
       this.cameras.main.shake(240,0.015);
       this.spawnElectricRing(cx,cy,PAL.SHADOW_ACC);
       this._triggerGridPulse();
-      this.showBanner(`⚡ VORTEX ×${toActuallyRemove.size}!\n+${gained}`,'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'));
+      this.showBanner(`${toActuallyRemove.size} JETONS ASPIRÉS\n+${gained}`,'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'));
     } else {
       SFX.snap(toActuallyRemove.size,this.combo); vibrate(15);
       this.cameras.main.shake(90,toActuallyRemove.size>=5?0.007:0.003);
@@ -2084,6 +2179,8 @@ class GameScene extends Phaser.Scene {
   }
 
   triggerGameOver() {
+    if(this.isGameOver)return;
+    this.pad?.destroy();this.pad=null;
     this.isGameOver=true;this.isDragging=false;this.chain=[];
     SFX.gameOver();vibrate(200);
     this.cameras.main.shake(320,0.018);
@@ -2144,12 +2241,17 @@ class GameScene extends Phaser.Scene {
     rpGfx.fillStyle(PAL.SHADOW_ACC,1);rpGfx.fillRoundedRect(rpBX,replayY-rpBH/2,rpBW,rpBH,10);
     rpGfx.lineStyle(3,PAL.CREAM,1);rpGfx.strokeRoundedRect(rpBX,replayY-rpBH/2,rpBW,rpBH,10);
     const rpHit=this.add.rectangle(rpBX,replayY-rpBH/2,rpBW,rpBH,0,0).setOrigin(0).setInteractive({useHandCursor:true}).setDepth(53);
-    const rpTxt=this.add.text(W/2,replayY,'↩ REJOUER',{
+    const rpTxt=this.add.text(W/2,replayY,'REJOUER',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
       fontSize:Math.floor(W*0.052)+'px',color:P.ctaText
     }).setOrigin(0.5).setDepth(53);
     rpHit.on('pointerdown',()=>{_qaSceneStarted=false;this.scene.restart();});
     this.overlayGroup.add([rpGfx,rpHit,rpTxt]);
+    if(!IS_QA){
+      txt4(this,195,493,'GESTES RÉUSSIS   '+this.hits+' / '+this.attempts+' TENTÉS',15,'#4EEAFF',55);
+      const leave=txt4(this,195,658,'RETOUR AU MENU',17,'#F5F5F0',55).setPadding(18).setInteractive();
+      leave.on('pointerup',()=>this.scene.start('BootScene'));
+    }
   }
 
   playSimulatedAd() {
@@ -2221,6 +2323,7 @@ class GameScene extends Phaser.Scene {
   }
 
   updateHUD() {
+    if(!IS_QA)this.activeColorCount=this.score>=(CFG.game.color4UnlockScore||1500)?4:3;
     this.bestText.setText(`BEST ${this.bestScore}`);
     // QA fixtures may intentionally use a boundary score.
     const sec=IS_QA&&!this.firstSnapDone ? this.currentSector : getSector(this.score);
@@ -2241,6 +2344,7 @@ class GameScene extends Phaser.Scene {
 
   // ── BOUCLE PRINCIPALE ────────────────────────────────────
   update(time,delta) {
+    this._advancePad(delta);
     if (this.hitstopTimer>0){this.hitstopTimer-=delta;return;}
     const dt=delta/1000;
 
@@ -2344,11 +2448,11 @@ class GameScene extends Phaser.Scene {
       let interval=this.rushActive
         ? Math.floor((sec.pushIntervalMinMs||3200)/((CFG.malus.rushSpeedMult||1.75)))
         : (sec.pushIntervalBaseMs||4800);
-      if (this.freinActive) interval=Math.floor(interval/(CFG.bonuses.active.freeze.slowFactor||0.6)*1.6);
+  
       if (this.overdrivePenaltyMs>0) interval=Math.max(interval-1200,sec.pushIntervalMinMs||3200);
       interval=Math.max(interval,sec.pushIntervalMinMs||3200);
 
-      this.pushElapsed+=delta;
+      this.pushElapsed+=delta*(this.freinActive?(CFG.bonuses.active.freeze.slowFactor||0.6):1);
       const ratio=Math.min(this.pushElapsed/interval,1);
       this.pushBarFill.width=this.gridW*ratio;
       this.pushBarFill.fillColor=this.rushActive?PAL.RUSH:(this.freinActive?PAL.OVERDRIVE:(this.inDanger?PAL.DANGER:0x2D7BFF));
@@ -2359,7 +2463,11 @@ class GameScene extends Phaser.Scene {
     }
 
     // Jauge Overdrive
-    this.odBarFill.width=Math.max(2,(this.overdriveGauge/(CFG.overdrive.max||100))*this.gridW);
+    const rate=Math.min(1,this.overdriveGauge/(CFG.overdrive.max||100));
+    this.odBarFill.width=Math.max(2,rate*189);
+    this.odPct.setText(Math.floor(rate*100)+' %');
+    this.odBtnTxt.setAlpha(rate>=1?1:.9).setText(this.overdriveActive?'ACTIF':rate>=1?'ACTIVER':'PAUSE 3,5 s');
+    this.odBtn.setStrokeStyle(2,rate>=1?0x4EEAFF:0x45495B);
 
     // Combo decay
     if (this.comboTimer>0&&!this.isGameOver) {
@@ -2717,7 +2825,7 @@ new Phaser.Game({
     width: CFG.game.canvasWidth||390,
     height: CFG.game.canvasHeight||844
   },
-  scene: [BootScene, GameScene]
+  scene: [BootScene, GameScene, Lab]
 });
 </script>
 </body>
