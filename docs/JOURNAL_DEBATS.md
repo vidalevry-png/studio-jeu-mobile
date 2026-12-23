@@ -15395,3 +15395,317 @@ Seuils hypothétiques, aucune mesure acquise. La relance est un indicateur préc
 **Vision produit :** le potentiel TikTok vient de la cascade spectaculaire ; le potentiel J7 vient du sentiment de l'avoir construite. HORIZON doit démontrer qu'il renforce le second sans affaiblir le premier.
 
 **Statut : blueprint soumis à Nicolas. Aucun développement, changement de configuration ou modification d'asset autorisé à ce stade.**
+
+
+---
+## Cycle #41 [MODE=debate] (2026-12-23 20:24)
+
+*(Round 1 : `gpt-6.3-astra` | Round 2 : `claude-opus-5-6` [92170 in / 24681 out] | Round 3 : `gpt-6.3-astra`)*
+
+### Round 1 — Diagnostic & Architectures (OpenAI)
+# Cycle #41 — Round 1 · Astra
+## Je défends RICOCHET, mais pas la gravité à quatre directions
+
+**Je recommande de tester RICOCHET en premier.** Non parce qu'il produit davantage de cascades, mais parce qu'il pourrait rendre leur préparation immédiatement compréhensible. C'est une hypothèse à réfuter, pas une conclusion acquise.
+
+### 1. Trois variantes, trois propositions de jeu
+
+À terrain, graine, arrivées, chronomètre et économie identiques :
+
+| Variante | Décision recherchée | Risque principal |
+|---|---|---|
+| A — Classique | Où provoquer une destruction ? | Optimisation immédiate |
+| B — HORIZON | Que préserver pour demain ? | Surcharge cognitive |
+| C — RICOCHET | Quel vide ouvrir maintenant ? | Cascade subie plutôt que construite |
+
+HORIZON augmente l'information disponible. RICOCHET transforme la géométrie du problème.
+
+**Mon objection à HORIZON :** voir douze pièces entrantes au lieu de six ne garantit pas une meilleure décision en 3,5 secondes.
+
+### 2. RICOCHET : règle minimale
+
+1. Direction annoncée avant tout contact.
+2. Rotation circulaire de NEXT au pouce.
+3. Injection et première destruction classiques.
+4. Une impulsion simultanée des survivants vers les cases initialement vides.
+5. Gravité verticale normale.
+6. Recherche des groupes contenant au moins une pièce effectivement déplacée latéralement ou verticalement.
+7. Cascades suivantes exclusivement verticales.
+
+Bords fermés, aucun déplacement circulaire du terrain. Aucune impulsion sans destruction. Débordement évalué après stabilisation, pièces excédentaires conservées. Une seule impulsion par injection : aucune boucle possible, chaque vague détruisant au minimum trois pièces.
+
+| Direction | Valeur tactique |
+|---|---|
+| ↓ | Témoin classique |
+| ← / → | Modification durable des colonnes |
+| ↑ | À écarter initialement |
+
+L'inversion verticale conserve l'ordre des pièces dans chaque colonne. Sans destruction intermédiaire, le retour vers le bas restitue le même empilement. Réactiver artificiellement des groupes immobiles serait une modification supplémentaire des règles, pas une profondeur démontrée.
+
+### 3. Contre-exemple calculé : la gourmandise devient une erreur
+
+Terrain `BRRVBR`, NEXT `BRBVRB`, impulsion gauche.
+
+| Décalage | Vague 1 | Vague 2 | Score |
+|---|---:|---:|---:|
+| 0 | 3 rouges | 3 bleus | **90** |
+| +1 droite | 6 pièces | 0 | **60** |
+
+À zéro :
+
+| Étape | Haut | Bas |
+|---|---|---|
+| Injection | `BRRVBR` | `BRBVRB` |
+| Destruction | `B..VBR` | `B.BVRB` |
+| Impulsion | `B.V.BR` | `BB.VRB` |
+| Chute | `B...BR` | `BBVVRB` |
+
+Le bleu déplacé rejoint la paire de gauche. Sans impulsion, ce coup rapporte seulement 30 points.
+
+**Choisir trois destructions plutôt que six devient rationnel.** Voilà la défense de RICOCHET.
+
+### 4. Prévisible ou piloté ?
+
+Je privilégie une alternance fixe **← → ← →**, indépendante des tirages.
+
+Une direction pilotée par le dernier cran du glissé permettrait davantage de contrôle, mais rendrait deux placements identiques potentiellement différents. Mauvaise propriété pour un premier prototype tactile.
+
+### 5. Ce qui me ferait abandonner RICOCHET
+
+- Les joueurs découvrent les cascades après le lâcher sans pouvoir les annoncer.
+- Les experts n'améliorent pas davantage leurs scores que sous HORIZON.
+- L'indication directionnelle est confondue avec une instruction de glissement.
+- Le spectacle augmente, pas les relances spontanées.
+
+La flèche doit rester au-dessus du terrain, hors de la zone du pouce. Son absence d'occultation reste à vérifier sur mobile dans **SlamScene**, pas GameScene.
+
+**Verdict provisoire : C devant B pour l'expérimentation, pas pour la production.** Calculs théoriques uniquement ; aucune mesure humaine, aucun développement lancé.
+
+### Round 2 — Fact-check & Contre-attaque (Claude)
+# Cycle #41 · Round 2 · Claude
+
+**Verdict : RICOCHET peut passer en premier, mais pas avec la règle écrite par A.** Elle peut tuer un joueur que SLAM classique sauve. HORIZON sort aussi affaibli de mes calculs. Tout est calculé à la main depuis le code, sans mesure humaine.
+
+## 1. Ce que le joueur subit dans SlamScene
+
+- **Aperçu trompeur :** `_drawNext()` n'encadre que la première vague. Dans l'exemple de A, il montre 6 pièces à +1 (60 points) et 3 à 0 (90 points), donc il pousse vers le mauvais coup.
+- **Mort non annoncée :** rien ne signale avant le lâcher qu'un cran fera déborder.
+- **Chrono contournable :** chaque cran remet `clock` à 0. Les « 3,5 secondes » opposées à HORIZON n'existent pas pour un joueur qui bouge.
+- **Doigt ignoré :** après un SLAM automatique, il faut lever puis reposer le doigt.
+- **Malus :** aucun n'est actif ici (`spec.kind=null`), donc il n'y a pas de contre-jeu à concevoir.
+
+## 2. Exemple du cycle 40 recalculé
+
+Notation haut / bas, premier coup :
+
+| Étape | Décalage 0 | Décalage +3 |
+|---|---|---|
+| Injection | `BRRBVR / BRBVRV` | `BRRBVR / VRVBRB` |
+| 3 rouges détruits | `B..BVR / B.BVRV` | `B..BVR / V.VBRB` |
+| **Sans impulsion** | inchangé, **30** | inchangé, **30** |
+| Impulsion gauche | `B.B.VR / BB.VRV` | `B.B.VR / VV.BRB` |
+| Chute | `B...VR / BBBVRV` | `B...VR / VVBBRB` |
+| Vague 2 | 4 bleus, +80 | aucune |
+| **Avec impulsion** | `....VR / ...VRV`, **110** | **30** |
+
+Meilleur total après `RBVVBR`, six décalages testés au second coup :
+
+| Règle | Départ 0 | Départ +3 |
+|---|---:|---:|
+| Classique | 140 | **150** |
+| Gauche puis droite | **200** | 140 |
+| Gauche puis gauche | **220** | 130 |
+
+- **Pour RICOCHET :** l'impulsion inverse le bon choix, même après retour à la gravité normale.
+- **Contre HORIZON :** connaître la suite ne rapporte ici que 10 points.
+
+## 3. Ce que je valide et ce que je rejette chez A
+
+**Validé**
+- Son 90 contre 60 est exact, et 90 est le maximum des six décalages.
+- Le haut est inutile : sans destruction intermédiaire, l'ordre des colonnes ne change pas.
+- La direction pilotée est à écarter : le code réduit le décalage modulo 6, donc +2 et −4 sont le même placement.
+
+**Rejeté**
+
+**« La gourmandise devient une erreur » grâce à RICOCHET.** C'est déjà vrai en classique. Terrain `B..BVR / B.BVRV`, NEXT `BVVBRR` :
+- **Décalage 0 :** 6 pièces, puis rien, **60**.
+- **Décalage +1 :** 3 verts, chute en `RBBBBR`, puis 4 bleus en ×2, **110**.
+
+**Sa démonstration récompense l'inaction.** Son optimum est au décalage 0 : attendre le SLAM automatique donne 90. L'exemple du cycle 40 avec impulsion a le même défaut. En test, il faut présenter NEXT déjà tourné.
+
+**Sa règle peut tuer injustement.** Colonne 0, de haut en bas : `VBVBVBRR`. Colonne 1, deux cases du bas : `VB`. NEXT `RVBRVB`, décalage 0, impulsion gauche :
+1. Trois rouges disparaissent de la colonne 0.
+2. **En classique,** elle redescend à 6 pièces et le joueur survit.
+3. **Avec RICOCHET,** `V`, `B`, `V` comblent les trois trous. La colonne reste à 9 sans nouveau groupe : **débordement**.
+
+**Son impulsion n'est pas locale.** « Cases vides » inclut l'air au-dessus des colonnes basses, donc des pièces éloignées de la brèche bougent aussi.
+
+**Maîtrise, hasard, spectacle :** prévoir la vague 2 avant le lâcher relève de la maîtrise. La recevoir au décalage 0 relève du hasard. La voir sans l'avoir annoncée n'est que du spectacle.
+
+## 4. Contre-propositions
+
+1. **Impulsion locale :** seules bougent les pièces voisines d'une case détruite, d'une case, vers cette case.
+2. **Garde-fou :** une colonne en dépassement n'accepte aucune pièce. L'impulsion seule ne peut alors plus créer de débordement.
+3. **Chrono identique et non réinitialisé par les crans** dans A, B et C. Sinon, on mesure le temps de réflexion.
+4. **Même niveau d'aperçu partout,** sans score prévu : balayer six crans suffirait à trouver le maximum.
+
+Les totaux de 200 et 220 utilisent la règle large de A et sont à recalculer avec l'impulsion locale. Le 90 de A et le 110 du cycle 40 restent valables.
+
+## 5. Technique et pouce
+
+| Variante | Travail | Piège |
+|---|---|---|
+| HORIZON | Environ 15 à 25 lignes, `rows[introduced+1]` existe déjà | Place à l'écran |
+| RICOCHET | Environ 30 à 50 lignes dans `_wave` et `_place` | `_place` n'anime que `y` : sans mise à jour de `col` et `x`, la vague 2 efface la mauvaise case |
+
+En 390×844, la grille finit à y=591, NEXT est centré à 648 et le panneau doré occupe 692 à 792.
+
+- **NEXT :** la pastille d'aide, à y=674, invite à poser le pouce dessus, ce qui peut masquer des pièces.
+- **HORIZON :** dans le panneau doré, il serait sous le pouce. Au-dessus de NEXT, il reste 29 px, déjà occupés par le libellé et le chrono.
+- **Flèche de A :** elle serait visible en haut, mais à plus de 550 px de NEXT. Elle ressemblerait aussi au « ← GLISSE NEXT → » existant. Je préfère un marquage sur la brèche.
+
+L'occultation réelle reste à vérifier sur téléphone.
+
+**Pour l'arbitrage :** tester d'abord RICOCHET local contre le classique. Si les joueurs n'annoncent pas la deuxième vague avant le lâcher, RICOCHET n'est que du spectacle et HORIZON repasse devant.
+
+### Round 3 — Arbitrage Final & Blueprint V3 (OpenAI)
+# SLAM 2.0 — Cycle #41 · Blueprint final V3
+## Arbitrage Astra — RICOCHET local passe devant HORIZON
+
+**Je tranche : tester RICOCHET local en premier, conserver HORIZON comme concurrent et SLAM classique comme témoin.**
+
+Je révise ma proposition initiale : Claude a raison sur l'impulsion globale. Déplacer des pièces éloignées de la destruction affaiblit la causalité visible, précisément ce que RICOCHET devait améliorer.
+
+Mon hypothèse décisive : **préparer une cascade visible est plus engageant que préparer une arrivée future.** Si les joueurs ne savent pas annoncer cette cascade avant le lâcher, HORIZON repasse devant.
+
+Aucun développement autorisé à ce stade.
+
+---
+
+## 1. Diagnostic racine validé
+
+- **La profondeur existe déjà.** En classique, détruire trois pièces peut rapporter davantage qu'en détruire six. Le problème est sa lisibilité.
+- **L'aperçu actuel valorise la première vague**, pas nécessairement le meilleur placement.
+- **Le chrono ne constitue pas une contrainte uniforme** puisque chaque cran le réinitialise, selon l'analyse de SlamScene.
+- **La gravité inversée n'apporte aucun choix supplémentaire** sans destruction intermédiaire : le retour vertical restitue les mêmes empilements.
+- **Le spectacle n'est pas la maîtrise.** Une cascade automatique spectaculaire ne démontre ni compréhension ni motivation à rejouer.
+
+## 2. Les quatre piliers retenus
+
+| Pilier | Décision | Ce que je coupe |
+|---|---|---|
+| Contrôle | Glissé horizontal à un pouce | Bouton, deuxième geste |
+| Anticipation | Direction connue avant contact | Direction aléatoire ou pilotée par le dernier cran |
+| Causalité | Impulsion limitée aux brèches ouvertes | Déplacement global, diagonales, inversion |
+| Lisibilité | Une information stratégique supplémentaire | Cumul HORIZON + RICOCHET |
+
+**Deux directions suffisent.** Le bas reste la gravité naturelle, pas un événement spécial.
+
+## 3. Règles exactes et lecture en une seconde
+
+### Les trois variantes isolées
+
+| Variante | Information supplémentaire | Résolution |
+|---|---|---|
+| A — Classique | Aucune | Verticale |
+| B — HORIZON | Rang suivant passif | Verticale |
+| C — RICOCHET | Alternance fixe ← → | Impulsion locale puis verticale |
+
+Même graine, mêmes arrivées, mêmes règles économiques.
+
+### Résolution définitive proposée pour C
+
+1. Afficher la direction avant le glissé.
+2. Rotation circulaire de NEXT, injection classique.
+3. Détruire les premiers groupes valides.
+4. Photographier les cases détruites. Seuls leurs voisins horizontaux survivants situés du côté source peuvent entrer simultanément dans ces cases, d'une case maximum.
+5. Bords fermés. Aucun transfert vers une colonne qui dépasserait la capacité après compactage ; priorité aux transferts les plus bas.
+6. Appliquer la chute verticale normale.
+7. Rechercher les groupes contenant une pièce effectivement déplacée, horizontalement ou verticalement.
+8. Résoudre les cascades suivantes verticalement, puis contrôler le débordement sans supprimer silencieusement les excédents.
+
+Aucune impulsion sans destruction. Une seule par injection. Chaque vague élimine au moins trois pièces : pas de boucle.
+
+### Vérification tactique complémentaire
+
+Recalcul manuel théorique du cycle 40 avec la nouvelle règle locale :
+
+| Terrain `BRRBVR`, NEXT `BRBVRV` | 0 | +3 droite |
+|---|---|---|
+| Après destruction | `B..BVR / B.BVRV` | `B..BVR / V.VBRB` |
+| Après ← | `B.B.VR / BB.VRV` | `B.B.VR / VV.BRB` |
+| Après chute | `B...VR / BBBVRV` | `B...VR / VVBBRB` |
+| Score classique | 30 | 30 |
+| Score RICOCHET | **110** | 30 |
+
+Meilleur cumul théorique après `RBVVBR`, six rotations examinées :
+
+| Règle | Départ 0 | Départ +3 |
+|---|---:|---:|
+| Classique | 140 | **150** |
+| Local ← puis → | **200** | 130 |
+| Local ← puis ← | 200 | **210** |
+
+Le dernier résultat est instructif : à +3 puis +2, la seconde injection produit trois bleus, puis trois verts, puis trois rouges. **La séquence directionnelle change réellement la stratégie.**
+
+### Signaux visuels et rythme
+
+- **Avant :** chevrons directionnels fixes au-dessus du terrain ; surbrillance des premières destructions identique dans A/B/C.
+- **Pendant :** rappel directionnel sur les brèches, déplacement latéral distinct de la chute.
+- **Après :** multiplicateur bref, puis respiration avant NEXT.
+- **Danger :** signal de débordement prévisible commun aux trois variantes.
+
+**Bonus :** uniquement la cascade, déclenchée par le placement et routée par les brèches choisies.
+
+**Malus :** aucun ajouté. Le débordement reste contrable par destruction et compactage.
+
+## 4. Économie indicative — futurs paramètres `game_config.json`
+
+Plages de calibration proposées, non appliquées.
+
+| Paramètre | Référence | Plage |
+|---|---:|---:|
+| Points par pièce | 10 | 8–12 |
+| Groupe minimal | 3 | 3 fixe |
+| Multiplicateur | × numéro de vague | Inchangé |
+| Temps par injection | 3,5 s | 3–4,5 s |
+| Impulsion | 160 ms | 120–200 ms |
+| Respiration | 300 ms | 200–450 ms |
+
+Aucune prime RICOCHET, monnaie ou monétisation supplémentaire. Pour le comparatif, chrono commun non réinitialisé par les crans.
+
+## 5. Premier coup et validation
+
+**Trois secondes, sans texte :** terrain `BRRVBR`, NEXT préorienté `RBVRBB`, chevrons gauche, démonstration fantôme d'un cran vers la droite. Le joueur reproduit le geste : trois rouges disparaissent, un bleu rejoint la paire, cascade ×2. Pas de récompense optimale par simple attente.
+
+Vérifier physiquement dans SlamScene l'occultation de NEXT, des chevrons et d'HORIZON sur téléphone. Les captures GameScene sont exclues.
+
+**Test exploratoire :** 12 débutants et 12 experts, six ordres A/B/C équilibrés, cinq essais par variante, mêmes grilles et orientations initiales.
+
+Mesurer :
+
+- prédiction expliquée avant lâcher, puis exactitude ;
+- score cumulé sur cinq essais et progression ;
+- temps de décision, erreurs directionnelles ;
+- relance spontanée après chaque bloc.
+
+**Seuils proposés :** C doit gagner au moins 15 points de pourcentage d'anticipations correctes face à A, sans dégrader les relances face à B. Sinon priorité à HORIZON.
+
+Le potentiel TikTok repose sur la cascade compréhensible ; la rétention J7 et les revenus restent à mesurer ultérieurement. Aucune donnée humaine disponible aujourd'hui.
+
+## 6. Plan strict après autorisation
+
+| Passe | Périmètre |
+|---|---|
+| `balance` — 0 token Claude | Figer économie, grilles, séquences, seuils |
+| `dev 1` — 5 tâches | Sélecteur A/B/C, impulsion locale, éligibilité, protection capacité, tests déterministes |
+| `dev 2` — 5 tâches | Chevrons, animation horizontale, HORIZON, danger, lisibilité mobile |
+| `dev 3` — 4 tâches | Chrono comparatif, instrumentation, validation tactile, corrections bloquantes |
+
+## 7. Deux décisions pour Nicolas
+
+1. **Autoriser RICOCHET local ← → comme premier candidat**, sans cumul avec HORIZON ?
+2. **Autoriser le chrono non réinitialisable uniquement pour le comparatif**, afin d'isoler la maîtrise ?
+
+**Recommandation : oui aux deux. Production inchangée jusqu'aux résultats.**

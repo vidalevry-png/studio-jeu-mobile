@@ -6238,3 +6238,94 @@ Ces temps excluent les essais sur téléphone, que je ne peux pas chiffrer.
 - **Piège QA :** SlamScene hérite de `create()` et s'annonce comme `GameScene` dans `__SURGE_SCENE__`. Il faut utiliser `?mode=slam&qa=1` et vérifier l'image.
 
 **Aucun développement avant arbitrage humain.**
+
+
+---
+## Cycle #41 [DEBATE-R2] (2026-12-23 20:24)
+### Round 2 (Claude)
+# Cycle #41 · Round 2 · Claude
+
+**Verdict : RICOCHET peut passer en premier, mais pas avec la règle écrite par A.** Elle peut tuer un joueur que SLAM classique sauve. HORIZON sort aussi affaibli de mes calculs. Tout est calculé à la main depuis le code, sans mesure humaine.
+
+## 1. Ce que le joueur subit dans SlamScene
+
+- **Aperçu trompeur :** `_drawNext()` n'encadre que la première vague. Dans l'exemple de A, il montre 6 pièces à +1 (60 points) et 3 à 0 (90 points), donc il pousse vers le mauvais coup.
+- **Mort non annoncée :** rien ne signale avant le lâcher qu'un cran fera déborder.
+- **Chrono contournable :** chaque cran remet `clock` à 0. Les « 3,5 secondes » opposées à HORIZON n'existent pas pour un joueur qui bouge.
+- **Doigt ignoré :** après un SLAM automatique, il faut lever puis reposer le doigt.
+- **Malus :** aucun n'est actif ici (`spec.kind=null`), donc il n'y a pas de contre-jeu à concevoir.
+
+## 2. Exemple du cycle 40 recalculé
+
+Notation haut / bas, premier coup :
+
+| Étape | Décalage 0 | Décalage +3 |
+|---|---|---|
+| Injection | `BRRBVR / BRBVRV` | `BRRBVR / VRVBRB` |
+| 3 rouges détruits | `B..BVR / B.BVRV` | `B..BVR / V.VBRB` |
+| **Sans impulsion** | inchangé, **30** | inchangé, **30** |
+| Impulsion gauche | `B.B.VR / BB.VRV` | `B.B.VR / VV.BRB` |
+| Chute | `B...VR / BBBVRV` | `B...VR / VVBBRB` |
+| Vague 2 | 4 bleus, +80 | aucune |
+| **Avec impulsion** | `....VR / ...VRV`, **110** | **30** |
+
+Meilleur total après `RBVVBR`, six décalages testés au second coup :
+
+| Règle | Départ 0 | Départ +3 |
+|---|---:|---:|
+| Classique | 140 | **150** |
+| Gauche puis droite | **200** | 140 |
+| Gauche puis gauche | **220** | 130 |
+
+- **Pour RICOCHET :** l'impulsion inverse le bon choix, même après retour à la gravité normale.
+- **Contre HORIZON :** connaître la suite ne rapporte ici que 10 points.
+
+## 3. Ce que je valide et ce que je rejette chez A
+
+**Validé**
+- Son 90 contre 60 est exact, et 90 est le maximum des six décalages.
+- Le haut est inutile : sans destruction intermédiaire, l'ordre des colonnes ne change pas.
+- La direction pilotée est à écarter : le code réduit le décalage modulo 6, donc +2 et −4 sont le même placement.
+
+**Rejeté**
+
+**« La gourmandise devient une erreur » grâce à RICOCHET.** C'est déjà vrai en classique. Terrain `B..BVR / B.BVRV`, NEXT `BVVBRR` :
+- **Décalage 0 :** 6 pièces, puis rien, **60**.
+- **Décalage +1 :** 3 verts, chute en `RBBBBR`, puis 4 bleus en ×2, **110**.
+
+**Sa démonstration récompense l'inaction.** Son optimum est au décalage 0 : attendre le SLAM automatique donne 90. L'exemple du cycle 40 avec impulsion a le même défaut. En test, il faut présenter NEXT déjà tourné.
+
+**Sa règle peut tuer injustement.** Colonne 0, de haut en bas : `VBVBVBRR`. Colonne 1, deux cases du bas : `VB`. NEXT `RVBRVB`, décalage 0, impulsion gauche :
+1. Trois rouges disparaissent de la colonne 0.
+2. **En classique,** elle redescend à 6 pièces et le joueur survit.
+3. **Avec RICOCHET,** `V`, `B`, `V` comblent les trois trous. La colonne reste à 9 sans nouveau groupe : **débordement**.
+
+**Son impulsion n'est pas locale.** « Cases vides » inclut l'air au-dessus des colonnes basses, donc des pièces éloignées de la brèche bougent aussi.
+
+**Maîtrise, hasard, spectacle :** prévoir la vague 2 avant le lâcher relève de la maîtrise. La recevoir au décalage 0 relève du hasard. La voir sans l'avoir annoncée n'est que du spectacle.
+
+## 4. Contre-propositions
+
+1. **Impulsion locale :** seules bougent les pièces voisines d'une case détruite, d'une case, vers cette case.
+2. **Garde-fou :** une colonne en dépassement n'accepte aucune pièce. L'impulsion seule ne peut alors plus créer de débordement.
+3. **Chrono identique et non réinitialisé par les crans** dans A, B et C. Sinon, on mesure le temps de réflexion.
+4. **Même niveau d'aperçu partout,** sans score prévu : balayer six crans suffirait à trouver le maximum.
+
+Les totaux de 200 et 220 utilisent la règle large de A et sont à recalculer avec l'impulsion locale. Le 90 de A et le 110 du cycle 40 restent valables.
+
+## 5. Technique et pouce
+
+| Variante | Travail | Piège |
+|---|---|---|
+| HORIZON | Environ 15 à 25 lignes, `rows[introduced+1]` existe déjà | Place à l'écran |
+| RICOCHET | Environ 30 à 50 lignes dans `_wave` et `_place` | `_place` n'anime que `y` : sans mise à jour de `col` et `x`, la vague 2 efface la mauvaise case |
+
+En 390×844, la grille finit à y=591, NEXT est centré à 648 et le panneau doré occupe 692 à 792.
+
+- **NEXT :** la pastille d'aide, à y=674, invite à poser le pouce dessus, ce qui peut masquer des pièces.
+- **HORIZON :** dans le panneau doré, il serait sous le pouce. Au-dessus de NEXT, il reste 29 px, déjà occupés par le libellé et le chrono.
+- **Flèche de A :** elle serait visible en haut, mais à plus de 550 px de NEXT. Elle ressemblerait aussi au « ← GLISSE NEXT → » existant. Je préfère un marquage sur la brèche.
+
+L'occultation réelle reste à vérifier sur téléphone.
+
+**Pour l'arbitrage :** tester d'abord RICOCHET local contre le classique. Si les joueurs n'annoncent pas la deuxième vague avant le lâcher, RICOCHET n'est que du spectacle et HORIZON repasse devant.
