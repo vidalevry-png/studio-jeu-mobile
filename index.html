@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SURGE — V2.4</title>
+<title>SURGE • Défi Vortex 01</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -405,6 +405,10 @@ const QA_PARAM = window.location.search;
 const IS_QA1    = QA_PARAM.includes('qa=1');
 const IS_QA_MAL = QA_PARAM.includes('qa=malus');
 const IS_QA     = IS_QA1 || IS_QA_MAL;
+const saveData = {
+  getItem(key){try{return window.localStorage.getItem('trial01_'+key)}catch{return null}},
+  setItem(key,v){try{window.localStorage.setItem('trial01_'+key,v)}catch{}}
+};
 let _qaSceneStarted = false;
 
 // ── PALETTE depuis CFG ────────────────────────────────────────
@@ -567,7 +571,7 @@ class BootScene extends Phaser.Scene {
     this.add.rectangle(0,0,W,H,PAL.BG,1).setOrigin(0);
 
     const tbW=Math.floor(W*0.78), tbH=Math.floor(H*0.17);
-    const tbX=(W-tbW)/2, tbY=H*0.28;
+    const tbX=(W-tbW)/2, tbY=H*0.19;
     const btnW=Math.floor(W*0.68), btnH=76;
     const btnX=(W-btnW)/2, btnY=H*0.68;
 
@@ -582,7 +586,7 @@ class BootScene extends Phaser.Scene {
       fontSize:Math.floor(W*0.17)+'px', color: P.ctaText
     }).setOrigin(0.5).setDepth(2);
 
-    this.add.text(W/2,tbY+tbH+22,'BOUCLE · VORTEX · ⚡ · OVERDRIVE',{
+    this.add.text(W/2,tbY+tbH+22,'D É F I    0 1     /     V O R T E X',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',
       fontSize:Math.floor(W*0.030)+'px', color:'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'),
       stroke:P.bg, strokeThickness:3
@@ -596,6 +600,21 @@ class BootScene extends Phaser.Scene {
       }).setOrigin(0.5).setDepth(2);
     }
 
+    const label=(y,str,size,color)=>this.add.text(W/2,y,str,{
+      fontFamily:'Arial, sans-serif',fontSize:size+'px',fontStyle:'bold',color,align:'center',lineSpacing:6
+    }).setOrigin(0.5).setDepth(3);
+    const art=this.add.graphics().setDepth(2);
+    const points=[[195,361],[226,392],[195,423],[164,392],[195,361]];
+    art.lineStyle(4,PAL.CREAM,1);
+    art.beginPath(); art.moveTo(...points[0]);points.slice(1).forEach(p=>art.lineTo(...p));art.strokePath();
+    for(const [x,y] of points.slice(0,4)){
+      art.fillStyle(0xFF4D4D,1);art.fillRoundedRect(x-11,y-11,22,22,4);
+      art.lineStyle(2,PAL.CREAM,1);art.strokeRoundedRect(x-11,y-11,22,22,4);
+      art.fillStyle(PAL.BG,1);art.fillTriangle(x,y-6,x-6,y+5,x+6,y+5);
+    }
+    label(470,'3 VORTEX EN UNE PARTIE',23,'#F5F5F0');
+    label(520,'Relie 3 jetons de même couleur.\nÀ partir de 4, reviens au premier.',15,'#CDD1E0');
+    label(701,'RECORD   /   '+(saveData.getItem('surge_best')||0)+' PTS',15,'#C8FF00');
     // Bouton JOUER
     const btnGfx=this.add.graphics().setDepth(2);
     btnGfx.fillStyle(PAL.SHADOW_UI,1); btnGfx.fillRoundedRect(btnX+5,btnY+5,btnW,btnH,10);
@@ -603,22 +622,20 @@ class BootScene extends Phaser.Scene {
     btnGfx.lineStyle(3,PAL.CREAM,1); btnGfx.strokeRoundedRect(btnX,btnY,btnW,btnH,10);
 
     const btnHit=this.add.rectangle(btnX,btnY,btnW,btnH,0,0).setOrigin(0).setInteractive({useHandCursor:true}).setDepth(3);
-    this.add.text(btnX+btnW/2,btnY+btnH/2,'▶  '+CFG.hud.playLabel,{
+    this.add.text(btnX+btnW/2,btnY+btnH/2,''+CFG.hud.playLabel,{
       fontFamily:'"Segoe UI",system-ui,sans-serif', fontStyle:'bold',
       fontSize:Math.floor(W*0.072)+'px', color:P.ctaText
     }).setOrigin(0.5).setDepth(4);
 
-    this.tweens.add({targets:btnGfx,scaleX:1.03,scaleY:1.03,duration:520,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
     btnHit.on('pointerdown',()=>{ SFX.init(); this.tweens.killAll(); this.scene.start('GameScene'); });
 
     // Jetons flottants
     this._floatTokens=[];
     const tokenDefs=[
-      {x:W*0.10,y:H*0.78,size:36,col:NODE_COLORS[0],shape:'triangle',speed:0.9},
-      {x:W*0.88,y:H*0.60,size:30,col:NODE_COLORS[1],shape:'square',speed:1.1},
-      {x:W*0.14,y:H*0.17,size:26,col:NODE_COLORS[2],shape:'diamond',speed:0.7},
-      {x:W*0.84,y:H*0.86,size:32,col:NODE_COLORS[3],shape:'circle',speed:1.3},
-      {x:W*0.92,y:H*0.22,size:22,col:PAL.SHADOW_ACC,shape:'triangle',speed:0.8},
+      {x:38,y:94,size:26,col:NODE_COLORS[2],shape:'diamond',speed:0.7},
+      {x:346,y:75,size:32,col:NODE_COLORS[0],shape:'triangle',speed:1},
+      {x:60,y:763,size:31,col:NODE_COLORS[1],shape:'square',speed:0.8},
+      {x:330,y:750,size:31,col:NODE_COLORS[3],shape:'circle',speed:0.6}
     ];
     for (const td of tokenDefs)
       this._floatTokens.push({...td,baseY:td.y,t:Math.random()*Math.PI*2});
@@ -682,7 +699,7 @@ class GameScene extends Phaser.Scene {
     // État jeu
     this.grid = Array.from({length:ROWS},()=>Array(COLS).fill(null));
     this.score=0; this.displayScore=0;
-    this.bestScore=parseInt(localStorage.getItem('surge_best')||'0',10);
+    this.bestScore=parseInt(saveData.getItem('surge_best')||'0',10);
     this.activeColorCount=3;
     this.rowsSpawned=0;
     this.firstSnapDone=false;
@@ -744,7 +761,7 @@ class GameScene extends Phaser.Scene {
     if (IS_QA1)   this._applyQA1();
     if (IS_QA_MAL) this._applyQAMalus();
 
-    if (!IS_QA && !localStorage.getItem('surge_v11_played')) this.startGhostTutorial();
+    if (!IS_QA && !saveData.getItem('loopLearned')) this.startGhostTutorial();
     else this.ghostActive=false;
 
     this.input.on('pointerdown',     this.onPointerDown,this);
@@ -901,11 +918,14 @@ class GameScene extends Phaser.Scene {
     // BEST
     this.bestText=this.add.text(this.gridX,hH*0.72,`BEST ${this.bestScore}`,{
       fontFamily:'"Segoe UI",system-ui,sans-serif',
-      fontSize:fsSec, color:'#3A4060'
+      fontSize:fsSec, color:'#A6B3D0'
     });
 
+    this.goalText=this.add.text(W/2,36,'VORTEX  0/3',{
+      fontFamily:'Arial, sans-serif',fontStyle:'bold',fontSize:'16px',color:'#C8FF00'
+    }).setOrigin(0.5).setDepth(12);
     // Combo
-    this.comboText=this.add.text(this.gridX+this.gridW,hH*0.08,'',{
+    this.comboText=this.add.text(this.gridX+this.gridW,hH*0.52,'',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
       fontSize:Math.floor(W*0.050)+'px', color:'#FFD600',
       stroke:P.bg, strokeThickness:3
@@ -1086,7 +1106,7 @@ class GameScene extends Phaser.Scene {
       // Label + sub (titre carte)
       const lbl=this.add.text(sx+sw/2,sy+14,def.label,{
         fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
-        fontSize:Math.floor(this.W*0.026)+'px', color:def.hexCol,
+        fontSize:Math.floor(this.W*0.036)+'px', color:def.hexCol,
         stroke:P.bg, strokeThickness:3
       }).setOrigin(0.5,0).setDepth(15);
 
@@ -1100,7 +1120,7 @@ class GameScene extends Phaser.Scene {
       // Mini-label charge ex: "COMBO 0/3"
       const chargeTxt=this.add.text(sx+sw/2,gaugeY-2,'',{
         fontFamily:'"Segoe UI",system-ui,sans-serif',
-        fontSize:Math.floor(this.W*0.020)+'px', color:'#7A7A86',
+        fontSize:Math.floor(this.W*0.030)+'px', color:'#D4D6E4',
         stroke:P.bg, strokeThickness:2
       }).setOrigin(0.5,1).setDepth(15);
 
@@ -1108,7 +1128,7 @@ class GameScene extends Phaser.Scene {
       const tapGfx=this.add.graphics().setDepth(15);
       const tapTxt=this.add.text(sx+sw/2,sy+sh*0.75,'',{
         fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
-        fontSize:Math.floor(this.W*0.030)+'px', color:'#7A7A86',
+        fontSize:Math.floor(this.W*0.030)+'px', color:'#D4D6E4',
         stroke:P.bg, strokeThickness:3
       }).setOrigin(0.5).setDepth(16);
 
@@ -1116,7 +1136,7 @@ class GameScene extends Phaser.Scene {
       const lockLbl=this.add.text(sx+sw/2,sy+sh*0.75,
         def.unlockSector>0 ? (CFG.hud.lockedSectorLabel||'SEC-02') : '',{
         fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
-        fontSize:Math.floor(this.W*0.022)+'px', color:'#555566',
+        fontSize:Math.floor(this.W*0.030)+'px', color:'#A8B0CC',
         stroke:P.bg, strokeThickness:2
       }).setOrigin(0.5).setDepth(16);
 
@@ -1165,7 +1185,7 @@ class GameScene extends Phaser.Scene {
       // Charge label
       const chargeStr=`${def.sub} ${rawCharge}/${maxCharge}`;
       slot.chargeTxt.setText(chargeStr);
-      slot.chargeTxt.setColor(isLocked?'#333344':(prog>=1?def.hexCol:'#7A7A86'));
+      slot.chargeTxt.setColor(isLocked?'#333344':(prog>=1?def.hexCol:'#D4D6E4'));
 
       // Remplissage jauge
       const fg=slot.gaugeFillGfx; fg.clear();
@@ -1204,7 +1224,7 @@ class GameScene extends Phaser.Scene {
           slot.tapTxt.setText(`${CFG.hud.readyTag||'TAP'} ×${count}`);
           slot.tapTxt.setColor(P.ctaText).setY(by+bH/2).setAlpha(1);
         } else {
-          slot.tapTxt.setText(`${rawCharge}/${maxCharge}`).setColor('#555566').setAlpha(0.70);
+          slot.tapTxt.setText(`${rawCharge}/${maxCharge}`).setColor('#A8B0CC').setAlpha(0.70);
           slot.tapTxt.setY(slot.sy+slot.sh*0.75);
         }
       }
@@ -1271,7 +1291,7 @@ class GameScene extends Phaser.Scene {
     const def=slot?.def;
     const isLocked=def&&def.unlockSector>0&&(this.currentSector.id||1)<def.unlockSector;
     if (isLocked) {
-      this.spawnFloatingText(this.W/2,this.gridY+this.gridH*0.5,`🔒 ${CFG.hud.lockedSectorLabel||'SEC-02'}!`,'#555566');
+      this.spawnFloatingText(this.W/2,this.gridY+this.gridH*0.5,`🔒 ${CFG.hud.lockedSectorLabel||'SEC-02'}!`,'#A8B0CC');
       return;
     }
     if ((this.bonusStacks[key]||0)<=0) {
@@ -1532,7 +1552,7 @@ class GameScene extends Phaser.Scene {
     const p1=this.cellCenter(2,4),p2=this.cellCenter(3,5),p3=this.cellCenter(2,6),p4=this.cellCenter(1,5);
     this.ghostDot=this.add.circle(p1.x,p1.y,this.nodeR*0.60,PAL.WHITE,0.9).setDepth(26);
     this.ghostRing=this.add.circle(p1.x,p1.y,this.nodeR*1.05).setStrokeStyle(3,PAL.GOLD,0.95).setDepth(25);
-    this.ghostHint=this.add.text(this.W/2,this.gridY+this.cellSize*2.7,'DIAGONALES AUTORISÉES !\nFERME LE LOSANGE ⚡',{
+    this.ghostHint=this.add.text(this.W/2,this.gridY+this.cellSize*2.7,'SUIS LES 4 TRIANGLES ROUGES\nREVIENS AU PREMIER SANS LÂCHER',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
       fontSize:Math.floor(this.W*0.034)+'px',color:'#FFFFFF',
       align:'center',backgroundColor:'#0E0E12F0',padding:{x:10,y:6}
@@ -1551,7 +1571,7 @@ class GameScene extends Phaser.Scene {
   stopGhostTutorial() {
     if (!this.ghostActive) return;
     this.ghostActive=false;
-    localStorage.setItem('surge_v11_played','1');
+    saveData.setItem('surge_v11_played','1');
     if (this.ghostTween) this.ghostTween.stop();
     if (this.ghostDot) this.ghostDot.destroy();
     if (this.ghostRing) this.ghostRing.destroy();
@@ -1700,7 +1720,12 @@ class GameScene extends Phaser.Scene {
     else{this.combo=1;this.loopStreak=0;}
     this.comboTimer=3000;
     if (this.combo>this.maxComboRun) this.maxComboRun=this.combo;
-    if (isLoop){this.loopStreak++;this.loopsClosedRun++;}
+    if (isLoop){
+      this.loopStreak++;this.loopsClosedRun++;
+      if (!IS_QA) saveData.setItem('loopLearned','1');
+      this.goalText.setText(this.loopsClosedRun>=3?'DÉFI OK  ×'+this.loopsClosedRun:'VORTEX  '+this.loopsClosedRun+'/3');
+      if(this.loopsClosedRun===3)this.showBanner('3 VORTEX  •  DÉFI RÉUSSI','#C8FF00');
+    }
     if (chainNodes.length>this.longestChain) this.longestChain=chainNodes.length;
 
     if (this.combo>=2) this._tickComboCharge();
@@ -1718,7 +1743,7 @@ class GameScene extends Phaser.Scene {
     if (isLoop&&toActuallyRemove.size>=6) this.bigVortexDone=true;
 
     if (isLoop) this.overdriveGauge=Math.min(CFG.overdrive.max||100,this.overdriveGauge+(CFG.overdrive.gainPerCompletedLoop||22));
-    if (this.score>this.bestScore){this.bestScore=this.score;localStorage.setItem('surge_best',String(this.bestScore));}
+    if (this.score>this.bestScore){this.bestScore=this.score;saveData.setItem('surge_best',String(this.bestScore));}
 
     // Changement de secteur
     const newSector=getSector(this.score);
@@ -1907,7 +1932,7 @@ class GameScene extends Phaser.Scene {
     this.cameras.main.shake(160,0.010);
     this.showBanner(`🎨 PURGE ×${toPurge.length}\n+${pts}`,'#'+col.toString(16).padStart(6,'0'));
     this.applyGravity();this.updateHUD();
-    if (this.score>this.bestScore){this.bestScore=this.score;localStorage.setItem('surge_best',String(this.bestScore));}
+    if (this.score>this.bestScore){this.bestScore=this.score;saveData.setItem('surge_best',String(this.bestScore));}
   }
 
   triggerCleanAll() {
@@ -1931,7 +1956,7 @@ class GameScene extends Phaser.Scene {
     this._triggerGridPulse();
     this._showSectorBanner(`✨ CLEAN\n+${pts}`,'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'));
     this.pushElapsed=0;this.applyGravity();this.updateHUD();this.inDanger=false;
-    if (this.score>this.bestScore){this.bestScore=this.score;localStorage.setItem('surge_best',String(this.bestScore));}
+    if (this.score>this.bestScore){this.bestScore=this.score;saveData.setItem('surge_best',String(this.bestScore));}
     this._updateDockHUD();
   }
 
@@ -2068,14 +2093,14 @@ class GameScene extends Phaser.Scene {
       stroke:P.bg,strokeThickness:4
     }).setOrigin(0.5).setDepth(52);
 
-    const subLbl=this.add.text(W/2,H*0.46,`RECORD : ${this.bestScore}  •  BOUCLES : ${this.loopsClosedRun}`,{
+    const subLbl=this.add.text(W/2,H*0.46,`RECORD ${this.bestScore}  •  VORTEX ${this.loopsClosedRun}/3  •  COMBO ×${this.maxComboRun}`,{
       fontFamily:'"Segoe UI",system-ui,sans-serif',
-      fontSize:Math.floor(W*0.032)+'px',color:'#8899BB'
+      fontSize:Math.floor(W*0.032)+'px',color:'#D4D6E4'
     }).setOrigin(0.5).setDepth(52);
 
     this.overlayGroup.add([bg,goGfx,title,scoreLbl,subLbl]);
 
-    if (!this.continueUsed) {
+    if (!this.continueUsed && IS_QA) {
       const adY=H*0.60;const adBW=Math.floor(W*0.76),adBH=58;const adBX=(W-adBW)/2;
       const adGfx=this.add.graphics().setDepth(51);
       adGfx.fillStyle(PAL.SHADOW_ACC,1);adGfx.fillRoundedRect(adBX+5,adY-adBH/2+5,adBW,adBH,8);
@@ -2090,7 +2115,9 @@ class GameScene extends Phaser.Scene {
       this.overlayGroup.add([adGfx,adHit,adTxt]);
     }
 
-    const replayY=this.continueUsed?H*0.63:H*0.74;
+    const replayY=H*(IS_QA?0.74:0.67);
+    const goal=this.add.text(W/2,H*0.54,this.loopsClosedRun>=3?'DÉFI RÉUSSI !':'ENCORE '+(3-this.loopsClosedRun)+' VORTEX POUR LE DÉFI',{fontFamily:'Arial',fontStyle:'bold',fontSize:'18px',color:'#C8FF00'}).setOrigin(0.5).setDepth(53);
+    this.overlayGroup.add(goal);
     const rpBW=Math.floor(W*0.76),rpBH=62;const rpBX=(W-rpBW)/2;
     const rpGfx=this.add.graphics().setDepth(51);
     rpGfx.fillStyle(PAL.SHADOW_UI,1);rpGfx.fillRoundedRect(rpBX+5,replayY-rpBH/2+5,rpBW,rpBH,10);
