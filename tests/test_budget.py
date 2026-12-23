@@ -305,3 +305,59 @@ class LedgerRecovery(unittest.TestCase):
         self.store.commit(frozen, state)
         with self.assertRaises(Blocked):
             self.writer("restart").read()
+
+
+class IndependentWitness(unittest.TestCase):
+    writer = Budget.writer
+
+    def setUp(self):
+        import sqlite3
+        from contextlib import closing
+        Budget.setUp(self)
+        self.db = self.root / "control.db"
+        with closing(sqlite3.connect(self.db)) as db, db:
+            db.execute("CREATE TABLE checkpoint(id INTEGER PRIMARY KEY, tip TEXT NOT NULL)")
+            db.execute("INSERT INTO checkpoint VALUES(1, ?)", (self.anchor,))
+        self.store = self.fresh("first")
+
+    def fresh(self, name):
+        from studio_checkpoint import Witness, VerifiedLedger
+        # No local checkpoint survives replacement of the worker.
+        worker = self.writer(name)
+        worker.git("update-ref", "-d", "refs/surge/verified")
+        return VerifiedLedger(worker.directory, Witness(self.db))
+
+    def test_new_worker_preserves_settlement(self):
+        reserve_pair(self.store, "manual", [C, Q], today)
+        reconcile(self.fresh("second"), "manual:claude", lambda *_: 270000, today)
+        state = self.fresh("third").read()[1]
+        self.assertEqual(totals(state["entries"], DAY), {"claude":270000,"openai":1000000})
+
+    def test_rollback_on_new_worker(self):
+        reserve(self.store, "manual", [C]*5, today)
+        self.store.git("push", "--force", "origin", self.anchor + ":" + REF)
+        with self.assertRaises(Blocked):
+            reserve(self.fresh("restart"), "auto", [C], today)
+
+    def test_interruption_between_stores(self):
+        def power_loss(*_):
+            raise InterruptedError()
+        self.store.witness.advance = power_loss
+        with self.assertRaises(InterruptedError):
+            reserve(self.store, "manual", [C], today)
+        with self.assertRaises(Blocked):
+            self.fresh("restart").read()
+
+    def test_compare_and_swap(self):
+        reserve(self.store, "manual", [Q], today)
+        current = self.store.witness.read()
+        with self.assertRaises(Blocked):
+            self.store.witness.advance(self.anchor, "a"*40)
+        self.assertEqual(self.store.witness.read(), current)
+
+    def test_missing_witness_never_bootstraps(self):
+        import sqlite3
+        self.db.unlink()
+        with self.assertRaises(sqlite3.OperationalError):
+            self.store.read()
+        self.assertFalse(self.db.exists())

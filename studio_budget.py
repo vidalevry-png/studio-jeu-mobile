@@ -117,6 +117,7 @@ class GitLedger:
         # in the same second. Include a nonce per writer in the state instead.
         self.git("push", "--porcelain", "--force-with-lease=" + REF + ":" + parent,
                  "origin", oid + ":" + REF)
+        return oid
 
 
 def now_paris():
