@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SURGE • Défi Vortex 01</title>
+<title>SURGE • Défi Vortex 02</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -21,10 +21,30 @@
     width: 100%; height: 100vh; height: 100dvh;
     display: block; /* Phaser autoCenter owns both axes. */
   }
+  #guide {background:#121219;color:#f5f5f0;border:2px solid #f5f5f0;border-radius:12px;width:min(94vw,390px);max-height:92dvh;margin:auto;padding:18px;touch-action:pan-y;overflow:auto;line-height:1.35;font-size:15px}
+  #guide::backdrop{background:#07070ce8}
+  #guide h2{font-size:21px}
+  #guide h3{font-size:16px;margin:12px 0 2px}
+  #guide p{color:#d5d7e3;margin:4px 0}
+  #guide b{color:#fff}
+  #guide button{width:100%;padding:12px;font-weight:900;background:#c8ff00;color:#111;border-radius:6px;border:2px solid white;margin-top:12px;font-size:16px}
   canvas { display: block; touch-action: none; }
 </style>
 </head>
 <body>
+<dialog id="guide" aria-labelledby="guide-title">
+<h2 id="guide-title">BONUS · PARTIE EN PAUSE</h2>
+<p>Chaque jauge remplie ajoute <b>1 utilisation</b> au stock. Touche le bouton coloré pour en dépenser une.</p>
+<h3 style="color:#ff65af">PURGE <span id="stock-purge"></span></h3>
+<p>Enchaîne deux coups à moins de 3 s d’intervalle pour gagner un cran. <b>3 crans</b> donnent une Purge. Elle efface la couleur la plus présente parmi les jetons ordinaires.</p>
+<h3 style="color:#48eeff">FREIN <span id="stock-frein"></span></h3>
+<p>Ferme <b>2 Vortex</b> ou fais apparaître une étoile Panic. Le Frein ralentit la montée pendant <b>5 s</b>.</p>
+<h3 style="color:#c8ff00">CLEAN <span id="stock-clean"></span></h3>
+<p>Dès le secteur 2, fais une chaîne près d’un cadenas ou entoure-le avec un Vortex. <b>4 impacts</b> suffisent. CLEAN vide la grille <b>sauf les cadenas</b>, même fissurés.</p>
+<h3>JETONS SPÉCIAUX</h3>
+<p>Relie un jeton spécial à ta chaîne pour activer son effet immédiatement. Il ne va pas dans le stock.</p>
+<button onclick="this.parentNode.close()">REPRENDRE</button>
+</dialog>
 <div id="game-container"></div>
 <script id="surge-config">
 window.SURGE_CONFIG = {
@@ -586,7 +606,7 @@ class BootScene extends Phaser.Scene {
       fontSize:Math.floor(W*0.17)+'px', color: P.ctaText
     }).setOrigin(0.5).setDepth(2);
 
-    this.add.text(W/2,tbY+tbH+22,'D É F I    0 1     /     V O R T E X',{
+    this.add.text(W/2,tbY+tbH+22,'D É F I    0 2     /     V O R T E X',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',
       fontSize:Math.floor(W*0.030)+'px', color:'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'),
       stroke:P.bg, strokeThickness:3
@@ -1089,6 +1109,10 @@ class GameScene extends Phaser.Scene {
     ];
 
     this._dockSlots={};
+    const help=this.add.text(this.W/2, dockY+dockCardH+24,'?   COMMENT GAGNER DES BONUS',{
+      fontFamily:'Arial',fontStyle:'bold',fontSize:'14px',color:'#F5F5F0',padding:{x:12,y:11}
+    }).setOrigin(0.5).setDepth(16).setInteractive({useHandCursor:true});
+    help.on('pointerdown',()=>this._bonusHelp());
 
     slotDefs.forEach((def,i)=>{
       const sx=this.gridX+i*(slotW+margin);
@@ -1100,18 +1124,24 @@ class GameScene extends Phaser.Scene {
       this._drawDockCard(slotBgGfx,sx,sy,sw,sh,def.shadowCol);
 
       // Zone interactive
-      const hitZone=this.add.rectangle(sx,sy,sw,sh,0,0).setOrigin(0).setInteractive({useHandCursor:true}).setDepth(14);
-      hitZone.on('pointerdown',()=>this._activateBonus(def.key));
-
+      const top=this.add.rectangle(sx,sy,sw,sh-40,0,0).setOrigin(0).setInteractive().setDepth(14);
+      top.on('pointerdown',()=>this._bonusHelp());
+      const use=this.add.rectangle(sx,sy+sh-40,sw,40,0,0).setOrigin(0).setInteractive({useHandCursor:true}).setDepth(14);
+      use.on('pointerdown',()=>{
+        if(!this.bonusStacks[def.key] || this.currentSector.id<def.unlockSector) this._bonusHelp();
+        else this._activateBonus(def.key);
+      });
+      const effect={purge:'Efface la couleur\ndominante',frein:'Ralentit la montée\npendant 5 s',clean:'Efface tout sauf\nles cadenas'};
+      this.add.text(sx+sw/2,sy+37,effect[def.key],{fontFamily:'Arial',fontSize:'13px',align:'center',color:'#F5F5F0'}).setOrigin(0.5).setDepth(15);
       // Label + sub (titre carte)
-      const lbl=this.add.text(sx+sw/2,sy+14,def.label,{
+      const lbl=this.add.text(sx+sw/2,sy+3,def.label,{
         fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
         fontSize:Math.floor(this.W*0.036)+'px', color:def.hexCol,
         stroke:P.bg, strokeThickness:3
       }).setOrigin(0.5,0).setDepth(15);
 
       // ── Jauge segmentée horizontale ──
-      const gaugeX=sx+6, gaugeY=sy+sh*0.42, gaugeW=sw-12, gaugeH=10;
+      const gaugeX=sx+6, gaugeY=sy+71, gaugeW=sw-12, gaugeH=6;
       const gaugeBgGfx=this.add.graphics().setDepth(14);
       gaugeBgGfx.fillStyle(0x0A0A14,1); gaugeBgGfx.fillRoundedRect(gaugeX,gaugeY,gaugeW,gaugeH,3);
       gaugeBgGfx.lineStyle(2,PAL.CREAM,0.50); gaugeBgGfx.strokeRoundedRect(gaugeX,gaugeY,gaugeW,gaugeH,3);
@@ -1129,7 +1159,7 @@ class GameScene extends Phaser.Scene {
       const tapTxt=this.add.text(sx+sw/2,sy+sh*0.75,'',{
         fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
         fontSize:Math.floor(this.W*0.030)+'px', color:'#D4D6E4',
-        stroke:P.bg, strokeThickness:3
+        strokeThickness:0
       }).setOrigin(0.5).setDepth(16);
 
       // SEC-02 lock label (pour CLEAN en SEC-01)
@@ -1159,7 +1189,18 @@ class GameScene extends Phaser.Scene {
     g.lineStyle(CFG.visual.strokePx,PAL.CREAM,1); g.strokeRoundedRect(x,y,w,h,6);
     // Ligne interne sombre (simule séparateur intérieur)
     g.lineStyle(CFG.visual.gridLinePx,PAL.GRID_LINE,0.80);
-    g.lineBetween(x+4,y+h*0.36,x+w-4,y+h*0.36);
+    g.lineBetween(x+4,y+21,x+w-4,y+21);
+  }
+
+  _bonusHelp(){
+    const d=document.getElementById('guide');
+    if(d.open||this.isGameOver||this.isDragging)return;
+    for(const [key,slot] of Object.entries(this._dockSlots)){
+      document.getElementById('stock-'+key).textContent='· Stock '+this.bonusStacks[key]+' / '+slot.def.maxStacks;
+    }
+    d.onclose=()=>{this.scene.resume();};
+    this.scene.pause();
+    d.showModal();d.scrollTop=0;
   }
 
   _getChargeRaw(key) {
@@ -1183,15 +1224,15 @@ class GameScene extends Phaser.Scene {
       const isFreinOn=key==='frein'&&this.freinActive;
 
       // Charge label
-      const chargeStr=`${def.sub} ${rawCharge}/${maxCharge}`;
-      slot.chargeTxt.setText(chargeStr);
-      slot.chargeTxt.setColor(isLocked?'#333344':(prog>=1?def.hexCol:'#D4D6E4'));
-
+      const unit={purge:'Combos',frein:'Vortex',clean:'Impacts'};
+      const full=count>=def.maxStacks;
+      const chargeStr=full?'Stock plein':unit[key]+' '+rawCharge+'/'+maxCharge;
+      slot.chargeTxt.setText(isLocked?'Dès le secteur 2':chargeStr).setColor('#E6E8FA');
       // Remplissage jauge
       const fg=slot.gaugeFillGfx; fg.clear();
-      if (!isLocked && prog>0) {
+      if (!isLocked && (full||prog>0)) {
         const colInt=hexToInt(def.hexCol);
-        const fillW=Math.floor(slot.gaugeW*prog);
+        const fillW=Math.floor(slot.gaugeW*(full?1:prog));
         fg.fillStyle(colInt,0.90);
         fg.fillRoundedRect(slot.gaugeX,slot.gaugeY,fillW,slot.gaugeH,3);
         fg.fillStyle(PAL.WHITE,0.18);
@@ -1204,32 +1245,16 @@ class GameScene extends Phaser.Scene {
         fg.lineBetween(sepX,slot.gaugeY,sepX,slot.gaugeY+slot.gaugeH);
       }
 
-      // TAP ×N intégré dans la carte
       const tg=slot.tapGfx; tg.clear();
-      if (isLocked) {
-        // Carte verrouillée claire
-        slot.lockLbl.setText(CFG.hud.lockedSectorLabel||'SEC-02').setAlpha(0.80);
-        slot.tapTxt.setText('').setAlpha(0);
-      } else {
-        slot.lockLbl.setText('').setAlpha(0);
-        if (count>0) {
-          // Badge TAP ×N avec fond coloré
-          const bW=slot.sw-12, bH=26;
-          const bx=slot.sx+6, by=slot.sy+slot.sh*0.63;
-          tg.fillStyle(hexToInt(def.hexCol),1);
-          tg.fillRoundedRect(bx+3,by+3,bW,bH,5);
-          tg.fillStyle(hexToInt(def.hexCol),1);
-          tg.fillRoundedRect(bx,by,bW,bH,5);
-          tg.lineStyle(2,PAL.CREAM,1); tg.strokeRoundedRect(bx,by,bW,bH,5);
-          slot.tapTxt.setText(`${CFG.hud.readyTag||'TAP'} ×${count}`);
-          slot.tapTxt.setColor(P.ctaText).setY(by+bH/2).setAlpha(1);
-        } else {
-          slot.tapTxt.setText(`${rawCharge}/${maxCharge}`).setColor('#A8B0CC').setAlpha(0.70);
-          slot.tapTxt.setY(slot.sy+slot.sh*0.75);
-        }
-      }
-
-      slot.lbl.setColor(isLocked?'#333344':(isFreinOn?'#00FFFF':def.hexCol));
+      const ready=!isLocked&&count>0&&!isFreinOn;
+      const by=slot.sy+slot.sh-36;
+      tg.fillStyle(ready?hexToInt(def.hexCol):0x282837,1);
+      tg.fillRoundedRect(slot.sx+5,by,slot.sw-10,30,4);
+      slot.lockLbl.setVisible(false);
+      slot.tapTxt.setText((ready?'UTILISER ×':'STOCK  ')+count)
+        .setFontSize('14px').setStroke('#000',0).setColor(ready?'#090910':'#F5F5F0').setY(by+15).setAlpha(1);
+      slot.lbl.setColor(def.hexCol);
+      if(isFreinOn)slot.chargeTxt.setText('Frein actif');
     }
   }
 
@@ -1276,16 +1301,11 @@ class GameScene extends Phaser.Scene {
     const slot=this._dockSlots?.[key];
     if (!slot) return;
     const dur=(CFG.visual.readyPulseMs||1200)/2;
-    // Flash texte TAP !
-    const prevTxt=slot.tapTxt.text;
-    slot.tapTxt.setText('TAP !').setColor('#FFFFFF').setAlpha(1);
-    this.time.delayedCall(dur,()=>{
-      if (slot.tapTxt) { slot.tapTxt.setText(prevTxt||''); this._updateDockHUD(); }
-    });
+    this.tweens.add({targets:slot.tapGfx,alpha:0.55,duration:dur/3,yoyo:true,repeat:1});
   }
 
   _activateBonus(key) {
-    if (this.isGameOver||this.isAnimating) return;
+    if (this.isGameOver||this.isAnimating||this.isDragging||(key==='frein'&&this.freinActive)) return;
     SFX.init();
     const slot=this._dockSlots?.[key];
     const def=slot?.def;
@@ -1324,7 +1344,7 @@ class GameScene extends Phaser.Scene {
     this.freinActive=true;
     this.freinTimer=CFG.bonuses.active.freeze.durationMs||5000;
     SFX.frein(); vibrate([20,10,30]);
-    this.showBanner(`❄ ${CFG.bonuses.active.freeze.label||'FREIN'}\nPoussée −40 % (5s)`,P.shadowUi||'#00F0FF');
+    this.showBanner(`❄ ${CFG.bonuses.active.freeze.label||'FREIN'}\nMontée ralentie 5 s`,P.shadowUi||'#00F0FF');
     this.freinTimerText.setText('❄ FREIN 5.0s').setAlpha(1);
     this._updateDockHUD();
   }
@@ -1354,7 +1374,7 @@ class GameScene extends Phaser.Scene {
     this._locksHitForClean++;
     if (this._locksHitForClean>=thresh) {
       this._locksHitForClean=0;
-      this._grantBonus('clean','Verrous libérés',nx,ny);
+      this._grantBonus('clean','4 impacts',nx,ny);
     }
     this._updateDockHUD();
   }
@@ -2206,6 +2226,7 @@ class GameScene extends Phaser.Scene {
     const sec=IS_QA&&!this.firstSnapDone ? this.currentSector : getSector(this.score);
     if (sec.id!==this.currentSector.id){ this.currentSector=sec; this._drawSectorBadge(); }
     this.sectorText.setText(this.currentSector.code||'SEC-?');
+    this._updateDockHUD();
 
     if (this.combo>1){
       this.comboText.setText(`COMBO ×${this.combo}`);
