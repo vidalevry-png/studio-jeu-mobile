@@ -6353,3 +6353,27 @@ L'occultation réelle reste à vérifier sur téléphone.
 Patch ciblé : `SlamScene` sert A/B/C et `?mode=slam` / `?mode=v3` restent inchangés. Les liens A/B/C partagent la grille #37 par défaut (`?seed=` ou « Nouvelle grille » la change). La démo est jouée une fois par mode et par session, jamais en QA.
 Vérifié à la main, sans exécution : `qa=1` donne 0 cran = 30/30/110 (A/B/C) et +3 à droite = 30 partout ; démo C = 90 ; `qa=malus` +1 à droite = 60 en A et C.
 Restant, aucun test navigateur exécuté : 390×700 et 390×844, sélecteur, HUD, gestes, échéance pendant le glissé, bords, dépassement, fin, rejeu, console/404, FPS (`__SURGE_SCENE__` vaut `SlamSce
+
+
+---
+## Cycle #43 [DEV] (2026-12-23 21:38)
+✅ `index.html` mis à jour (`patch (20 bloc(s))`, syntaxe OK).
+
+*(Modèle GD exécuté : `gpt-6.3-astra` | effort=`high`)*
+*(Config JSON : OK (docs/game_config.json mis à jour))*
+*(Top modèles détectés : `gpt-6.3-astra, gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gpt-6.1-sol, gpt-6-sol, gpt-6-luna, gpt-6-astra`)*
+
+### Spec
+1. Patch ciblé `index.html`, `SlamScene` uniquement : `riseMs=90`, `hitMs=70`, `bounceMs=180`, `fallMs=70` ; conserver chrono, score, RNG, hooks, liens directs et V3.
+2. Interrompre la démo dès `pointerdown`, annuler ses callbacks et transmettre ce même pointeur au glissé réel sans consommer le geste.
+3. Faire suivre NEXT au doigt, crans à demi-cellule avec hystérésis de 0,08 cellule ; prévisualisation alignée sur le cran engagé, injection immédiate au lâcher.
+4. Pendant résolution, autoriser la préparation du NEXT suivant sans avancer le RNG ; conserver le décalage relâché, jamais le coup ; exclure la 30e arrivée.
+5. Centraliser lâcher et échéance dans une injection atomique par identifiant d’arrivée ; invalider pointeurs et callbacks obsolètes au changement d’état, à la pause et au rejeu.
+6. Trajectoires courtes, impact immédiat, vibration facultative 12 ms, ×2/×3/×4 au contact, slam incliné 350 ms non bloquant ; terminer l’impulsion avant la gravité.
+7. Fin : `REJOUER` même graine sans démo, `NOUVELLE GRILLE` distinct ; record local clé mode+graine, écart calculé avant sauvegarde, stockage indisponible non bloquant.
+8. Tester A/B/C `?qa=1&mode=ricochet&seed=42` et variantes aux deux formats, scores A/B 30/30 et C 110/30, échéance, reprise, rejeu, troncature, console/404 et régressions V3 ; rapport factuel.
+
+### Claude (patch (20 bloc(s)))
+**Temps mort principal :** les entrées étaient bloquées pendant la résolution. Le NEXT suivant se prépare maintenant pendant la cascade, et un RICOCHET sans relance passe de 510 à 410 ms.
+**Précipitation et geste perdu :** un lâcher pendant la résolution garde le décalage sans tirer. Un tap immobile commencé pendant la démo ou la cascade ne tire jamais, et la démo rend la main sans restart.
+**État :** patch non exécuté, aucun test lancé. Barème, RNG, réflexion, chrono de 3500 ms et réglages V3 sont inchangés.
