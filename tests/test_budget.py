@@ -445,3 +445,28 @@ class Pilot(unittest.TestCase):
         with self.assertRaises(Blocked):
             simulate_pilot(self.fresh("next"), 1000000, 2000, today)
         self.assertEqual(len(self.store.read()[1]["entries"]), 1)
+
+
+class PersistentPilot(unittest.TestCase):
+    setUp = Budget.setUp
+    writer = Budget.writer
+
+    def open_worker(self, name, protected):
+        from studio_budget import open_persistent_ledger
+        worker = self.writer(name)
+        worker.git("update-ref", "-d", "refs/surge/verified")
+        return open_persistent_ledger(worker.directory, self.anchor, protected=protected)
+
+    def test_pilot_survives_fresh_worker_without_sqlite(self):
+        from studio_pilot import simulate_pilot
+        first = self.open_worker("first", True)
+        result = simulate_pilot(first, 1000000, 2000, today)
+        second = self.open_worker("second", True)
+        self.assertEqual(totals(second.read()[1]["entries"], DAY), result["reserved"])
+        with self.assertRaises(Blocked):
+            simulate_pilot(second, 1000000, 2000, today)
+
+    def test_unprotected_or_unknown_remote(self):
+        for i, status in enumerate([False, None, "true"]):
+            with self.assertRaises(Blocked):
+                self.open_worker("worker" + str(i), status)

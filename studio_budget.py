@@ -228,3 +228,20 @@ def reserve_pair(store, run_id, quotes, clock=now_paris):
     require(all(type(q) is Quote for q in plan))
     require({q.provider for q in plan} == set(PROVIDERS))
     return reserve(store, run_id, plan, clock)
+
+
+def open_persistent_ledger(directory, opening_sha, *, protected):
+    """For fresh workers on a verified append-only remote, never a self-chosen tip.
+
+    The caller must independently verify branch protection and supply the
+    audited opening commit. No initialization of an empty balance here.
+    """
+    require(protected is True)
+    require(type(opening_sha) is str and re.fullmatch("[0-9a-f]{40}", opening_sha))
+    store = GitLedger(directory)
+    store.git("fetch", "--no-tags", "origin", REF)
+    if not store.git("for-each-ref", "--format=%(refname)", PIN):
+        store.git("update-ref", PIN, opening_sha, "0"*40)
+    require(store.git("merge-base", opening_sha, store.git("rev-parse", PIN)) == opening_sha)
+    store.read()
+    return store
