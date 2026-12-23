@@ -13,7 +13,7 @@
       "locked": false,
       "attempts": 1,
       "last_score": 8.1,
-      "last_critique": "Agrandir le crâne crème de 15 %, simplifier les dents et les fissures frontales, puis épaissir le contour extérieur des flammes pour préserver le rictus à 48 px."
+      "last_critique": "Agrandir le crâne crème de 15 %, simplifier les dents et les découpes des flammes, puis épaissir le contour extérieur pour préserver l'expression féroce à 48 px."
     },
     {
       "id": "tile_c2",
@@ -25,8 +25,8 @@
       "prompt": "Stylized cel-shaded street-pop comic game piece: a chunky dynamic zig-zag ELECTRIC LIGHTNING BOLT icon in vibrant electric blue (#2B7FFF) with bright cyan (#00E0FF) cel-shaded inner facet and crisp white specular slash, tiny sharp comic spark ticks hugging close to the bolt. Thick crisp black ink outline (#0D0D12), flat vibrant colors with hard 2-tone cel shading, centered compact silhouette ultra-readable at 48px.",
       "locked": false,
       "attempts": 2,
-      "last_score": 7.6,
-      "last_critique": "Élargir le corps du zigzag, accentuer la cassure centrale et remplacer les multiples facettes cyan par une ombre bleue franche et un unique slash blanc incisif."
+      "last_score": 7.5,
+      "last_critique": "Élargir le corps du zigzag de 25 %, casser davantage sa silhouette trop géométrique et ajouter une large lame spéculaire blanche avec une découpe électrique asymétrique."
     },
     {
       "id": "tile_c3",
@@ -38,8 +38,8 @@
       "prompt": "Stylized cel-shaded street-pop comic game piece: a plump edgy 5-pointed cartoon STAR in vivid solar lime-green (#B8FF2E) with an expressive cheeky smirking punk face (angled sharp eyebrows, mischievous wide grin with dark ink teeth lines). Thick crisp black ink outline (#0D0D12), darker olive-lime cel-shaded lower shadow facet, crisp white comic specular highlight on top-left point. Compact bold silhouette ultra-readable at 48px.",
       "locked": true,
       "attempts": 1,
-      "last_score": 9.2,
-      "last_critique": "Conserver cette excellente silhouette et son sourire insolent, en renforçant légèrement le contour inférieur noir et en supprimant les petites hachures superflues."
+      "last_score": 9.3,
+      "last_critique": "Conserver cette excellente silhouette narquoise comme référence du set, en épaississant légèrement les séparations des dents pour sécuriser la lecture à 48 px."
     },
     {
       "id": "tile_c4",
@@ -51,8 +51,8 @@
       "prompt": "Stylized cel-shaded street-pop comic game piece: a chunky rebellious street-graffiti 3-pointed CROWN with thick paint-drip base in vibrant plasma violet (#A855F7) and bright magenta-purple (#C026D3) inner shade, featuring a crisp stylized white cartoon EYE with dark purple pupil centered cleanly on the crown front. Thick crisp black ink outline (#0D0D12), flat vibrant colors with hard 2-tone cel shading and sharp white specular glint. Ultra-readable at 48px.",
       "locked": true,
       "attempts": 1,
-      "last_score": 8.6,
-      "last_critique": "Agrandir légèrement l'œil central, épaissir les coulures inférieures et réintroduire davantage de violet #A855F7 pour éviter une dominante trop proche du bonus magenta."
+      "last_score": 8.7,
+      "last_critique": "Renforcer les aplats violets face au magenta dominant, agrandir légèrement l'œil central et épaissir les trois coulures pour conserver leur caractère liquide à petite échelle."
     },
     {
       "id": "overlay_lock_intact",
@@ -65,7 +65,7 @@
       "locked": false,
       "attempts": 1,
       "last_score": 7.8,
-      "last_critique": "Simplifier les rivets et les facettes métalliques, agrandir les deux LED bleues avec une séparation noire nette et préserver un centre entièrement transparent sans masquer le visage de la pièce."
+      "last_critique": "Simplifier les rivets et les facettes métalliques, grossir le cadenas supérieur et séparer davantage les deux LED cyan avec une bordure noire franche sans réduire l'ouverture centrale."
     },
     {
       "id": "overlay_lock_fissured",
@@ -78,7 +78,7 @@
       "locked": false,
       "attempts": 2,
       "last_score": 7.6,
-      "last_critique": "Transformer les fines fissures lumineuses en deux véritables ruptures de métal béantes, conserver une seule LED orange surdimensionnée et rendre la silhouette cassée identifiable même en niveaux de gris."
+      "last_critique": "Rendre la rupture structurelle plus évidente avec deux véritables sections d'acier disjointes, élargir les brèches orange incandescent et conserver une seule grosse LED orange nettement isolée."
     },
     {
       "id": "overlay_freeze",
@@ -89,9 +89,9 @@
       "short_goal": "Coque de glace comic cel-shaded cyan #5CE1E6 translucide, silhouette très distincte du cadenas",
       "prompt": "Cel-shaded street-pop comic translucent ICE CRYSTAL SHELL OVERLAY ONLY. Jagged sharp cyan (#5CE1E6) comic frost spikes and icy crystalline corners framing a mostly translucent center so the tile underneath remains clearly visible. Crisp white angular reflection streaks and bold dark-teal ink outline (#0B2233). Must look unmistakably like frozen comic ice, completely different silhouette from a metal padlock.",
       "locked": false,
-      "attempts": 2,
-      "last_score": 7.2,
-      "last_critique": "Remplacer la multitude de petits cristaux par quatre grandes masses de glace cyan translucide aux arêtes asymétriques, avec des reflets blancs francs et un centre plus dégagé."
+      "attempts": 1,
+      "last_score": 7.7,
+      "last_critique": "Remplacer la multitude de petits éclats par six grandes masses de glace irrégulières et translucides, avec des ombres cyan franches et un contour noir plus soutenu autour du centre ajouré."
     },
     {
       "id": "node_panic",
@@ -102,9 +102,9 @@
       "short_goal": "PANIC NODE : étoile supernova bombe or liquide #FFD600 explosive cel-shaded",
       "prompt": "Stylized cel-shaded street-pop comic rare power tile: an explosive golden 8-point SUPERNOVA STARBURST core in vivid liquid gold (#FFD600) with warm orange-red inner comic shade, blazing hot white center diamond and fierce comic excitement energy. Thick crisp black ink outline (#0D0D12), high contrast so it instantly screams emergency savior bomb at 48px.",
       "locked": false,
-      "attempts": 2,
-      "last_score": 6.5,
-      "last_critique": "Refondre la supernova autour d'un noyau facial deux fois plus imposant, de six projections d'or liquide épaisses et d'un contour noir massif pour éviter la confusion avec le badge ×2."
+      "attempts": 1,
+      "last_score": 7.2,
+      "last_critique": "Supprimer la moitié des pointes et projections secondaires, agrandir le visage paniqué et introduire de grosses coulures d'or liquide pour éviter la confusion avec une simple étoile explosive."
     },
     {
       "id": "node_overcharge",
@@ -116,8 +116,8 @@
       "prompt": "Cel-shaded street-pop comic square HAZARD WARNING FRAME OVERLAY ONLY. Wide fully transparent open center reserved for a bold countdown number drawn by code. Chunky red (#FF1744) and yellow (#FFD600) diagonal caution-stripe border hugging the outer edge with small red warning lamps at the corners and thick black ink outline (#0D0D12), high tension arcade look.",
       "locked": false,
       "attempts": 1,
-      "last_score": 8.0,
-      "last_critique": "Réduire le nombre de diagonales hazard, épaissir les bandes rouges et jaunes et simplifier les quatre gyrophares afin de réserver une ouverture centrale parfaitement lisible au compteur."
+      "last_score": 8.1,
+      "last_critique": "Élargir les bandes diagonales rouge et jaune, simplifier les quatre mécanismes d'angle et garantir une fenêtre centrale entièrement transparente assez grande pour un compteur gras de 5 à 0."
     },
     {
       "id": "bonus_double",
@@ -129,8 +129,8 @@
       "prompt": "Stylized cel-shaded street-pop comic sticker game token: chunky starburst shield badge in bright cream-white and vivid gold (#FFD600) bevel with subtle halftone dot accent, featuring giant ultra-bold slightly tilted black-outlined 'x2' text centered cleanly inside. Thick crisp black ink outer contour (#0D0D12), instantly readable at 48px.",
       "locked": true,
       "attempts": 1,
-      "last_score": 8.8,
-      "last_critique": "Conserver le lettrage blanc incliné et son excellente hiérarchie, mais épaissir légèrement le signe × et simplifier la trame intérieure pour stabiliser la lecture à 48 px."
+      "last_score": 8.9,
+      "last_critique": "Conserver la composition explosive très lisible, mais agrandir légèrement le signe × et réduire la trame des pointes pour renforcer encore le contraste blanc, or et noir à 48 px."
     },
     {
       "id": "bonus_volt",
@@ -142,8 +142,8 @@
       "prompt": "Stylized cel-shaded street-pop comic sticker game token: electric cyan (#00F0FF) chunky hexagonal/round power badge with darker teal comic shade, featuring a huge sharp white lightning bolt bursting slightly across the center inside a thick black ink contour (#0D0D12). High-voltage energy vibe, ultra-readable at 48px.",
       "locked": false,
       "attempts": 2,
-      "last_score": 7.3,
-      "last_critique": "Augmenter la hauteur de la batterie cyan, supprimer les petites vis et faire déborder un éclair blanc plus massif pour obtenir une silhouette énergique distincte de tile_c2."
+      "last_score": 7.4,
+      "last_critique": "Augmenter la hauteur de la batterie de 25 %, simplifier ses embouts métalliques et faire déborder un éclair blanc massif sur la coque cyan pour obtenir une silhouette moins mécanique et plus nerveuse."
     },
     {
       "id": "bonus_shock",
@@ -154,9 +154,9 @@
       "short_goal": "Tuile auto-bonus Onde de choc magenta #FF2DAA explosive comic",
       "prompt": "Stylized cel-shaded street-pop comic sticker game token: hot magenta (#FF2DAA) jagged explosive comic burst badge with deep plum hard cel-shadow and crisp white shockwave rings/arrows pointing left and right across the center. Thick crisp black ink outline (#0D0D12), clearly evokes a horizontal row blast at 48px.",
       "locked": false,
-      "attempts": 2,
+      "attempts": 1,
       "last_score": 6.8,
-      "last_critique": "Abandonner les anneaux concentriques trop proches d'un réticule de visée au profit d'une onde magenta épaisse, de deux arcs blancs brisés et de projections radiales asymétriques."
+      "last_critique": "Abandonner la double flèche horizontale qui évoque un redimensionnement, remplacer les anneaux fins par deux grandes ondes concentriques brisées et privilégier un impact central magenta massif bordé d'encre noire."
     },
     {
       "id": "icon_purge",
@@ -168,8 +168,8 @@
       "prompt": "Bold street-pop cel-shaded comic UI sticker icon: a fierce stylized flaming skull head in coral-pink (#FF3B5C) and bright orange-red flames with thick black ink outline (#0D0D12) and crisp white specular slash, clean compact silhouette ultra-readable at 40px on a dock card.",
       "locked": false,
       "attempts": 2,
-      "last_score": 7.8,
-      "last_critique": "Agrandir la mâchoire ouverte, réduire les détails dentaires et fusionner les flammes secondaires en deux grandes traînées corail #FF3B5C pour mieux différencier PURGE du crâne C1."
+      "last_score": 8.2,
+      "last_critique": "Grossir la mâchoire ouverte et les orbites, simplifier les dents et accentuer les flammes rose-corail projetées vers la droite pour distinguer immédiatement PURGE du crâne C1."
     },
     {
       "id": "icon_freeze_brake",
@@ -181,8 +181,8 @@
       "prompt": "Bold street-pop cel-shaded comic UI sticker icon: a chunky FROZEN STOPWATCH / TIMER covered with sharp cyan ice shards (#00E0FF) and showing a crisp white PAUSE symbol (two thick vertical bars) inside the dial. Thick black ink outline (#0D0D12), hard 2-tone cel shading, unmistakable 'slow down time / brake' silhouette at 40px. NO horseshoe magnet.",
       "locked": true,
       "attempts": 1,
-      "last_score": 8.5,
-      "last_critique": "Conserver le chronomètre immédiatement identifiable et ses deux barres de pause, mais réduire de moitié les éclats de glace périphériques et épaissir l'encrage du cadran."
+      "last_score": 8.6,
+      "last_critique": "Conserver le chronomètre et le symbole pause parfaitement pertinents, mais alléger les engrenages périphériques et regrouper le givre en trois grands éclats cyan pour gagner en lisibilité."
     },
     {
       "id": "icon_clean",
@@ -195,7 +195,7 @@
       "locked": false,
       "attempts": 1,
       "last_score": 7.7,
-      "last_critique": "Élargir la bombe de peinture lime de 20 %, grossir la buse et remplacer le petit nuage blanc par un jet de peinture graffiti dynamique accompagné de deux grosses gouttes."
+      "last_critique": "Élargir le corps de la bombe de peinture, agrandir la buse et transformer le petit nuage blanc en un jet graffiti lime plus énergique avec deux grosses gouttes clairement détachées."
     },
     {
       "id": "bg_arena",
@@ -206,9 +206,9 @@
       "short_goal": "Fond arcade acier riveté avec tags/coulures graffiti uniquement sur les bords, centre sombre calme",
       "prompt": "Vertical 9:16 street-pop cel-shaded arcade mobile game background. Far outer edges feature a dark weathered riveted brushed-steel frame accented with tasteful pink, lime and cyan graffiti paint drips, taped sticker scraps and yellow/black caution stripe accents ONLY along the very outer borders. The vast inner vertical arena area is calm, dark slate-indigo (#101522 to #171F33) with extremely faint low-contrast halftone dot texture so bright thick-outlined comic tiles pop effortlessly. Zero bright glow in center, zero readable text, zero HUD panels, zero game pieces.",
       "locked": false,
-      "attempts": 2,
-      "last_score": 7.1,
-      "last_critique": "Renforcer la présence des plaques d'acier et des tags graffiti sur les bordures latérales, harmoniser les bandes hazard et conserver un centre ardoise sombre à trame presque imperceptible."
+      "attempts": 1,
+      "last_score": 7.4,
+      "last_critique": "Renforcer légèrement les plaques d'acier rivetées et les tags asymétriques sur les bordures, réduire la répétition des bandes hazard et préserver intégralement le centre ardoise sombre et calme."
     }
   ]
 }
