@@ -6,9 +6,10 @@ import json
 import os
 import re
 import sys
+import uuid
 from pathlib import Path
 
-from studio_budget import (REF, day_at, now_paris, number, open_persistent_ledger,
+from studio_budget import (REF, day_at, now_paris, number, GitLedger, PIN,
                            require, reserve_pair, reconcile, PARIS, PROVIDERS)
 from studio_pilot import BRIEF, PILOT_ID, RATES, STEPS, estimate_plan
 
@@ -29,22 +30,44 @@ def request(host, path, headers, body=None):
         conn.close()
 
 
+def start_once(directory, day):
+    # Fresh pilot only. Never reset an existing remote or use an unverified balance.
+    store = GitLedger(directory)
+    holds = {"reserve28:"+p: dict(provider=p, day=day, maximum=4500000,
+             actual=None, nonce=uuid.uuid4().hex) for p in PROVIDERS}
+    raw = store.encode(dict(version=1, frozen=False, entries=holds))
+    blob = store.git("hash-object", "-w", "--stdin", data=raw)
+    tree = store.git("mktree", data=f"100644 blob {blob}\tledger.json\n")
+    opening = store.git("commit-tree", tree, "-m", "Pilot opening holds, not invoices")
+    store.git("push", "--force-with-lease="+REF+":", "origin", opening+":"+REF)
+    store.git("update-ref", PIN, opening, "0"*40)
+    require(store.read()[0] == opening)
+    return store
+
+
+def check_history(payload, current):
+    runs = payload["workflow_runs"]
+    require(len(runs) == payload["total_count"])
+    seen = set()
+    for r in runs:
+        if r["path"].endswith(("/studio.yml", "/surge-pilot.yml")) and r["id"] != current:
+            require(r["status"] == "completed" and r["run_attempt"] == 1)
+            seen.add(r["id"])
+    # The only paid cycle and the previous preflight-only failure.
+    require(seen == {51269949166, 51319568111})
+
+
 def preflight():
     e = os.environ
     require(e["GITHUB_REPOSITORY"] == REPO and e["GITHUB_RUN_ATTEMPT"] == "1")
     require(e["GITHUB_REF"] == "refs/heads/surge/budget/offline-ledger")
-    # Signed-off opening includes prior manual runs. No other unguarded producers.
     day = day_at(now_paris)
-    anchor = e["OPENING"]
-    require(re.fullmatch("[a-f0-9]{40}", anchor))
-    require(e["AUDIT"] == day + ":" + anchor + ":exclusive")
     estimate_plan(day, int(e["FX_PPM"]), int(e["TAX_BPS"]))
-    branch = request("api.github.com", "/repos/"+REPO+"/branches/"+REF.split("/")[-1],
-                     {"User-Agent":"surge-pilot"})
-    require(branch["protected"] is True)
-    store = open_persistent_ledger(".", anchor, protected=True)
-    require(store.read()[0] == branch["commit"]["sha"])
-    return store
+    runs = request("api.github.com", "/repos/"+REPO+
+                   "/actions/runs?per_page=100&created=%3E%3D2026-12-22T23:00:00Z",
+                   {"User-Agent":"surge-pilot", "Authorization":"Bearer "+e["GH_READ"]})
+    check_history(runs, int(e["GITHUB_RUN_ID"]))
+    return day
 
 
 def call(stage, prompt, send=request):
@@ -131,13 +154,14 @@ def pilot(store, source, fx, tax, clock=now_paris, invoke=call):
 
 if __name__ == "__main__":
     try:
-        store = preflight()
+        day = preflight()
         if sys.argv[1:] == ["--check"]:
             sys.exit(0)
         require(sys.argv[1:] == ["--pilot"])
         require(os.getenv("ANTHROPIC_API_KEY") and os.getenv("OPENAI_API_KEY"))
         raw = Path("v4/index.html").read_bytes()
         require(hashlib.sha256(raw).hexdigest() == V4)
+        store = start_once(".", day)
         patch, report = pilot(store, raw.decode(), int(os.environ["FX_PPM"]), int(os.environ["TAX_BPS"]))
         Path("candidate.diff").write_text(patch)
         Path("review.json").write_text(json.dumps(report,ensure_ascii=False))

@@ -27,8 +27,8 @@ class PilotContract(unittest.TestCase):
             live.pilot(*args)
         self.assertEqual(requests, ["design","patch","review"])
 
-    def test_no_opening_no_network(self):
-        with patch.dict(os.environ, dict(GITHUB_REPOSITORY=live.REPO, GITHUB_RUN_ATTEMPT="1",
+    def test_rerun_no_network(self):
+        with patch.dict(os.environ, dict(GITHUB_REPOSITORY=live.REPO, GITHUB_RUN_ATTEMPT="2",
                 GITHUB_REF="refs/heads/surge/budget/offline-ledger", OPENING=""), clear=True):
             with patch.object(live, "request") as send, self.assertRaises(Blocked):
                 live.preflight()
@@ -51,3 +51,24 @@ class PilotContract(unittest.TestCase):
         with patch.dict(os.environ,dict(OPENAI_API_KEY="fixture",ANTHROPIC_API_KEY="fixture"),clear=True):
             for stage in ["design","patch","review"]:
                 self.assertEqual(live.call(stage,"test",send), ("OK",42,2))
+
+    def test_only_known_history(self):
+        rows = [dict(id=i, status="completed", run_attempt=1, path=".github/workflows/"+path)
+                for i,path in [(51269949166,"studio.yml"),(51319568111,"surge-pilot.yml")]]
+        live.check_history(dict(total_count=2, workflow_runs=rows), 9)
+        rows[0]["run_attempt"] = 2
+        with self.assertRaises(Blocked):
+            live.check_history(dict(total_count=2, workflow_runs=rows), 9)
+
+    def test_bootstrap_exactly_once(self):
+        import subprocess
+        remote = self.root / "pilot.git"
+        self.store.git("init","--bare",str(remote))
+        self.store.git("remote","set-url","origin",str(remote))
+        self.store.git("update-ref","-d",live.PIN)
+        store = live.start_once(self.store.directory, fixture.DAY)
+        head, state = store.read()
+        self.assertEqual(totals(state["entries"],fixture.DAY),dict(claude=4500000,openai=4500000))
+        with self.assertRaises(subprocess.CalledProcessError):
+            live.start_once(self.store.directory, fixture.DAY)
+        self.assertEqual(store.read()[0],head)
