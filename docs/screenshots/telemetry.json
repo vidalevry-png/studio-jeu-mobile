@@ -1,6 +1,6 @@
 {
   "capture_ok": true,
-  "fps_estimate": 37,
+  "fps_estimate": 30,
   "canvas": {
     "width": 390,
     "height": 844,
@@ -17,6 +17,6 @@
   "malus_scene": "GameScene",
   "has_surge_config": true,
   "surge_config_version": "v3.0-streetpop",
-  "render_mode": "procedural",
+  "render_mode": "sprites",
   "error_count": 0
 }

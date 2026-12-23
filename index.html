@@ -6,6 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>SURGE 29 • Arcade Tactile</title>
+<link rel="icon" href="data:,">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -65,10 +66,6 @@
 <script id="surge-config">
 window.SURGE_CONFIG = {
   "version": "v3.0-streetpop",
-  "game": {
-    "columns": 6,
-    "rows": 8
-  },
   "palette": {
     "bg": "#101522",
     "panel": "#171F33",
@@ -102,7 +99,7 @@ window.SURGE_CONFIG = {
     "hudFontPx": 26,
     "hudSubFontPx": 13,
     "zeroGlow": true,
-    "useExternalSprites": false
+    "useExternalSprites": true
   },
   "hud": {
     "title": "SURGE",
@@ -117,7 +114,6 @@ window.SURGE_CONFIG = {
         "chargeType": "combo",
         "threshold": 3,
         "maxStacks": 3,
-        "pointsPerTile": 80,
         "label": "PURGE",
         "sub": "COMBO"
       },
@@ -135,7 +131,6 @@ window.SURGE_CONFIG = {
         "threshold": 4,
         "unlockSector": 2,
         "maxStacks": 2,
-        "pointsPerNotch": 50,
         "pauseMs": 1000,
         "label": "CLEAN",
         "sub": "CRANS"
@@ -144,7 +139,6 @@ window.SURGE_CONFIG = {
     "auto": {
       "doubleScoreMs": 6000,
       "voltMs": 5000,
-      "voltSurgeGain": 35,
       "shockLineClear": 1,
       "spawnChanceBase": 0.06,
       "spawnChanceMax": 0.14,
@@ -724,22 +718,22 @@ function bakeCaps(){
     cap('cap_frein',colors4.frein,ctx=>{ctx.fillRect(-11,-12,8,24);ctx.fillRect(3,-12,8,24);});
     cap('cap_clean',colors4.clean,ctx=>star(ctx,4,18,6));
 }
+const SPRITES=['tile_c1','tile_c2','tile_c3','tile_c4','overlay_lock_intact','overlay_lock_fissured',
+  'overlay_freeze','node_panic','node_overcharge','bonus_double','bonus_volt','bonus_shock',
+  'icon_purge','icon_freeze_brake','icon_clean','bg_arena'];
 class BootScene extends Phaser.Scene{
  constructor(){super({key:'BootScene'});}
  preload(){
-  const useExternalSprites=Boolean(CFG.visual?.useExternalSprites===true);
-  window.__SURGE_RENDER_MODE__=useExternalSprites?'sprites':'procedural';
-  if(!useExternalSprites||this.registry.get('spritesTried'))return;
+  if(CFG.visual?.useExternalSprites!==true||this.registry.get('spritesTried'))return;
   this.registry.set('spritesTried',true);
   this.load.on('loaderror',()=>{}); // sprite absent : repli procédural
   this.load.setPath('assets/sprites/');
-  for(const k of ['tile_c1','tile_c2','tile_c3','tile_c4','overlay_lock_intact','overlay_lock_fissured',
-    'overlay_freeze','node_panic','node_overcharge','bonus_double','bonus_volt','bonus_shock',
-    'icon_purge','icon_freeze_brake','icon_clean'])this.load.image(k,k+'.png');
-  this.load.image('bg_arena','bg_arena.jpg');
+  for(const k of SPRITES)this.load.image(k,k+(k==='bg_arena'?'.jpg':'.png'));
  }
  create(){
   window.__SURGE_SCENE__='BootScene';
+  // 'sprites' uniquement si les 16 textures sont réellement disponibles
+  window.__SURGE_RENDER_MODE__=SPRITES.every(k=>this.textures.exists(k))?'sprites':'procedural';
   if(IS_QA&&!_qaSceneStarted){_qaSceneStarted=true;this.scene.start('GameScene');return;}
   backdrop(this);
   bakeCaps.call(this);
@@ -1352,9 +1346,9 @@ class GameScene extends Phaser.Scene {
     help.on('pointerdown',()=>this._bonusHelp());
 
     slotDefs.forEach((def,i)=>{
-      const sx=this.gridX+i*(slotW+margin);
+      const sx=this.gridX+i*(slotW+margin)+1; // marge pour l'inclinaison et l'ombre
       const sy=dockY;
-      const sw=slotW, sh=dockCardH;
+      const sw=slotW-4, sh=dockCardH;
 
       // Carte de bonus
       const slotBgGfx=this.add.graphics().setDepth(13);
@@ -1370,7 +1364,7 @@ class GameScene extends Phaser.Scene {
       });
       // Ligne titre : icône + label, proportionnels à la carte
       const iconKey={purge:'icon_purge',frein:'icon_freeze_brake',clean:'icon_clean'}[def.key];
-      const iconSize=Math.round(sh*0.25), rowY=sy+Math.round(sh*0.20);
+      const iconSize=Math.round(sh*0.32), rowY=sy+Math.round(sh*0.21);
       def.icon=this.add.image(sx+8+iconSize/2,rowY,this.textures.exists(iconKey)?iconKey:'cap_'+def.key)
         .setDisplaySize(iconSize,iconSize).setDepth(15);
       const lbl=this.add.text(sx+14+iconSize,rowY,def.label,{
@@ -1412,20 +1406,25 @@ class GameScene extends Phaser.Scene {
       this._dockSlots[def.key]={
         def, lbl, gaugeFillGfx, chargeTxt, tapGfx, tapTxt, lockLbl,
         gaugeX, gaugeY, gaugeW, gaugeH, sx, sy, sw, sh,
+        cy:sy+sh/2,
         _firstStackDone: false
       };
+      // Sticker incliné : visuels pivotés ensemble, zones tactiles droites
+      const px=sx+sw/2, py=sy+sh/2;
+      const parts=[slotBgGfx,tapGfx,gaugeBgGfx,gaugeFillGfx,def.icon,lbl,chargeTxt,tapTxt,lockLbl];
+      for(const o of parts){o.x-=px;o.y-=py;o.setResolution?.(2);}
+      this.add.container(px,py,parts).setAngle([-2,1.5,-1.5][i]).setDepth(13);
     });
 
     this._updateDockHUD();
   }
 
   _drawDockCard(g,x,y,w,h,shadowCol) {
-    // Corps translucide
-    g.fillStyle(0x1A2646,0.55).fillRoundedRect(x,y,w,h,13);
-    // Bordure interne lumineuse
-    g.lineStyle(1,0x3D527A,0.75).strokeRoundedRect(x,y,w,h,13);
-    // Bordure externe très fine
-    g.lineStyle(1,0x1A2540,0.50).strokeRoundedRect(x-1,y-1,w+2,h+2,14);
+    // Sticker : ombre dure, contour encre, liseré découpé, fond sombre
+    g.fillStyle(0x0D0D12,1).fillRoundedRect(x+3,y+4,w,h,13);
+    g.fillRoundedRect(x,y,w,h,13);
+    g.fillStyle(paper,1).fillRoundedRect(x+2.5,y+2.5,w-5,h-5,11);
+    g.fillStyle(PAL.GRID_BG,1).fillRoundedRect(x+5,y+5,w-10,h-10,8);
   }
 
   _bonusHelp(selected='purge'){
@@ -1502,19 +1501,18 @@ class GameScene extends Phaser.Scene {
 
       const tg=slot.tapGfx; tg.clear();
       const ready=!isLocked&&count>0&&!isFreinOn;
-      const col=hexToInt(def.hexCol), bh=Math.round(slot.sh*0.30);
-      const by=slot.sy+slot.sh-bh-6;
-      tg.setDepth(13.5); // au-dessus de la carte, sous jauge et textes
+      const col=hexToInt(def.hexCol), bh=Math.round(slot.sh*0.28);
+      const by=slot.sy+slot.sh-bh-9;
       if(ready){
-        tg.fillStyle(col,0.30).fillRoundedRect(slot.sx,slot.sy,slot.sw,slot.sh,13);
-        tg.lineStyle(2.5,col,1).strokeRoundedRect(slot.sx,slot.sy,slot.sw,slot.sh,13);
+        tg.fillStyle(col,0.22).fillRoundedRect(slot.sx+5,slot.sy+5,slot.sw-10,slot.sh-10,8);
+        tg.lineStyle(3,col,1).strokeRoundedRect(slot.sx+4,slot.sy+4,slot.sw-8,slot.sh-8,10);
       }
-      tg.fillStyle(ready?col:0x2a3959,ready?1:0.7);
-      tg.fillRoundedRect(slot.sx+6,by,slot.sw-12,bh,9);
-      def.icon.setAlpha(ready||isFreinOn?1:0.6);
+      tg.fillStyle(ready?col:0x2a3959,1).fillRoundedRect(slot.sx+9,by,slot.sw-18,bh,7);
+      tg.lineStyle(2,0x0D0D12,1).strokeRoundedRect(slot.sx+9,by,slot.sw-18,bh,7);
+      def.icon.setAlpha(ready||isFreinOn?1:0.75);
       slot.lockLbl.setVisible(false);
-      slot.tapTxt.setText((ready?(CFG.hud.readyTag||'TAP')+' · ':'STOCK ')+count+'/'+def.maxStacks)
-        .setFontSize(ready?'16px':'13px').setStroke('#000',0).setColor(ready?'#090910':'#F5F5F0').setY(by+bh/2).setAlpha(1);
+      slot.tapTxt.setText(ready?(CFG.hud.readyTag||'TAP')+' ×'+count:'STOCK '+count+'/'+def.maxStacks)
+        .setFontSize(ready?'16px':'13px').setStroke('#000',0).setColor(ready?'#090910':'#F5F5F0').setY(by+bh/2-slot.cy).setAlpha(1);
       slot.lbl.setColor(def.hexCol);
       if(isFreinOn)slot.chargeTxt.setText('Frein actif');
     }
@@ -2170,21 +2168,7 @@ class GameScene extends Phaser.Scene {
     if (this.score>this.bestScore){this.bestScore=this.score;saveData.setItem('surge_best',String(this.bestScore));}
 
     // Changement de secteur
-    const newSector=getSector(this.score);
-    if (newSector.id!==this.currentSector.id) {
-      this.currentSector=newSector;
-      this.sectorText.setText(newSector.code||newSector.banner||'SEC-?');
-      this._drawSectorBadge();
-      SFX.sectorChange();
-      this.cameras.main.shake(180,0.012);
-      this._showSectorBanner(`⚡ ${newSector.banner||newSector.code}`,'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'));
-      this.pushElapsed=Math.max(0,this.pushElapsed-(newSector.pushIntervalBaseMs||4000)*(CFG.breathing.sectorChangeResetRatio||0.6));
-      if (this.activeColorCount===3&&this.score>=(CFG.game.color4UnlockScore||1500)) this.activeColorCount=4;
-      // Timers malus secteur
-      if (newSector.rushIntervalMs>0) this.rushIntervalTimer=newSector.rushIntervalMs;
-      if (newSector.reshuffleIntervalMs>0) this.reshuffleIntervalTimer=newSector.reshuffleIntervalMs;
-      if (newSector.waveIntervalMs>0) this.waveIntervalTimer=newSector.waveIntervalMs;
-    }
+    this._syncSector();
 
     if (isLoop&&toActuallyRemove.size>=(CFG.breathing.minVortexNodes||5))
       this.pushElapsed=Math.max(0,this.pushElapsed-(this.currentSector.pushIntervalBaseMs||4000)*(CFG.breathing.pushResetRatio||0.45));
@@ -2744,12 +2728,27 @@ class GameScene extends Phaser.Scene {
     this.tweens.add({targets:t,y:y-46,alpha:0,duration:620,ease:'Cubic.easeOut',onComplete:()=>t.destroy()});
   }
 
+  // Unique point d'entrée des changements de secteur (chaîne, PURGE, CLEAN, QA)
+  _syncSector() {
+    const sec=getSector(this.score);
+    if (sec.id===this.currentSector.id) return;
+    this.currentSector=sec;
+    this.sectorText.setText(sec.code||sec.banner||'SEC-?');
+    this._drawSectorBadge();
+    SFX.sectorChange();
+    this.cameras.main.shake(180,0.012);
+    this._showSectorBanner(`⚡ ${sec.banner||sec.code}`,'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'));
+    this.pushElapsed=Math.max(0,this.pushElapsed-(sec.pushIntervalBaseMs||4000)*(CFG.breathing.sectorChangeResetRatio||0.6));
+    // Timers malus armés dès l'entrée dans le secteur
+    if (sec.rushIntervalMs>0) this.rushIntervalTimer=sec.rushIntervalMs;
+    if (sec.reshuffleIntervalMs>0) this.reshuffleIntervalTimer=sec.reshuffleIntervalMs;
+    if (sec.waveIntervalMs>0) this.waveIntervalTimer=sec.waveIntervalMs;
+  }
+
   updateHUD() {
     if(!IS_QA)this.activeColorCount=this.score>=(CFG.game.color4UnlockScore||1500)?4:3;
     this.bestText.setText(`BEST ${this.bestScore}`);
-    // QA fixtures may intentionally use a boundary score.
-    const sec=IS_QA&&!this.firstSnapDone ? this.currentSector : getSector(this.score);
-    if (sec.id!==this.currentSector.id){ this.currentSector=sec; this._drawSectorBadge(); }
+    this._syncSector();
     this.sectorText.setText(this.currentSector.code||'SEC-?');
     this._updateDockHUD();
 
@@ -3061,9 +3060,9 @@ class GameScene extends Phaser.Scene {
       put(tile,0.24,0.40); // rappel de la couleur gelée
     } else if (node.isLocked) {
       const cracked=node.lockedCrans<=(CFG.locks.crackedAtCrans||1);
-      if (cracked) overlay('overlay_lock_fissured','cap_lock_cracked');
-      else overlay('overlay_lock_intact','cap_lock');
-      put(cracked?'crans_1':'crans_2');
+      const led=cracked?'overlay_lock_fissured':'overlay_lock_intact';
+      if (has(led)) { put(tile,0,1,0xC4CCE0); put(led); } // les LED du sprite indiquent les crans
+      else { put(cracked?'cap_lock_cracked':'cap_lock'); put(cracked?'crans_1':'crans_2'); }
     } else {
       put(tile);
       if (node.isOvercharge) {

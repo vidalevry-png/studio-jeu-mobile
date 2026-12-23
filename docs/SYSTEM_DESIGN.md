@@ -1,21 +1,21 @@
 # SURGE — System Design & Économie (Modèle : gpt-6.3-astra)
 
-# SURGE — Street-Pop / Cel-Shading — Cycle 33
-Grille 6×8, huit directions, progression et économie conservées.
-Secteur unique HUD/gameplay : seuil inférieur inclus, seuil supérieur exclu.
-SEC-01 | 0–799 : trois couleurs, poussée 5,6→4,8 s, aucun malus.
-SEC-02 | 800–1999 : quatre couleurs, verrous 14 %, surcharge 10 %, CLEAN disponible.
+# SURGE — Street-Pop / Cel-Shading — Cycle 33, Lot 1/2
+Grille 6×8, huit directions, poussée par le bas ; économie inchangée.
+Secteur unique HUD/gameplay/QA : minScore inclus, maxScore exclu.
+SEC-01 | 0–799 : 3 couleurs, poussée 5,6→4,8 s, aucun malus.
+SEC-02 | 800–1999 : 4 couleurs, verrous 14 %, surcharge 10 %, CLEAN disponible.
 SEC-03 | 2000–3499 : Surtension toutes les 22 s, poussée 4,3→3,7 s.
 SEC-04 | 3500–4999 : Surtension 18 s, Tassement 26 s, Gel 10 %.
 SEC-05+ | ≥5000 : Surtension 15 s, Tassement 26 s, Gel 14 %, double poussée 17 s.
-Verrou intact : 2 crans bleus → fissuré : 1 cran orange → libéré : aucun.
+Verrou intact : 2 LED bleues → fissuré : 1 LED orange → libéré : aucune.
 Boucle valide → Vortex → progression des jauges concernées → respiration.
 PURGE : 3 combos → 1 utilisation ; stock 3 ; couleur dominante effacée, +80 points/tuile.
 FREIN : 2 Vortex → 1 utilisation ; stock 3 ; vitesse de poussée −40 % pendant 5 s.
 CLEAN : 4 crans détruits → 1 utilisation ; stock 2 ; disponible dès SEC-02.
 CLEAN : nettoyage existant + retrait simultané de 1 cran par verrou ; +50 points/cran ; pause 1 s.
 Chaque jauge remplie ajoute 1 utilisation sans activation automatique.
-Dock : STOCK 0/3, 0/3, 0/2 ; disponibilité TAP · 1/3 ou TAP · 1/2.
+Dock : STOCK 0/3, 0/3, 0/2 ; disponibilité TAP ×N.
 Première disponibilité : explication non bloquante pendant 2,2 s.
 Gestes facultatifs : +1 utilisation, délai 10 s, stock plafonné ; Panic conserve FREIN.
 Auto-bonus : un seul simultanément ; apparition par secteur 0/6/8/10/14 %.
@@ -29,8 +29,9 @@ Tassement : alerte 800 ms avant gravité supplémentaire ; Gel : sélection bloq
 Double poussée : deux montées espacées de 650 ms.
 Malus : bandeau contrasté, effet explicite et compteur réel.
 ZONE DANGER permanente ; barre inférieure ↑ POUSSÉE.
-QA : 1500 = SEC-02 ; 2000 = SEC-03 ; 3800 = SEC-04.
-DA, keycaps, titre hors libellé dev, profil court et VFX inchangés.
+Sprites externes activés : crâne, éclair, étoile, couronne-œil ; arène rivetée, plateau sombre.
+Dock stickers : PURGE crâne flamme, FREIN chrono givré, CLEAN bombe de peinture.
 Gravité quadratique, squash, Vortex 320 ms et reprise −3 lignes conservés.
-Sprites externes désactivés ; cible zéro erreur console, zéro 404.
-Validation runtime du cycle 33 non encore certifiée.
+QA : 1500/1999 = SEC-02 ; 2000 = SEC-03 ; 3800 = SEC-04.
+Cibles : 390×700 et 390×844 sans troncature, zéro erreur console et zéro 404.
+Validation runtime du rendu sprites non encore certifiée.

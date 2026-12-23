@@ -5700,3 +5700,25 @@ Dessins morts supprimés. Les dénominateurs du dock lisaient déjà `CFG.bonuse
 1. CLEAN retire 1 cran par verrou (+`pointsPerNotch`) sans recharger sa jauge ; un verrou libéré devient une tuile jouable. SURTENSION : ×1,75 après clamp, plancher 1 600 ms, FREIN inchangé.
 2. `getSector()` était déjà en `>=` / `<` : seul `?qa=1` forçait le secteur, il le déduit maintenant du score. `29 / ARCADE` est retiré du titre et de l'Atelier (ancien n° de cycle), et le dock affiche les plafonds.
 3. 9 blocs, non testés en jeu. À surveiller : une SURTENSION qui démarre avec une barre déjà avancée peut déclencher une poussée immédiate.
+
+
+---
+## Cycle #34 [DEV] (2026-12-23 16:01)
+✅ `index.html` mis à jour (`patch (10 bloc(s))`, syntaxe OK).
+
+*(Modèle GD exécuté : `gpt-6.3-astra` | effort=`high`)*
+*(Config JSON : OK (docs/game_config.json mis à jour))*
+*(Top modèles détectés : `gpt-6.3-astra, gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gpt-6.1-sol, gpt-6-sol, gpt-6-luna, gpt-6-astra`)*
+
+### Spec
+- `BootScene.preload()` : charger les 16 assets depuis `assets/sprites/`, vérifier les textures et exposer `window.__SURGE_RENDER_MODE__='sprites'` uniquement après succès ; zéro 404.
+- Afficher `bg_arena.jpg` derrière le plateau sombre ; remplacer les formes procédurales par les sprites Street-Pop correspondants.
+- Dock : stickers légèrement inclinés, contour `#0D0D12`, ombre dure compacte, `icon_purge`, `icon_freeze_brake`, `icon_clean`, STOCK/TAP ×N sans troncature aux deux formats.
+- Superposer `overlay_lock_intact` (2 LED bleues) ou `overlay_lock_fissured` (1 LED orange), pièce visible dessous ; supprimer les cadenas procéduraux en mode sprites.
+- `triggerCleanAll()` : retirer exactement 1 cran par verrou, synchroniser les overlays et attribuer les +50 points/cran sans double comptage.
+- Surtension : `Math.max(1600, intervalleDéjàBorné / rushSpeedMult)` ; unifier secteurs HUD/gameplay/QA via `score >= minScore && score < maxScore` (1999→2000).
+
+### Claude (patch (10 bloc(s)))
+**Résumé :** sprites vérifiés après chargement (`'sprites'` seulement si les 16 textures existent, sinon `'procedural'`), dock en stickers inclinés, verrous à LED sans cadenas ni crans dessinés par code, favicon neutre contre le 404.
+Le secteur passe par un seul `_syncSector()`, ce qui corrige aussi une SURTENSION immédiate après un changement de secteur via PURGE/CLEAN ; `bg_arena`, CLEAN (−1 cran, +50) et `max(1600, clamp/1.75)` étaient déjà conformes.
+Rien n'a été exécuté : à contrôler sur `?qa=1` et `?qa=malus`, ainsi que la présence des 16 fichiers dans `assets/sprites/`.
