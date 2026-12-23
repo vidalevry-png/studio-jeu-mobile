@@ -19,7 +19,8 @@ NEO_BRUTALISM_CHARTER = """
 CHARTE VISUELLE "ARCADE TACTILE / ENERGY-POP" (NON NÉGOCIABLE) :
 - Surface jouable : fond ardoise-indigo profond (#0B1020 -> #121933) et plateau encaissé (#0E1426).
   INTERDIT de répéter des bordures épaisses blanches #F5F5F0 3px ou ombres dures sur les 48 tuiles.
-- Tuiles : sprites keycaps 3D glossy chargés depuis assets/sprites/ (fallback procédural 3D propre si absent).
+- Tuiles : keycaps 3D glossy procéduraux (par défaut, visual.useExternalSprites=false, 0 requête 404)
+  ou sprites assets/sprites/ uniquement si visual.useExternalSprites=true.
 - Palette anti-daltoniens : C1 #FF4F6D (△), C2 #3B82FF (□), C3 #B8FF2E (◇), C4 #A855F7 (○).
 - Lumière & nervosité : ZERO postFX.addGlow() sur les 48 nœuds, MAIS BlendModes.ADD réservé aux VFX d'action
   (arcs de chaîne, Vortex spirale 3 temps, éclairs Purge, vague Frein, laser Clean, ondes de choc).
@@ -29,21 +30,21 @@ CHARTE VISUELLE "ARCADE TACTILE / ENERGY-POP" (NON NÉGOCIABLE) :
 CONFIG_SCHEMA_GUIDE = """
 STRUCTURE JSON ATTENDUE POUR GAME_CONFIG_JSON (conserve ces clés racines) :
 {
-  "version": "v2.1",
+  "version": "v2.2",
   "palette": {
-    "bg": "#0E0E12", "panel": "#14141A", "gridLine": "#2A2A33",
-    "stroke": "#F5F5F0", "shadowUi": "#00F0FF", "shadowAccent": "#C8FF00",
-    "ctaBg": "#FF2DAA", "ctaText": "#0E0E12",
-    "nodes": ["#FF4D4D", "#2D7BFF", "#C8FF00", "#B84DFF"],
-    "lockIntact": "#6688FF", "lockFissured": "#FF9900",
+    "bg": "#0B1020", "panel": "#0E1426", "gridLine": "#1A2340",
+    "stroke": "#F3F6FF", "shadowUi": "#00F0FF", "shadowAccent": "#B8FF2E",
+    "ctaBg": "#FF2DAA", "ctaText": "#0B1020",
+    "nodes": ["#FF4F6D", "#3B82FF", "#B8FF2E", "#A855F7"],
+    "lockIntact": "#3B82FF", "lockFissured": "#FF9900",
     "bonusDouble": "#FFFFFF", "bonusVolt": "#00F0FF", "bonusShock": "#FF2DAA",
     "malusRush": "#FF0040", "malusFreeze": "#5CE1E6",
-    "textPrimary": "#F5F5F0", "textSecondary": "#B8B8C2"
+    "textPrimary": "#F3F6FF", "textSecondary": "#AAB7D8"
   },
   "visual": {
-    "strokePx": 3, "shadowOffset": 4, "gridLinePx": 2,
-    "dockCardHeightPx": 120, "hudFontPx": 20, "hudSubFontPx": 14,
-    "zeroGlow": true
+    "strokePx": 2, "shadowOffset": 0, "gridLinePx": 1,
+    "dockCardHeightPx": 104, "hudFontPx": 28, "hudSubFontPx": 13,
+    "zeroGlow": true, "useExternalSprites": false
   },
   "hud": {
     "title": "SURGE", "playLabel": "JOUER", "readyTag": "TAP",
@@ -53,7 +54,7 @@ STRUCTURE JSON ATTENDUE POUR GAME_CONFIG_JSON (conserve ces clés racines) :
     "active": {
       "purge": {"chargeType": "combo", "threshold": 3, "maxStacks": 3, "label": "PURGE", "sub": "COMBO"},
       "freeze": {"chargeType": "vortex", "threshold": 2, "maxStacks": 3, "slowFactor": 0.6, "durationMs": 5000, "label": "FREIN", "sub": "VORTEX"},
-      "clean": {"chargeType": "locks", "threshold": 4, "unlockSector": 2, "maxStacks": 2, "pauseMs": 1000, "label": "CLEAN", "sub": "VERROU"}
+      "clean": {"chargeType": "locks", "threshold": 4, "unlockSector": 2, "maxStacks": 2, "pauseMs": 1000, "label": "CLEAN", "sub": "CRANS"}
     },
     "auto": {
       "doubleScoreMs": 6000, "voltMs": 5000, "shockLineClear": 1,
@@ -83,7 +84,8 @@ STRUCTURE JSON ATTENDUE POUR GAME_CONFIG_JSON (conserve ces clés racines) :
 EXCLUDED_TOKENS = (
     "audio", "realtime", "transcribe", "tts", "whisper", "dall-e",
     "image", "embedding", "moderation", "sora", "search", "davinci",
-    "babbage", "omni", "codex", "instruct", "preview-2024", "nano"
+    "babbage", "omni", "codex", "instruct", "preview-2024", "nano",
+    "healthcare"
 )
 
 DESIGN_PREFERENCE = [
@@ -209,7 +211,8 @@ def _call_openai(env_model, preference_list, instructions, user_input, max_outpu
             print(f"Fallback OpenAI : {msg}")
             fallbacks.append(msg)
 
-    raise RuntimeError("Tous les modèles OpenAI ont échoué : " + " | ".join(fallbacks))
+    joined_fb = " | ".join(fallbacks)
+    raise RuntimeError(f"Tous les modèles OpenAI ont échoué : {joined_fb}")
 
 
 def _extract_game_constants(index_html):
@@ -234,7 +237,7 @@ def run_upstream_gd(instructions, index_html, balance_only=False):
             "MODE BALANCE PUR (0 code Claude) : produis EXACTEMENT 2 BLOCS :\n\n"
             "=== GAME_CONFIG_JSON ===\n"
             "(Un objet JSON valide complet prêt à être injecté dans window.SURGE_CONFIG, "
-            "sans commentaire ni virgule traînante. Garde toutes les clés du schéma.)\n\n"
+            "sans commentaire ni virgule traînante. Garde toutes les clés existantes.)\n\n"
             "=== SYSTEM_DESIGN ===\n"
             "(Max 35 lignes : résumé chiffré des réglages modifiés et pourquoi.)"
         )
@@ -242,16 +245,14 @@ def run_upstream_gd(instructions, index_html, balance_only=False):
         output_contract = (
             "Produis EXACTEMENT 3 BLOCS séparés par ces balises :\n\n"
             "=== GAME_CONFIG_JSON ===\n"
-            "(Un objet JSON valide complet prêt à injecter dans window.SURGE_CONFIG, "
-            "sans commentaire ni virgule traînante. Toutes les valeurs chiffrées, "
-            "couleurs HEX, seuils de secteurs, libellés HUD et paramètres QA vont ICI.)\n\n"
+            "(Un objet JSON valide complet prêt à être injecté dans window.SURGE_CONFIG, "
+            "sans commentaire ni virgule traînante. N'ajoute PAS de nouvelles sections inutiles.)\n\n"
             "=== SYSTEM_DESIGN ===\n"
             "(Max 35 lignes : bible cohérente de l'économie — bonus actifs par jauges, "
             "auto-bonus sur la grille, malus visibles par secteur, respiration.)\n\n"
             "=== SPEC_CLAUDE ===\n"
-            "(Max 25 lignes : UNIQUEMENT les changements de logique/rendu nécessaires dans le JS. "
-            "Ne répète PAS les constantes déjà mises dans GAME_CONFIG_JSON ; référence les clés "
-            "de window.SURGE_CONFIG. Interdiction d'écrire du code HTML/JS complet.)"
+            "(Max 8 points courts, 1 ligne chacun : UNIQUEMENT les changements JS demandés "
+            "par le Boss. Interdiction d'ajouter des chantiers hors brief ou de répéter le JSON.)"
         )
 
     prompt = "\n\n".join([
@@ -318,7 +319,8 @@ def run_upstream_gd(instructions, index_html, balance_only=False):
         f"*(Top modèles détectés : `{avail_preview}`)*",
     ]
     if fallbacks:
-        meta_lines.append("*(Fallback : " + " ; ".join(fallbacks) + ")*")
+        fb_str = " ; ".join(fallbacks)
+        meta_lines.append(f"*(Fallback : {fb_str})*")
 
     return {
         "meta": "\n".join(meta_lines),
@@ -347,6 +349,7 @@ def run_visual_qa(cycle, now_str):
         ("02_gameplay.png", "Gameplay (Cycle ACTUEL en mode ?qa=1)"),
         ("03_action.png", "Gameplay EN ACTION (glissé de doigt)"),
         ("04_malus.png", "Gameplay MALUS ACTIF (mode ?qa=malus)"),
+        ("05_short_390x700.png", "Gameplay viewport court 390x700 (?qa=1)"),
     ]
     present_labels = [
         label
@@ -356,7 +359,7 @@ def run_visual_qa(cycle, now_str):
     labels_str = ", ".join(present_labels)
 
     qa_prompt = "\n\n".join([
-        f"Captures mobile (390x844) de SURGE — Cycle #{cycle}.",
+        f"Captures mobile (390x844 et 390x700) de SURGE — Cycle #{cycle}.",
         f"Images dans l'ordre : {labels_str}.",
         f"Télémétrie : {telemetry}",
         f"Erreurs console JS :\n{console_errors}",
@@ -365,12 +368,13 @@ def run_visual_qa(cycle, now_str):
         (
             "BARÈME STRICT : 5/10 = proto amateur, 7/10 = propre mais pas prêt, "
             "8.5+/10 = prêt Play Store / TikTok.\n"
-            "Vérifie d'abord si 02_gameplay.png montre bien la grille 6x8 et si "
-            "04_malus.png montre bien un malus actif (sinon signale-le en ALERTE BLOQUANTE).\n"
+            "Vérifie d'abord si 02_gameplay.png montre bien la grille 6x8, si "
+            "04_malus.png montre bien un malus actif et si 05_short_390x700.png "
+            "reste lisible sans troncature du dock (sinon ALERTE BLOQUANTE).\n"
             "Livre un audit chirurgical :\n"
             "1. Note visuelle /10 + Note Compréhension Bonus & Malus sans tuto /10.\n"
             "2. Verdict Avant/Après (progrès et régressions vs cycle précédent).\n"
-            "3. Audit Arcade Tactile & ergonomie pouce (relief, contraste à 48 px, palette daltoniens, dock).\n"
+            "3. Audit Arcade Tactile & ergonomie pouce (relief, contraste à 48 px, palette daltoniens, dock, 390x700).\n"
             "4. Top 3 correctifs précis (précise si réglable via game_config.json ou code JS).\n"
             "5. Alertes runtime (console, has_surge_config, perf)."
         ),
@@ -405,7 +409,8 @@ def run_visual_qa(cycle, now_str):
     effort_used = REASONING_EFFORT if _is_reasoning_model(used_model) else "standard"
     meta = f"*(Modèle Vision exécuté : `{used_model}` | effort=`{effort_used}`)*"
     if fallbacks:
-        meta += "\n*(Fallback : " + " ; ".join(fallbacks) + ")*"
+        fb_str = " ; ".join(fallbacks)
+        meta += f"\n*(Fallback : {fb_str})*"
 
     full_report = f"{meta}\n\n{report}"
 
