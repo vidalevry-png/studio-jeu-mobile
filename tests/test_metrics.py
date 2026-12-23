@@ -48,3 +48,13 @@ class Meter(unittest.TestCase):
             log(dict(model="claude-sonnet-4-6",usage=dict(input_tokens=10,
                 cache_read_input_tokens=0, cache_creation_input_tokens=0, output_tokens=10)))
         self.assertIsNone(json.loads(rows[0].split(" ",1)[1])["scenario_eur"])
+
+    def test_public_log_omits_costs_and_usage(self):
+        import io
+        from contextlib import redirect_stdout
+        output = io.StringIO()
+        with redirect_stdout(output):
+            with attempt("openai", "design", dict(model="gpt-5.6-terra")) as log:
+                log(dict(model="gpt-5.6-terra", usage=dict(input_tokens=13000,
+                         input_tokens_details=dict(cached_tokens=0), output_tokens=500)))
+        self.assertEqual(output.getvalue(), "SURGE_USAGE completed\n")

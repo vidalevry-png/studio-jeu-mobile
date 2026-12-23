@@ -1,3 +1,4 @@
+import os
 import ast
 import subprocess
 import tempfile
@@ -25,12 +26,13 @@ class Budget(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.remote = self.root / "remote.git"
-        GitLedger(self.root).git("init", "--bare", str(self.remote))
+        self.key = os.urandom(32)
+        GitLedger(self.root, self.key).git("init", "--bare", str(self.remote))
         self.store = self.writer("a")
         g = self.store.git
-        blob = g("hash-object", "-w", "--stdin",
-                 data='{"version":1,"entries":{},"frozen":false}')
-        tree = g("mktree", data=f"100644 blob {blob}\tledger.json\n")
+        initial = self.store.seal(dict(version=1, entries={}, frozen=False), "")
+        blob = g("hash-object", "-w", "--stdin", data=initial)
+        tree = g("mktree", data=f"100644 blob {blob}\tledger.enc\n")
         self.anchor = g("commit-tree", tree, "-m", "fixture")
         g("push", "origin", self.anchor + ":" + REF)
         g("update-ref", "refs/surge/verified", self.anchor)
@@ -38,7 +40,7 @@ class Budget(unittest.TestCase):
     def writer(self, name):
         directory = self.root / name
         directory.mkdir()
-        store = GitLedger(directory)
+        store = GitLedger(directory, self.key)
         store.git("init")
         store.git("config", "user.email", "test@example.invalid")
         store.git("config", "user.name", "Offline")
@@ -260,7 +262,7 @@ class LedgerRecovery(unittest.TestCase):
         reserve(self.store, "manual", [Q]*5, today)
         self.store.git("push", "--force", "origin", old + ":" + REF)
         with self.assertRaises(Blocked):
-            reserve(GitLedger(self.store.directory), "auto", [Q], today)
+            reserve(GitLedger(self.store.directory, self.key), "auto", [Q], today)
 
     def test_forward_commit_erasing_spend(self):
         reserve(self.store, "manual", [C]*5, today)
@@ -325,7 +327,7 @@ class IndependentWitness(unittest.TestCase):
         # No local checkpoint survives replacement of the worker.
         worker = self.writer(name)
         worker.git("update-ref", "-d", "refs/surge/verified")
-        return VerifiedLedger(worker.directory, Witness(self.db))
+        return VerifiedLedger(worker.directory, Witness(self.db), self.key)
 
     def test_new_worker_preserves_settlement(self):
         reserve_pair(self.store, "manual", [C, Q], today)
@@ -361,3 +363,34 @@ class IndependentWitness(unittest.TestCase):
         with self.assertRaises(sqlite3.OperationalError):
             self.store.read()
         self.assertFalse(self.db.exists())
+
+
+class PublicLedger(unittest.TestCase):
+    setUp = Budget.setUp
+    writer = Budget.writer
+
+    def test_only_ciphertext_reaches_git(self):
+        reserve_pair(self.store, "private-run", [C, Q], today)
+        head, state = self.store.read()
+        self.assertEqual(self.store.git("ls-tree", "--name-only", head), "ledger.enc")
+        blob = self.store.git("show", head + ":ledger.enc")
+        self.assertNotIn("private-run", blob)
+        self.assertEqual(self.store.unseal(blob, self.anchor), state)
+        self.assertNotEqual(blob, self.store.seal(state, self.anchor))
+
+    def test_missing_or_wrong_key(self):
+        for key in [None, b"", os.urandom(16), os.urandom(32)]:
+            with self.assertRaises(Blocked):
+                GitLedger(self.store.directory, key).read()
+
+    def test_reject_modified_or_plaintext(self):
+        blob = self.store.git("show", self.anchor + ":ledger.enc")
+        changed = ("B" if blob[0] == "A" else "A") + blob[1:]
+        for value in (changed, blob[:-6], '{"version":1}'):
+            with self.assertRaises(Blocked):
+                self.store.unseal(value, "")
+
+    def test_reject_snapshot_transplant(self):
+        blob = self.store.git("show", self.anchor + ":ledger.enc")
+        with self.assertRaises(Blocked):
+            self.store.unseal(blob, self.anchor)

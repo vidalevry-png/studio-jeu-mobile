@@ -55,7 +55,7 @@ def measure(provider, response):
 
 
 @contextmanager
-def attempt(provider, role, kwargs, emit=print):
+def attempt(provider, role, kwargs, emit=None):
     """Emit one joined measurement per attempt, even on failure. Never log payloads."""
     start = time.monotonic()
     run = os.getenv("GITHUB_RUN_ID", "local")
@@ -84,7 +84,10 @@ def attempt(provider, role, kwargs, emit=print):
                 provider == "claude" and row.get("cache_write") != 0):
             value = None
         row["scenario_eur"] = str(value) if value is not None else None
-        emit("SURGE_USAGE " + json.dumps(row, sort_keys=True))
+        if emit is None:
+            print("SURGE_USAGE failed" if row["error"] else "SURGE_USAGE completed")
+        else:
+            emit("SURGE_USAGE " + json.dumps(row, sort_keys=True))
 
 
 if __name__ == "__main__":
