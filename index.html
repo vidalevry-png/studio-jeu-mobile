@@ -2,14 +2,15 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SURGE 04.2 • Réflexe</title>
+<title>SURGE 29 • Arcade Tactile</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    background: #0E0E12;
+    overscroll-behavior: none;
+    background: #0B1020;
     width: 100%; height: 100%;
     overflow: hidden;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -17,8 +18,12 @@
     user-select: none;
     -webkit-user-select: none;
   }
+  body {
+    height:100vh; height:100dvh;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
   #game-container {
-    width: 100%; height: 100vh; height: 100dvh;
+    width:100%; height:100%;
     display: block; /* Phaser autoCenter owns both axes. */
   }
   #guide {background:#121219;color:#f5f5f0;border:2px solid #f5f5f0;border-radius:12px;width:min(94vw,390px);max-height:92dvh;margin:auto;padding:18px;touch-action:pan-y;overflow:auto;line-height:1.35;font-size:15px}
@@ -466,13 +471,14 @@ const PAL = {
   DANGER:       0xFF1744,
   OVERCHARGE:   0xFF6600,
   // nodes
-  N0: hexToInt(P.nodes[0]),
-  N1: hexToInt(P.nodes[1]),
-  N2: hexToInt(P.nodes[2]),
-  N3: hexToInt(P.nodes[3]),
+  N0: 0xFF4F6D,
+  N1: 0x3B82FF,
+  N2: 0xB8FF2E,
+  N3: 0xA855F7,
 };
 
 // Node shapes anti-daltoniens
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
 const NODE_SHAPES = ['triangle','square','diamond','circle'];
 const NODE_COLORS = [PAL.N0, PAL.N1, PAL.N2, PAL.N3];
 
@@ -610,7 +616,44 @@ function backdrop(s){
  for(let k=0;k<6;k++){
    g.fillStyle(lime).fillTriangle(16+k*11,18,23+k*11,18,16+k*11,30);
  }
- txt4(s,312,24,'04.2  /  RÉFLEXE',13,'#C8FF00');
+ txt4(s,312,24,'29  /  ARCADE',13,'#C8FF00');
+}
+function bake(key,w,h,scale,paint){
+      if(this.textures.exists(key))return;
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);
+      const ctx=canvas.getContext('2d');
+      ctx.scale(canvas.width/w,canvas.height/h);
+      paint(ctx);
+      this.textures.addCanvas(key,canvas);
+    };
+const rect=(ctx,x,y,w,h,r,color)=>{
+      ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=color;ctx.fill();
+    };
+function bakeCaps(){
+    NODE_COLORS.forEach((value,i)=>bake.call(this,'cap'+i,60,60,2,ctx=>{
+      const color='#'+value.toString(16).padStart(6,'0');
+      rect(ctx,4,8,52,49,13,'#070d1d');
+      rect(ctx,4,7,52,48,13,color);
+      rect(ctx,4,7,52,48,13,'#0a0c3280');
+      rect(ctx,4,3,52,48,13,color);
+      const light=ctx.createLinearGradient(0,3,0,51);
+      light.addColorStop(0,'#ffffff60');light.addColorStop(.38,'#ffffff00');
+      light.addColorStop(.85,'#17063616');light.addColorStop(1,'#ffffff28');
+      rect(ctx,4,3,52,48,13,light);
+      ctx.beginPath();ctx.moveTo(8,15);ctx.quadraticCurveTo(9,6,18,6);
+      ctx.lineTo(42,6);ctx.quadraticCurveTo(50,6,52,14);
+      ctx.strokeStyle='#ffffff91';ctx.lineWidth=1.6;ctx.stroke();
+      ctx.translate(30,27);ctx.lineJoin='round';ctx.lineWidth=4;
+      for(const lift of [1.5,0]){
+        ctx.save();ctx.translate(0,lift);ctx.beginPath();
+        if(i===0){ctx.moveTo(0,-11);ctx.lineTo(11,9);ctx.lineTo(-11,9);ctx.closePath();}
+        if(i===1)ctx.roundRect(-9,-9,18,18,2);
+        if(i===2){ctx.moveTo(0,-12);ctx.lineTo(12,0);ctx.lineTo(0,12);ctx.lineTo(-12,0);ctx.closePath();}
+        if(i===3)ctx.arc(0,0,10,0,Math.PI*2);
+        ctx.strokeStyle=lift?'#ffffff66':'#111634';ctx.stroke();ctx.restore();
+      }
+    }));
 }
 class BootScene extends Phaser.Scene{
  constructor(){super({key:'BootScene'});}
@@ -618,6 +661,7 @@ class BootScene extends Phaser.Scene{
   window.__SURGE_SCENE__='BootScene';
   if(IS_QA&&!_qaSceneStarted){_qaSceneStarted=true;this.scene.start('GameScene');return;}
   backdrop(this);
+  bakeCaps.call(this);
   const title=(x,y,c)=>txt4(this,x,y,'SURGE',88,c).setFontStyle('bold italic').setScale(.99,1.08);
   title(201,131,'#FF408D');title(195,125,'#C8FF00');
   txt4(this,195,198,'3 VORTEX   /   UNE SEULE PARTIE',15);
@@ -628,10 +672,7 @@ class BootScene extends Phaser.Scene{
     g.lineStyle(8,0xF5F5F0).lineBetween(x,y,u,v);
   }
   for(const [x,y] of points){
-    g.fillStyle(0x932B60).fillRoundedRect(x-19,y-17,48,48,8);
-    g.fillStyle(0xFF4D4D).fillRoundedRect(x-24,y-24,48,48,8);
-    g.lineStyle(3,paper).strokeRoundedRect(x-24,y-24,48,48,8);
-    g.fillStyle(dark).fillTriangle(x,y-13,x-13,y+10,x+13,y+10);
+    this.add.image(x,y,'cap0').setScale(.5).setDepth(2);
   }
   const rotor=this.add.graphics().setDepth(3).setPosition(195,331);
   for(let i=0;i<3;i++){
@@ -788,7 +829,7 @@ class GameScene extends Phaser.Scene {
     const dockCardH = CFG.visual.dockCardHeightPx || 120;
     this.headerH = 84;
     this.dockH   = dockCardH + 16;
-    this.footerH = 280;
+    this.footerH = this.dockH + 144;
     const availH = this.H - this.headerH - this.footerH;
     const availW = this.W * 0.96;
     this.cellSize = Math.floor(Math.min(availW/COLS, availH/ROWS));
@@ -844,7 +885,7 @@ class GameScene extends Phaser.Scene {
     this._freezeTiles=new Set(); // Set de nodes gelées
 
     // Couches graphiques
-    this.bgGfx         = this.add.graphics();
+
     this.rushStripeGfx = this.add.graphics().setDepth(2); // stries rush bords
     this.loopPrevGfx   = this.add.graphics().setDepth(5);
     this.nodeGfx       = this.add.graphics().setDepth(10);
@@ -941,30 +982,27 @@ class GameScene extends Phaser.Scene {
     const r=Math.floor((py-this.gridY)/this.cellSize);
     if (c<0||c>=this.COLS||r<0||r>=this.ROWS) return null;
     const center=this.cellCenter(c,r);
-    if (Phaser.Math.Distance.Between(px,py,center.x,center.y)>this.cellSize*0.46) return null;
+    if (Phaser.Math.Distance.Between(px,py,center.x,center.y)>this.cellSize*0.60) return null;
     return {col:c,row:r};
   }
 
   // ── BACKGROUND ───────────────────────────────────────────
   drawStaticBackground() {
-    const g=this.bgGfx; g.clear();
-    g.fillStyle(PAL.BG,1); g.fillRect(0,0,this.W,this.H);
-    // Plateau
-    g.fillStyle(PAL.SHADOW_ACC,1); g.fillRoundedRect(this.gridX+5,this.gridY+5,this.gridW,this.gridH,8);
-    g.fillStyle(PAL.GRID_BG,1); g.fillRoundedRect(this.gridX,this.gridY,this.gridW,this.gridH,8);
-    g.lineStyle(CFG.visual.strokePx,PAL.CREAM,1); g.strokeRoundedRect(this.gridX,this.gridY,this.gridW,this.gridH,8);
-    // Zone danger top
-    g.fillStyle(0x1E0A14,0.72); g.fillRect(this.gridX+2,this.gridY+2,this.gridW-4,this.cellSize-2);
-    // Lignes de grille
-    g.lineStyle(CFG.visual.gridLinePx,PAL.GRID_LINE,0.55);
-    for (let c=1;c<this.COLS;c++) {
-      const x=this.gridX+c*this.cellSize;
-      g.lineBetween(x,this.gridY,x,this.gridY+this.gridH);
-    }
-    for (let r=1;r<this.ROWS;r++) {
-      const y=this.gridY+r*this.cellSize;
-      g.lineBetween(this.gridX,y,this.gridX+this.gridW,y);
-    }
+    const {W,H,gridX:x,gridY:y,gridW:w,gridH:h,cellSize:d}=this;
+    const bg='plate-'+[W,H,x,y,d,DPR].join('-');
+    bake.call(this,bg,W,H,DPR,ctx=>{
+      const grad=ctx.createLinearGradient(0,0,0,H);
+      grad.addColorStop(0,'#0B1020');grad.addColorStop(1,'#121933');
+      ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+      rect(ctx,x-4,y-4,w+8,h+8,18,'#283554');
+      rect(ctx,x-3,y-3,w+6,h+6,17,'#0E1426');
+      for(let j=0;j<this.ROWS;j++)for(let i=0;i<this.COLS;i++){
+        rect(ctx,x+i*d+2,y+j*d+2,d-4,d-4,13,j?'#172039':'#281A30');
+      }
+    });
+    this.add.image(0,0,bg).setOrigin(0).setDisplaySize(W,H).setDepth(-1);
+    this.caps=[];
+    bakeCaps.call(this);
   }
 
   // ── RUSH STRIPES — bords écran striés rouge net ───────────
@@ -1044,18 +1082,18 @@ class GameScene extends Phaser.Scene {
 
     // ── Jauge SURGE (Overdrive) ──
     const odY=615;
-    this.add.rectangle(195,odY,358,67,0x181921).setStrokeStyle(2,0x44475D);
+    this.add.graphics().fillStyle(0x182441,1).fillRoundedRect(15,odY-34,360,68,13);
     txt4(this,87,602,'SURGE',14,'#4EEAFF');
     this.odBarFill=this.add.rectangle(31,628,2,9,PAL.OVERDRIVE).setOrigin(0,.5).setDepth(4);
     this.add.rectangle(31,628,189,9,0x414254).setOrigin(0,.5);
-    this.odBtn=this.add.rectangle(296,615,121,48,0x292B3B).setInteractive().setDepth(4);
+    this.odBtn=this.add.rectangle(296,615,121,48,0x263855).setInteractive().setDepth(4);
     this.odBtnTxt=txt4(this,296,615,'ACTIVER',15,'#4EEAFF',5);
     this.odBtn.on('pointerdown',()=>{if(!this.pad&&!this.isDragging)this.triggerOverdrive()});
     txt4(this,125,642,'+22 % PAR VORTEX',11,'#B3BACF');
     this.odPct=txt4(this,183,602,'0 %',14,'#F5F5F0');
     // Barre poussée
     const pbY=this.gridY+this.gridH+6;
-    this.add.rectangle(this.gridX+3,pbY+3,this.gridW,5,PAL.SHADOW_ACC,1).setOrigin(0,0.5);
+
     this.pushBarBg=this.add.rectangle(this.gridX,pbY,this.gridW,5,PAL.GRID_LINE,1).setOrigin(0,0.5);
     this.pushBarFill=this.add.rectangle(this.gridX,pbY,0,5,0x2D7BFF,1).setOrigin(0,0.5);
     this.add.rectangle(this.gridX,pbY,this.gridW,5,0,0).setOrigin(0,0.5).setStrokeStyle(1,PAL.CREAM,0.35);
@@ -1112,13 +1150,8 @@ class GameScene extends Phaser.Scene {
     const g=this.sectorBadgeGfx; g.clear();
     const bW=100, bH=30;
     const bX=this.gridX+this.gridW-bW;
-    const bY=Math.floor(this.headerH*0.08)-4;
-    // Shadow lime
-    g.fillStyle(PAL.SHADOW_ACC,1); g.fillRoundedRect(bX+4,bY+4,bW,bH,5);
-    // Aplat lime
-    g.fillStyle(PAL.SHADOW_ACC,1); g.fillRoundedRect(bX,bY,bW,bH,5);
-    // Stroke cream
-    g.lineStyle(3,PAL.CREAM,1); g.strokeRoundedRect(bX,bY,bW,bH,5);
+    const bY=Math.floor(this.headerH*0.08)+4;
+    g.fillStyle(PAL.SHADOW_ACC,1).fillRoundedRect(bX,bY,bW,bH,12);
     this.sectorText.setPosition(bX+bW/2,bY+bH/2).setOrigin(0.5);
   }
 
@@ -1139,8 +1172,8 @@ class GameScene extends Phaser.Scene {
   // ── DOCK BONUS ACTIFS — 3 cartes hauteur dockCardHeightPx ──
   createBonusDock() {
     const dockCardH=CFG.visual.dockCardHeightPx||120;
-    const dockY=661;
-    const margin=5;
+    const dockY=this.gridY+this.gridH+97;
+    const margin=7;
     const slotW=Math.floor((this.gridW-margin*2)/3);
 
     const BA=CFG.bonuses.active;
@@ -1170,7 +1203,7 @@ class GameScene extends Phaser.Scene {
     ];
 
     this._dockSlots={};
-    const help=this.add.text(this.W/2, 807,'?   COMMENT GAGNER DES BONUS',{
+    const help=this.add.text(this.W/2, dockY+dockCardH+26,'?   COMMENT GAGNER DES BONUS',{
       fontFamily:'Arial',fontStyle:'bold',fontSize:'14px',color:'#F5F5F0',padding:{x:12,y:11}
     }).setOrigin(0.5).setDepth(16).setInteractive({useHandCursor:true});
     help.on('pointerdown',()=>this._bonusHelp());
@@ -1180,7 +1213,7 @@ class GameScene extends Phaser.Scene {
       const sy=dockY;
       const sw=slotW, sh=dockCardH;
 
-      // Carte Neo-Brutaliste
+      // Carte de bonus
       const slotBgGfx=this.add.graphics().setDepth(13);
       this._drawDockCard(slotBgGfx,sx,sy,sw,sh,def.shadowCol);
 
@@ -1205,7 +1238,7 @@ class GameScene extends Phaser.Scene {
       const gaugeX=sx+6, gaugeY=sy+71, gaugeW=sw-12, gaugeH=6;
       const gaugeBgGfx=this.add.graphics().setDepth(14);
       gaugeBgGfx.fillStyle(0x0A0A14,1); gaugeBgGfx.fillRoundedRect(gaugeX,gaugeY,gaugeW,gaugeH,3);
-      gaugeBgGfx.lineStyle(2,PAL.CREAM,0.50); gaugeBgGfx.strokeRoundedRect(gaugeX,gaugeY,gaugeW,gaugeH,3);
+      gaugeBgGfx.lineStyle(1,0x7986ac,0.28); gaugeBgGfx.strokeRoundedRect(gaugeX,gaugeY,gaugeW,gaugeH,3);
       const gaugeFillGfx=this.add.graphics().setDepth(15);
 
       // Mini-label charge ex: "COMBO 0/3"
@@ -1242,15 +1275,8 @@ class GameScene extends Phaser.Scene {
   }
 
   _drawDockCard(g,x,y,w,h,shadowCol) {
-    // Shadow dure colorée
-    g.fillStyle(shadowCol,1); g.fillRoundedRect(x+CFG.visual.shadowOffset,y+CFG.visual.shadowOffset,w,h,6);
-    // Aplat sombre
-    g.fillStyle(PAL.GRID_BG,1); g.fillRoundedRect(x,y,w,h,6);
-    // Stroke cream
-    g.lineStyle(CFG.visual.strokePx,PAL.CREAM,1); g.strokeRoundedRect(x,y,w,h,6);
-    // Ligne interne sombre (simule séparateur intérieur)
-    g.lineStyle(CFG.visual.gridLinePx,PAL.GRID_LINE,0.80);
-    g.lineBetween(x+4,y+21,x+w-4,y+21);
+    g.fillStyle(0x1D2946,0.84).fillRoundedRect(x,y,w,h,13);
+    g.lineStyle(1,0x576786,0.68).strokeRoundedRect(x,y,w,h,13);
   }
 
   _bonusHelp(selected='purge'){
@@ -1326,9 +1352,10 @@ class GameScene extends Phaser.Scene {
 
       const tg=slot.tapGfx; tg.clear();
       const ready=!isLocked&&count>0&&!isFreinOn;
+      if(ready)tg.lineStyle(2,hexToInt(def.hexCol),1).strokeRoundedRect(slot.sx,slot.sy,slot.sw,slot.sh,13);
       const by=slot.sy+slot.sh-36;
-      tg.fillStyle(ready?hexToInt(def.hexCol):0x282837,1);
-      tg.fillRoundedRect(slot.sx+5,by,slot.sw-10,30,4);
+      tg.fillStyle(ready?hexToInt(def.hexCol):0x2a3959,1);
+      tg.fillRoundedRect(slot.sx+5,by,slot.sw-10,30,9);
       slot.lockLbl.setVisible(false);
       slot.tapTxt.setText((ready?'UTILISER ×':'STOCK  ')+count)
         .setFontSize('14px').setStroke('#000',0).setColor(ready?'#090910':'#F5F5F0').setY(by+15).setAlpha(1);
@@ -1654,7 +1681,7 @@ class GameScene extends Phaser.Scene {
     this.ghostPath.lineStyle(4,0xFFFFFF,.78).strokePoints([p1,p2,p3,p4],true);
     this.ghostDot=this.add.circle(p1.x,p1.y,this.nodeR*0.60,PAL.WHITE,0.9).setDepth(26);
     this.ghostRing=this.add.circle(p1.x,p1.y,this.nodeR*1.05).setStrokeStyle(3,PAL.GOLD,0.95).setDepth(25);
-    this.ghostHint=this.add.text(this.W/2,this.gridY+this.cellSize*2.7,'SUIS LES 4 TRIANGLES ROUGES\nREVIENS AU PREMIER SANS LÂCHER',{
+    this.ghostHint=this.add.text(this.W/2,this.gridY+this.cellSize*2.7,'RELIE LES 4 TRIANGLES ROUGES\nREVIENS AU PREMIER SANS LÂCHER',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
       fontSize:Math.floor(this.W*0.034)+'px',color:'#FFFFFF',
       align:'center',backgroundColor:'#0E0E12F0',padding:{x:10,y:6}
@@ -1717,6 +1744,8 @@ class GameScene extends Phaser.Scene {
     if (node.isFrozen&&CFG.malus.freezeTileBlocksSelection){this._refuseFrozenNode(node);return;}
     SFX.init();this.stopGhostTutorial();this.dragId=pointer.id;
     this.isDragging=true;
+    this.finger={x:pointer.x,y:pointer.y};
+    node.popAt=this.time.now;
     this.chain=[node];
     this.chainColor=node.isPanic?null:(node.isBonusNode?null:node.type);
     this.isLoopClosed=false;
@@ -1741,7 +1770,20 @@ class GameScene extends Phaser.Scene {
     this.pad?.move(pointer);
     if(pointer.id!==this.dragId||this.isLoopClosed)return;
     if (!this.isDragging||this.isGameOver||this.hitstopTimer>0||this.isAnimating) return;
-    const cell=this.pointerToCell(pointer.x,pointer.y); if (!cell) return;
+    this._traceTo(pointer);
+  }
+
+  _traceTo({x,y}){
+    const from=this.finger;
+    this.finger={x,y};
+    const dx=x-from.x,dy=y-from.y;
+    const steps=Math.max(1,Math.min(96,Math.ceil(Math.hypot(dx,dy)/(this.cellSize*.22))));
+    for(let i=1;i<=steps&&!this.isLoopClosed;i++)
+      this._sampleCell(from.x+dx*i/steps,from.y+dy*i/steps);
+  }
+
+  _sampleCell(x,y){
+    const cell=this.pointerToCell(x,y); if (!cell) return;
     const node=this.grid[cell.row][cell.col]; if (!node) return;
     const last=this.chain[this.chain.length-1];
     if (node===last) return;
@@ -1762,9 +1804,10 @@ class GameScene extends Phaser.Scene {
     if (!matches) return;
     if (this.chainColor===null&&!node.isPanic&&!node.isBonusNode) this.chainColor=node.type;
     this.chain.push(node);
+    node.popAt=this.time.now;
+    SFX.tick(this.chain.length);
     if (this.chain.length>=4&&isAdjacent8(node,this.chain[0])) SFX.loopReady();
-    else SFX.tick(this.chain.length);
-    vibrate(8);
+    vibrate(10);
   }
 
   recomputeChainColor() {
@@ -1780,6 +1823,7 @@ class GameScene extends Phaser.Scene {
     if(pointer?.event?.type?.includes('cancel')){this.chain=[];this.isLoopClosed=false;this.chainColor=null;return;}
     if (this.isAnimating){this.chain=[];this.chainColor=null;this.isLoopClosed=false;return;}
 
+    if(pointer && !this.isLoopClosed && !this.isGameOver && this.hitstopTimer<=0)this._traceTo(pointer);
     if (this.chain.length>=3) {
       const first=this.chain[0], last=this.chain[this.chain.length-1];
       const wasClosable=this.chain.length>=4&&isAdjacent8(last,first);
@@ -1917,6 +1961,28 @@ class GameScene extends Phaser.Scene {
       this.animGuard=this.time.delayedCall(600,()=>{
         finishVortex();
       });
+      const swirl=this.add.graphics().setDepth(15).setBlendMode(Phaser.BlendModes.ADD);
+      this.tweens.addCounter({from:0,to:1,duration:320,onUpdate:tween=>{
+        const t=tween.getValue();
+        swirl.clear();
+        // Aspiration, flash au centre, double onde.
+        if(t<.72)for(let k=0;k<3;k++){
+          swirl.lineStyle(4,[0x57DBFF,0xC2A0FF,0xffffff][k],Math.sin(Math.PI*t/.72)).beginPath();
+          for(let j=0;j<=42;j++){
+            const a=j*.16,r=this.cellSize*1.65*Math.exp(-.4*a)*(1-t);
+            const theta=k*Math.PI*2/3+a+8*t;
+            const x=cx+r*Math.cos(theta),y=cy+r*Math.sin(theta);
+            if(j)swirl.lineTo(x,y);else swirl.moveTo(x,y);
+          }
+          swirl.strokePath();
+        }
+        const burst=Math.max(0,1-Math.abs(t-.60)*7);
+        if(burst)swirl.fillStyle(0xffffff,burst).fillCircle(cx,cy,20*burst);
+        for(const start of [.52,.68]){
+          const u=(t-start)/(1-start);
+          if(u>0)swirl.lineStyle(4-3*u,0x90eeff,1-u).strokeCircle(cx,cy,this.cellSize*1.8*Math.sqrt(u));
+        }
+      },onComplete:()=>swirl.destroy()});
       const total=toActuallyRemove.size;
       if (total===0){this.isAnimating=false;this._clearAnimGuard();
         this._postChainResolve(toActuallyRemove,isLoop,cx,cy,gained,chainNodes);return;}
@@ -2431,7 +2497,11 @@ class GameScene extends Phaser.Scene {
     }
 
     // Keep the QA board stable until the first move.
-    if (IS_QA && !this.firstSnapDone) return;
+    if (IS_QA && !this.firstSnapDone) {
+      this.renderGrid(time);
+      this.renderChain();
+      return;
+    }
     // Rush timer
     if (this.rushActive) {
       this.rushTimer-=delta;
@@ -2579,11 +2649,12 @@ class GameScene extends Phaser.Scene {
   // ── RENDU GRILLE ─────────────────────────────────────────
   renderGrid(time) {
     const g=this.nodeGfx; g.clear();
+    let used=0;
 
     // Ligne danger
     const dangerY=this.gridY+this.cellSize;
     const dangerAlpha=this.inDanger?(0.5+0.5*Math.abs(Math.sin(this.dangerPulse))):0.70;
-    g.lineStyle(this.inDanger?5:3,PAL.DANGER,dangerAlpha);
+    g.lineStyle(this.inDanger?4:1,PAL.DANGER,dangerAlpha);
     g.lineBetween(this.gridX,dangerY,this.gridX+this.gridW,dangerY);
     this.dangerLabel.setAlpha(this.inDanger?dangerAlpha:0.40);
 
@@ -2603,12 +2674,9 @@ class GameScene extends Phaser.Scene {
       if (this.lockedShakeNode===node&&this.lockedShakeTimer>0)
         shakeOffsetX=Math.sin(this.lockedShakePhase*1.8)*5*(this.lockedShakeTimer/320);
 
-      let radius=this.nodeR*(selected?1.12:1.0);
-      if (!selected&&!node.isPanic&&!node.isBonusNode) {
-        const phase=node.col*1.3+node.row*0.7;
-        radius*=0.97+0.03*Math.sin(this.time.now*0.0018+phase);
-      }
-
+      const t=Phaser.Math.Clamp((this.time.now-(node.popAt??-1000))/175,0,1);
+      const pop=selected?(t<.4?1+.14*Math.sin(t*3.927):1.05+.09*((1-t)/.6)**2):1;
+      const radius=this.nodeR*pop;
       const nx=node.x+shakeOffsetX, ny=node.y;
 
       if (isStartHint) {
@@ -2629,10 +2697,15 @@ class GameScene extends Phaser.Scene {
       } else if (node.isOvercharge) {
         this.drawOvercharge(g,node,nx,ny,radius,selected,time);
       } else {
-        this.drawTile(g,NODE_SHAPES[node.type]||'circle',nx,ny,radius,NODE_COLORS[node.type]||PAL.WHITE,selected);
+        const key='cap'+node.type;
+        const cap=this.caps[used]??=this.add.image(nx,ny,key).setDepth(10.1);
+        used++;
+        if(cap.texture.key!==key)cap.setTexture(key);
+        cap.setVisible(true).setPosition(nx,ny).setScale(this.cellSize*pop/120);
       }
     }
 
+    for(let i=used;i<this.caps.length;i++)this.caps[i].setVisible(false);
     for (const [node,txt] of this._overchargeTexts)
       txt.setPosition(node.x+this.nodeR*0.70,node.y-this.nodeR*0.70);
 
@@ -2785,22 +2858,15 @@ class GameScene extends Phaser.Scene {
   // ── CHAÎNE ───────────────────────────────────────────────
   renderChain() {
     const g=this.lineGfx; g.clear();
-    if (this.chain.length<2) return;
-    const col=this.isLoopClosed?PAL.SHADOW_ACC:(this.chainColor!==null?NODE_COLORS[this.chainColor]:PAL.GOLD);
-    g.lineStyle(this.isLoopClosed?18:14,PAL.SHADOW,0.55); this.strokeChainPath(g,this.isLoopClosed,3,3);
-    g.lineStyle(this.isLoopClosed?14:10,col,0.55); this.strokeChainPath(g,this.isLoopClosed,0,0);
-    g.lineStyle(this.isLoopClosed?5.5:4,PAL.WHITE,1.0); this.strokeChainPath(g,this.isLoopClosed,0,0);
-  }
-  strokeChainPath(g,closeLoop,ox,oy) {
-    g.beginPath(); g.moveTo(this.chain[0].x+ox,this.chain[0].y+oy);
-    for (let i=1;i<this.chain.length;i++) {
-      const prev=this.chain[i-1],cur=this.chain[i];
-      const mx=(prev.x+cur.x)/2+(Math.random()-0.5)*4+ox;
-      const my=(prev.y+cur.y)/2+(Math.random()-0.5)*4+oy;
-      g.lineTo(mx,my); g.lineTo(cur.x+ox,cur.y+oy);
+    if(!this.isDragging||!this.chain.length)return;
+    const col=this.isLoopClosed?PAL.SHADOW_ACC:(NODE_COLORS[this.chainColor]??PAL.GOLD);
+    const tip=this.isLoopClosed?this.chain[0]:this.finger;
+    for(const [width,color,alpha] of [[15,col,.38],[8,col,.95],[3,PAL.WHITE,1]]){
+      g.lineStyle(width,color,alpha).beginPath().moveTo(this.chain[0].x,this.chain[0].y);
+      for(let i=1;i<this.chain.length;i++)g.lineTo(this.chain[i].x,this.chain[i].y);
+      g.lineTo(tip.x,tip.y).strokePath();
     }
-    if (closeLoop) g.lineTo(this.chain[0].x+ox,this.chain[0].y+oy);
-    g.strokePath();
+    g.fillStyle(PAL.WHITE,1).fillCircle(tip.x,tip.y,5);
   }
 
   // ── FX ───────────────────────────────────────────────────
@@ -2843,7 +2909,7 @@ class GameScene extends Phaser.Scene {
 }
 
 // ── INIT PHASER ──────────────────────────────────────────────
-new Phaser.Game({
+const surgeGame=new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game-container',
   backgroundColor: '#0E0E12',
@@ -2855,6 +2921,11 @@ new Phaser.Game({
   },
   scene: [BootScene, GameScene, Lab]
 });
+// Chrome mobile modifie la hauteur disponible lorsque la barre se rétracte.
+const container=document.getElementById('game-container');
+if(window.ResizeObserver)new ResizeObserver(()=>{
+  if(surgeGame.isBooted)surgeGame.scale.refresh();
+}).observe(container);
 </script>
 </body>
 </html>
