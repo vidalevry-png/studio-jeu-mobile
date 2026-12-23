@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SURGE 04 • Réflexe</title>
+<title>SURGE 04.1 • Réflexe</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -599,7 +599,7 @@ function backdrop(s){
  for(let k=0;k<6;k++){
    g.fillStyle(lime).fillTriangle(16+k*11,18,23+k*11,18,16+k*11,30);
  }
- txt4(s,312,24,'04   /   RÉFLEXE',13,'#C8FF00');
+ txt4(s,312,24,'04.1  /  RÉFLEXE',13,'#C8FF00');
 }
 class BootScene extends Phaser.Scene{
  constructor(){super({key:'BootScene'});}
@@ -696,8 +696,8 @@ class ReflexPad {
   const elapsed=this.held?this.held.at-this.left:0;
   let a='',b='';
   if(k==='frein'){
-   a=this.n===3?'STOP !  REJOUE SUR LA GRILLE':'3 TOUCHES EXACTES    +1 FREIN';
-   b=this.n+' / 3    •    '+(this.n===3?'Validation à la fin':'Tape dans cette zone');
+   a=this.n===3?'STOP ! RETOUR À LA GRILLE':'3 TOUCHES EN 3 S  •  +1 FREIN';
+   b=this.n+' / 3    •    '+(this.n===3?'4e touche = échec':'Tape ici, 3 fois pile');
   }else if(k==='purge'){
    a=this.dir===1?'GLISSE À DROITE    +1 PURGE':'GLISSE À GAUCHE    +1 PURGE';
    b=this.dir===1?'→    →    →    →    →    →    →':'←    ←    ←    ←    ←    ←    ←';
