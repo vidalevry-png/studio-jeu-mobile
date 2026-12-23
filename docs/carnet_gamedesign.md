@@ -5635,3 +5635,25 @@ Rien n'a été exécuté : voir les tests et divergences en fin de réponse.
 **Résumé :** format logique 390×844 en `Scale.FIT` conservé (aucune coupure à 390×700) : HUD, SURGE, dock et aide sont réservés depuis `this.H` avant `cellSize`. La jauge et le bouton des cartes ne se chevauchent plus.
 Sprites chargés en `BootScene.preload()` avec repli keycap pour toutes les tuiles et icônes, sans contour blanc ; tâche 1 (CSS tactile, `dvh`, safe-area, DPR ≤ 2) déjà conforme, donc inchangée.
 Non testé en navigateur ; `drawTile`, `drawLocked`, `drawStar` et les autres anciens tracés ne sont plus appelés (à purger au Lot B), et l'effet des bonus se lit désormais dans l'aide.
+
+
+---
+## Cycle #31 [DEV] (2026-12-23 14:38)
+✅ `index.html` mis à jour (`patch (11 bloc(s))`, syntaxe OK).
+
+*(Modèle GD exécuté : `gpt-6.3-astra` | effort=`high`)*
+*(Config JSON : OK (docs/game_config.json mis à jour))*
+*(Top modèles détectés : `gpt-6.3-astra-healthcare, gpt-6.3-astra, gpt-6.2-sol-healthcare, gpt-6.2-sol, gpt-6.2-astra-healthcare, gpt-6.2-astra, gpt-6.1-terra-healthcare, gpt-6.1-terra`)*
+
+### Spec
+- `CFG.visual.drag` : remplacer le test de case par le centre admissible le plus proche dans le rayon circulaire ; conserver voisinage, retour arrière et fermeture.
+- Tracer le segment terminal jusqu’à `pointer.x/y` compensé du zoom, halo couleur ADD et cœur blanc ; interpoler échelle, vibration et pitch Web Audio selon la chaîne.
+- Zoom caméra plateau seul via `CFG.visual.drag.loopZoom` si boucle fermable ; restaurer zoom, positions et échelles sur toute sortie, HUD fixe.
+- `CFG.visual.gravity` : chute quadratique selon distance réelle, squash puis restitution élastique aux échelles initiales ; sécuriser la libération de `isAnimating`.
+- `CFG.visual.vortex` : pré-gel `setTintFill` → spirale logarithmique → doubles ondes ADD, éclats et shake ; nettoyer teintes et effets avant gravité.
+- Supprimer `drawTile`, `drawLocked`, `drawStar` et autres dessins sans appel en préservant le fallback ; dock initial et actualisé via `CFG.bonuses.active.*.threshold` (`frein` → `freeze`).
+
+### Claude (patch (11 bloc(s)))
+Glissé : aimantation au centre admissible le plus proche (rayon 0,60), segment terminal jusqu'au doigt, tension et pitch selon la chaîne. Le zoom passe par une caméra limitée à la grille, donc le HUD reste fixe.
+Gravité quadratique avec squash, sans conflit avec la poussée. Vortex de 320 ms en 3 temps ; son shake sec remplace l'ancien shake de 240 ms.
+Dessins morts supprimés. Les dénominateurs du dock lisaient déjà `CFG.bonuses.active.*.threshold`, seul le « 4 impacts » en dur a été corrigé. Patch non exécuté : à valider avec `?qa=1` et `?qa=malus`.

@@ -1,8 +1,21 @@
 {
-  "fps_estimate": null,
-  "canvas": null,
-  "scene": null,
-  "malus_scene": null,
-  "has_surge_config": false,
-  "error_count": 1
+  "capture_ok": true,
+  "fps_estimate": 48,
+  "canvas": {
+    "width": 390,
+    "height": 844,
+    "internalW": 390,
+    "internalH": 844
+  },
+  "short_canvas": {
+    "width": 323,
+    "height": 700,
+    "bottom": 700,
+    "viewportH": 700
+  },
+  "scene": "GameScene",
+  "malus_scene": "GameScene",
+  "has_surge_config": true,
+  "surge_config_version": "v2.1",
+  "error_count": 48
 }

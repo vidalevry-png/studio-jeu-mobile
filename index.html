@@ -67,12 +67,14 @@ window.SURGE_CONFIG = {
   "version": "v2.1",
   "game": {
     "columns": 6,
-    "rows": 8
+    "rows": 8,
+    "fourthColorScore": 1500
   },
   "palette": {
     "bg": "#0B1020",
+    "bgEnd": "#121933",
     "panel": "#0E1426",
-    "gridLine": "#121933",
+    "gridLine": "#2A2A33",
     "stroke": "#F5F5F0",
     "shadowUi": "#00F0FF",
     "shadowAccent": "#C8FF00",
@@ -101,7 +103,48 @@ window.SURGE_CONFIG = {
     "dockCardHeightPx": 104,
     "hudFontPx": 20,
     "hudSubFontPx": 14,
-    "zeroGlow": true
+    "zeroGlow": true,
+    "drag": {
+      "hitRadiusRatio": 0.6,
+      "haloWidthPx": 10,
+      "haloAlpha": 0.38,
+      "coreWidthPx": 2,
+      "coreColor": "#FFFFFF",
+      "tensionStart": 3,
+      "tensionMax": 6,
+      "scaleMax": 1.08,
+      "vibrationMaxPx": 1.5,
+      "vibrationHz": 18,
+      "pitchSemitonesPerNode": 1,
+      "pitchMaxSemitones": 12,
+      "loopZoom": 1.03,
+      "zoomMs": 90
+    },
+    "gravity": {
+      "fallBaseMs": 65,
+      "fallPerRowMs": 25,
+      "fallMaxMs": 240,
+      "fallEase": "Quad.easeIn",
+      "squashX": 1.2,
+      "squashY": 0.8,
+      "squashMs": 40,
+      "restoreMs": 110,
+      "restoreEase": "Back.easeOut"
+    },
+    "vortex": {
+      "durationMs": 320,
+      "freezeMs": 60,
+      "spiralMs": 170,
+      "shockMs": 90,
+      "flashColor": "#FFFFFF",
+      "spiralTurns": 1.25,
+      "spiralDecay": 3.5,
+      "shockCount": 2,
+      "shockGapMs": 25,
+      "shardCount": 14,
+      "shakeMs": 75,
+      "shakeIntensity": 0.006
+    }
   },
   "hud": {
     "title": "SURGE",
@@ -116,6 +159,7 @@ window.SURGE_CONFIG = {
         "chargeType": "combo",
         "threshold": 3,
         "maxStacks": 3,
+        "pointsPerTile": 80,
         "label": "PURGE",
         "sub": "COMBO"
       },
@@ -134,6 +178,7 @@ window.SURGE_CONFIG = {
         "unlockSector": 2,
         "maxStacks": 2,
         "pauseMs": 1000,
+        "pointsPerHit": 50,
         "label": "CLEAN",
         "sub": "VERROU"
       }
@@ -141,9 +186,11 @@ window.SURGE_CONFIG = {
     "auto": {
       "doubleScoreMs": 6000,
       "voltMs": 5000,
+      "voltGain": 35,
       "shockLineClear": 1,
       "spawnChanceBase": 0.06,
       "spawnChanceMax": 0.14,
+      "maxOnBoard": 1,
       "weights": {
         "double": 0.5,
         "volt": 0.3,
@@ -482,9 +529,7 @@ const PAL = {
   N3: 0xA855F7,
 };
 
-// Node shapes anti-daltoniens
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
-const NODE_SHAPES = ['triangle','square','diamond','circle'];
 const NODE_COLORS = [PAL.N0, PAL.N1, PAL.N2, PAL.N3];
 
 // ── SECTEURS depuis CFG ───────────────────────────────────────
@@ -557,7 +602,11 @@ const SFX = {
     o.connect(g); g.connect(this.ctx.destination);
     o.start(t); o.stop(t+duration+0.03);
   },
-  tick(step)   { this.tone(240*Math.pow(1.06,Math.min(step,16)),'triangle',0.07,0.14); },
+  tick(step) {
+    const D=CFG.visual.drag||{};
+    const semi=Math.min((step-1)*(D.pitchSemitonesPerNode??1),D.pitchMaxSemitones??12);
+    this.tone(240*Math.pow(2,semi/12),'triangle',0.07,0.14);
+  },
   loopReady()  { this.tone(587.33,'sine',0.09,0.14); this.tone(880,'sine',0.11,0.12,0.04); },
   snap(count,combo) {
     const s=Math.pow(2,Math.min(combo,8)/12);
@@ -1055,13 +1104,19 @@ class GameScene extends Phaser.Scene {
       y: this.gridY+r*this.cellSize+this.cellSize/2
     };
   }
-  pointerToCell(px,py) {
-    const c=Math.floor((px-this.gridX)/this.cellSize);
-    const r=Math.floor((py-this.gridY)/this.cellSize);
-    if (c<0||c>=this.COLS||r<0||r>=this.ROWS) return null;
-    const center=this.cellCenter(c,r);
-    if (Phaser.Math.Distance.Between(px,py,center.x,center.y)>this.cellSize*0.60) return null;
-    return {col:c,row:r};
+  // Centre occupé le plus proche dans le rayon magnétique ; accept() filtre les cibles
+  pointerToCell(px,py,accept=()=>true) {
+    const c0=Math.floor((px-this.gridX)/this.cellSize);
+    const r0=Math.floor((py-this.gridY)/this.cellSize);
+    let best=null, bestD=this.cellSize*(CFG.visual.drag?.hitRadiusRatio??0.6);
+    for (let r=Math.max(0,r0-1);r<=Math.min(this.ROWS-1,r0+1);r++)
+      for (let c=Math.max(0,c0-1);c<=Math.min(this.COLS-1,c0+1);c++) {
+        const node=this.grid[r][c];
+        if (!node||!accept(node)) continue;
+        const o=this.cellCenter(c,r), d=Math.hypot(px-o.x,py-o.y);
+        if (d<=bestD){bestD=d;best={col:c,row:r};}
+      }
+    return best;
   }
 
   // ── BACKGROUND ───────────────────────────────────────────
@@ -1626,7 +1681,7 @@ class GameScene extends Phaser.Scene {
     this._locksHitForClean++;
     if (this._locksHitForClean>=thresh) {
       this._locksHitForClean=0;
-      this._grantBonus('clean','4 impacts',nx,ny);
+      this._grantBonus('clean',`×${thresh} impacts`,nx,ny);
     }
     this._updateDockHUD();
   }
@@ -1918,7 +1973,8 @@ class GameScene extends Phaser.Scene {
     this._traceTo(pointer);
   }
 
-  _traceTo({x,y}){
+  _traceTo(pointer){
+    const {x,y}=this._boardPoint(pointer);
     const from=this.finger;
     this.finger={x,y};
     const dx=x-from.x,dy=y-from.y;
@@ -1927,8 +1983,18 @@ class GameScene extends Phaser.Scene {
       this._sampleCell(from.x+dx*i/steps,from.y+dy*i/steps);
   }
 
+  // Le dernier nœud reste candidat : il évite les allers-retours entre deux centres
+  _canTarget(node){
+    const ch=this.chain,last=ch[ch.length-1];
+    if (node===last||node===ch[ch.length-2]) return true;
+    if (!isAdjacent8(last,node)) return false;
+    if (ch.includes(node)) return ch.length>=4&&node===ch[0];
+    if (node.isLocked||(node.isFrozen&&CFG.malus.freezeTileBlocksSelection)) return false;
+    return node.isPanic||node.isBonusNode||this.chainColor===null||node.type===this.chainColor;
+  }
+
   _sampleCell(x,y){
-    const cell=this.pointerToCell(x,y); if (!cell) return;
+    const cell=this.pointerToCell(x,y,n=>this._canTarget(n)); if (!cell) return;
     const node=this.grid[cell.row][cell.col]; if (!node) return;
     const last=this.chain[this.chain.length-1];
     if (node===last) return;
@@ -2106,40 +2172,55 @@ class GameScene extends Phaser.Scene {
       this.animGuard=this.time.delayedCall(600,()=>{
         finishVortex();
       });
-      const swirl=this.add.graphics().setDepth(15).setBlendMode(Phaser.BlendModes.ADD);
-      this.tweens.addCounter({from:0,to:1,duration:320,onUpdate:tween=>{
+      if (toActuallyRemove.size===0){finishVortex();return;}
+      const V=CFG.visual.vortex||{}, cell=this.cellSize;
+      const freeze=V.freezeMs??60, spiral=V.spiralMs??170, shock=V.shockMs??90;
+      const waves=V.shockCount??2, waveGap=V.shockGapMs??25;
+      const tex=(a,b)=>this.textures.exists(a)?a:b;
+      const parts=[...toActuallyRemove].map(n=>{
+        const bt=n.bonusType||'double';
+        const key=n.isPanic?tex('node_panic','cap_panic')
+          :n.isBonusNode?tex('bonus_'+bt,'cap_'+bt):tex('tile_c'+(n.type+1),'cap'+n.type);
+        this.grid[n.row][n.col]=null;
+        const img=this.add.image(n.x,n.y,key).setDisplaySize(cell*1.06,cell*1.06).setDepth(16)
+          .setTintFill(hexToInt(V.flashColor||'#FFFFFF'));
+        return {img,col:n.isPanic?PAL.GOLD:NODE_COLORS[n.type]||PAL.WHITE,
+          r:Math.hypot(n.x-cx,n.y-cy),a:Math.atan2(n.y-cy,n.x-cx)};
+      });
+      const swirl=this.add.graphics().setDepth(17).setBlendMode(Phaser.BlendModes.ADD);
+      let phase=0;
+      this.tweens.addCounter({from:0,to:freeze+spiral+shock,duration:freeze+spiral+shock,onUpdate:tween=>{
         const t=tween.getValue();
         swirl.clear();
-        // Aspiration, flash au centre, double onde.
-        if(t<.72)for(let k=0;k<3;k++){
-          swirl.lineStyle(4,[0x57DBFF,0xC2A0FF,0xffffff][k],Math.sin(Math.PI*t/.72)).beginPath();
-          for(let j=0;j<=42;j++){
-            const a=j*.16,r=this.cellSize*1.65*Math.exp(-.4*a)*(1-t);
-            const theta=k*Math.PI*2/3+a+8*t;
-            const x=cx+r*Math.cos(theta),y=cy+r*Math.sin(theta);
-            if(j)swirl.lineTo(x,y);else swirl.moveTo(x,y);
+        if(t<freeze)return; // 1. pré-gel blanc
+        if(phase===0){
+          phase=1;
+          for(const p of parts){p.img.clearTint();this.spawnBurst(p.img.x,p.img.y,p.col,4,{x:cx,y:cy});}
+        }
+        if(t<freeze+spiral){ // 2. spirale logarithmique accélérée
+          const u=((t-freeze)/spiral)**2, turn=(V.spiralTurns??1.25)*Math.PI*2*u;
+          const decay=Math.exp(-(V.spiralDecay??3.5)*u);
+          for(const p of parts){
+            const x=cx+p.r*decay*Math.cos(p.a+turn), y=cy+p.r*decay*Math.sin(p.a+turn);
+            swirl.lineStyle(3,p.col,0.5).lineBetween(p.img.x,p.img.y,x,y);
+            p.img.setPosition(x,y).setRotation(turn).setDisplaySize(cell*(1-.85*u),cell*(1-.85*u));
           }
-          swirl.strokePath();
+          return;
         }
-        const burst=Math.max(0,1-Math.abs(t-.60)*7);
-        if(burst)swirl.fillStyle(0xffffff,burst).fillCircle(cx,cy,20*burst);
-        for(const start of [.52,.68]){
-          const u=(t-start)/(1-start);
-          if(u>0)swirl.lineStyle(4-3*u,0x90eeff,1-u).strokeCircle(cx,cy,this.cellSize*1.8*Math.sqrt(u));
+        if(phase===1){ // 3. impact
+          phase=2;
+          parts.forEach(p=>p.img.setVisible(false));
+          this.spawnBurst(cx,cy,PAL.WHITE,V.shardCount??14,null);
+          this.cameras.main.shake(V.shakeMs??75,V.shakeIntensity??0.006);
         }
-      },onComplete:()=>swirl.destroy()});
-      const total=toActuallyRemove.size;
-      if (total===0){this.isAnimating=false;this._clearAnimGuard();
-        this._postChainResolve(toActuallyRemove,isLoop,cx,cy,gained,chainNodes);return;}
-      let done=0;
-      toActuallyRemove.forEach(n=>{
-        const col=n.isPanic?PAL.GOLD:(n.isBonusNode?PAL.WHITE:(n.isLocked?PAL.LOCKED:NODE_COLORS[n.type]||PAL.WHITE));
-        this.spawnBurst(n.x,n.y,col,11,{x:cx,y:cy});
-        this.grid[n.row][n.col]=null;
-        const tc=this.add.circle(n.x,n.y,this.nodeR*0.52,col,0.9).setDepth(16);
-        this.tweens.add({targets:tc,x:cx,y:cy,scaleX:0,scaleY:0,angle:360,duration:220,ease:'Cubic.easeIn',
-          onComplete:()=>{tc.destroy();done++;if(done===total)finishVortex();}});
-      });
+        for(let i=0;i<waves;i++){
+          const u=(t-freeze-spiral-i*waveGap)/Math.max(1,shock-(waves-1)*waveGap);
+          if(u>0&&u<1)swirl.lineStyle(6-4*u,i?PAL.WHITE:0x90EEFF,1-u).strokeCircle(cx,cy,cell*2*Math.sqrt(u));
+        }
+      },onComplete:()=>{
+        swirl.destroy();parts.forEach(p=>p.img.destroy());
+        finishVortex();
+      }});
     } else {
       toActuallyRemove.forEach(n=>{
         const col=n.isPanic?PAL.GOLD:(n.isBonusNode?PAL.WHITE:NODE_COLORS[n.type]||PAL.WHITE);
@@ -2172,7 +2253,6 @@ class GameScene extends Phaser.Scene {
     if (isLoop) {
       SFX.loopSurge(this.loopStreak); vibrate([30,20,45,20,35]);
       this.hitstopTimer=70;
-      this.cameras.main.shake(240,0.015);
       this.spawnElectricRing(cx,cy,PAL.SHADOW_ACC);
       this._triggerGridPulse();
       this.showBanner(`${toActuallyRemove.size} JETONS ASPIRÉS\n+${gained}`,'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'));
@@ -2198,7 +2278,15 @@ class GameScene extends Phaser.Scene {
             node.row=writeRow;
             const target=this.cellCenter(c,writeRow);
             node.x=target.x;
-            this.tweens.add({targets:node,y:target.y,duration:155,ease:'Bounce.easeOut'});
+            const G=CFG.visual.gravity||{}, rows=Math.abs(target.y-node.y)/this.cellSize;
+            this.tweens.killTweensOf(node);
+            node.sx=node.sy=1;
+            this.tweens.add({targets:node,y:target.y,delay:Math.max(0,this.hitstopTimer),
+              duration:Math.min(G.fallMaxMs??240,(G.fallBaseMs??65)+(G.fallPerRowMs??25)*rows),
+              ease:G.fallEase||'Quad.easeIn',
+              onComplete:()=>this.tweens.add({targets:node,sx:G.squashX??1.2,sy:G.squashY??0.8,duration:G.squashMs??40,
+                onComplete:()=>this.tweens.add({targets:node,sx:1,sy:1,duration:G.restoreMs??110,ease:G.restoreEase||'Back.easeOut'})
+              })});
           }
           writeRow--;
         }
@@ -2450,6 +2538,8 @@ class GameScene extends Phaser.Scene {
       if (node){
         node.row=r;
         const target=this.cellCenter(c,r);
+        this.tweens.killTweensOf(node); // une chute en cours viserait l'ancienne ligne
+        node.sx=node.sy=1;
         this.tweens.add({targets:node,y:target.y,duration:170,ease:'Cubic.easeOut'});
       }
     }
@@ -2902,12 +2992,24 @@ class GameScene extends Phaser.Scene {
     const has=k=>this.textures.exists(k);
     const pick=(sprite,cap)=>has(sprite)?sprite:cap;
     const tile=pick('tile_c'+(node.type+1),'cap'+node.type);
+    // Tension du drag : décalages de rendu seulement, rien à restaurer sur le nœud
+    const D=CFG.visual.drag||{}, base=(D.tensionStart??3)-1;
+    const tension=this.isDragging&&this.chain.includes(node)
+      ?Phaser.Math.Clamp((this.chain.length-base)/((D.tensionMax??6)-base),0,1):0;
+    if (tension>0) {
+      const amp=(D.vibrationMaxPx??1.5)*tension;
+      const w=time*0.002*Math.PI*(D.vibrationHz??18)+node.col*1.7+node.row;
+      size*=1+((D.scaleMax??1.08)-1)*tension;
+      x+=Math.sin(w)*amp; y+=Math.cos(w*1.3)*amp;
+    }
+    const sx=node.sx??1, sy=node.sy??1;
+    y+=size*(1-sy)/2; // écrasement ancré au sol
     const put=(key,offset=0,scale=1,tint=0xFFFFFF)=>{
       const img=this.caps[used]??=this.add.image(x,y,key).setDepth(10.1);
       used++;
       if(img.texture.key!==key)img.setTexture(key);
-      img.setVisible(true).setPosition(x+offset*size,y+offset*size)
-        .setDisplaySize(size*scale,size*scale).setTint(tint);
+      img.setVisible(true).setPosition(x+offset*size*sx,y+offset*size*sy)
+        .setDisplaySize(size*scale*sx,size*scale*sy).setTint(tint);
     };
     const overlay=(sprite,cap)=>{
       if(has(sprite)){put(tile,0,1,0x7A84A8);put(sprite);}
@@ -2936,175 +3038,42 @@ class GameScene extends Phaser.Scene {
     return used;
   }
 
-  // ── TUILE STANDARD ───────────────────────────────────────
-  drawTile(g,shape,x,y,r,color,selected) {
-    const th=r, tr=6;
-    // 1. Ombre dure noire
-    g.fillStyle(PAL.SHADOW,0.80);
-    g.fillRoundedRect(x-th+CFG.visual.shadowOffset,y-th+CFG.visual.shadowOffset,th*2,th*2,tr);
-    // 2. Aplat couleur
-    g.fillStyle(color,selected?1.0:0.95);
-    g.fillRoundedRect(x-th,y-th,th*2,th*2,tr);
-    // 3. Stroke cream
-    g.lineStyle(CFG.visual.strokePx,PAL.CREAM,1.0);
-    g.strokeRoundedRect(x-th,y-th,th*2,th*2,tr);
-    // 4. Inset ligne interne sombre
-    g.lineStyle(CFG.visual.gridLinePx,0x0B0B0E,0.65);
-    g.strokeRoundedRect(x-th+4,y-th+4,th*2-8,th*2-8,Math.max(2,tr-3));
-    // 5. Pictogramme anti-daltonien
-    const picR=r*0.42; g.fillStyle(0x0E0E12,0.90);
-    if (shape==='triangle') g.fillTriangle(x,y-picR*1.0,x+picR*0.86,y+picR*0.5,x-picR*0.86,y+picR*0.5);
-    else if (shape==='square'){const sq=picR*0.88;g.fillRect(x-sq,y-sq,sq*2,sq*2);}
-    else if (shape==='diamond') g.fillPoints([{x,y:y-picR},{x:x+picR,y},{x,y:y+picR},{x:x-picR,y}],true);
-    else if (shape==='circle') g.fillCircle(x,y,picR*0.80);
-    // 6. Reflet top
-    g.fillStyle(PAL.WHITE,selected?0.24:0.13);
-    g.fillRoundedRect(x-th+4,y-th+4,th*0.88,th*0.36,2);
+  // ── ZOOM PLATEAU : caméra limitée à la grille, HUD jamais zoomé ──
+  _boardPoint(p) {
+    const cam=this.boardCam;
+    if (!cam?.visible||p.x<cam.x||p.x>cam.x+cam.width||p.y<cam.y||p.y>cam.y+cam.height) return {x:p.x,y:p.y};
+    const ox=cam.x+cam.width/2, oy=cam.y+cam.height/2;
+    return {x:ox+(p.x-ox)/cam.zoom,y:oy+(p.y-oy)/cam.zoom};
   }
-
-  // ── TUILE AUTO-BONUS avec bandeau top ×2/⚡/💥 ──────────
-  drawBonusTile(g,node,x,y,r,selected,time) {
-    const th=r,tr=6;
-    const pulse=0.95+0.05*Math.sin(time*0.006+node.col);
-    const th2=th*pulse;
-    const labels=CFG.bonuses.auto.labels||{double:'×2',volt:'⚡',shock:'💥'};
-    // Couleur selon type
-    let fillCol=PAL.WHITE;
-    if (node.bonusType==='volt') fillCol=PAL.OVERDRIVE;
-    else if (node.bonusType==='shock') fillCol=PAL.CTA_BG;
-
-    // Shadow cyan
-    g.fillStyle(PAL.SHADOW_UI,1); g.fillRoundedRect(x-th2+5,y-th2+5,th2*2,th2*2,tr);
-    // Aplat
-    g.fillStyle(fillCol,0.95); g.fillRoundedRect(x-th2,y-th2,th2*2,th2*2,tr);
-    // Stroke cream
-    g.lineStyle(CFG.visual.strokePx,PAL.CREAM,1); g.strokeRoundedRect(x-th2,y-th2,th2*2,th2*2,tr);
-    // Inset
-    g.lineStyle(CFG.visual.gridLinePx,0x0B0B0E,0.50); g.strokeRoundedRect(x-th2+4,y-th2+4,th2*2-8,th2*2-8,Math.max(2,tr-3));
-    // Bandeau top coloré avec label
-    const banH=th*0.44;
-    g.fillStyle(0x0E0E12,0.80); g.fillRoundedRect(x-th2,y-th2,th2*2,banH,{tl:tr,tr:tr,bl:0,br:0});
-    // Pictogramme dans le bandeau — forme géométrique
-    const lbl=node.bonusType==='double'?'2':node.bonusType==='volt'?'V':'X';
-    const pc=0x0E0E12; g.fillStyle(PAL.CREAM,0.90);
-    // Ligne de séparation bandeau
-    g.lineStyle(1.5,PAL.CREAM,0.60); g.lineBetween(x-th2,y-th2+banH,x+th2,y-th2+banH);
-    // Pictogramme central
-    const pR=r*0.38; g.fillStyle(0x0E0E12,0.90);
-    if (node.bonusType==='double'){
-      const bH=pR*0.28,bW=pR*1.1;
-      g.fillStyle(0x0E0E12,0.90); g.fillRect(x-bW,y+pR*0.1,bW*2,bH);
-      g.fillRect(x-bW,y-pR*0.5,bW*2,bH);
-    } else if (node.bonusType==='volt'){
-      g.fillStyle(0x0E0E12,0.90);
-      const bS=pR*0.75;
-      g.fillTriangle(x-bS*0.3,y-bS*1.0,x+bS*0.6,y,x-bS*0.1,y);
-      g.fillTriangle(x+bS*0.3,y+bS*1.0,x-bS*0.6,y,x+bS*0.1,y);
-    } else {
-      g.fillStyle(0x0E0E12,0.90);
-      g.fillCircle(x,y,pR*0.36);
-      const off=pR*0.70,lR=pR*0.20;
-      for (const [ox,oy] of [[0,-off],[0,off],[-off,0],[off,0]])
-        g.fillPoints([{x:x+ox,y:y+oy-lR},{x:x+ox+lR,y:y+oy},{x:x+ox,y:y+oy+lR},{x:x+ox-lR,y:y+oy}],true);
+  _updateBoardZoom(closable) {
+    if (!this.cameras.cameras.includes(this.boardCam)) {
+      const m=3, x=this.gridX-m, y=this.gridY-m;
+      this.boardCam=this.cameras.add(x,y,this.gridW+m*2,this.gridH+m*2).setScroll(x,y).setVisible(false);
+      this.boardCam.inputEnabled=false;
     }
-  }
-
-  // ── TUILE GEL — cyan, label GEL, distinct du cadenas ─────
-  drawFrozenTile(g,node,x,y,r,selected,time) {
-    const th=r,tr=6;
-    const flicker=0.80+0.20*Math.abs(Math.sin(time*0.004+node.col));
-    // Ombre shadow_ui
-    g.fillStyle(PAL.SHADOW_UI,0.70); g.fillRoundedRect(x-th+4,y-th+4,th*2,th*2,tr);
-    // Aplat cyan malus
-    g.fillStyle(PAL.FREEZE_TILE,0.90*flicker); g.fillRoundedRect(x-th,y-th,th*2,th*2,tr);
-    // Stroke cream épais
-    g.lineStyle(CFG.visual.strokePx,PAL.CREAM,1); g.strokeRoundedRect(x-th,y-th,th*2,th*2,tr);
-    // Inset
-    g.lineStyle(CFG.visual.gridLinePx,0x0B0B0E,0.65); g.strokeRoundedRect(x-th+4,y-th+4,th*2-8,th*2-8,Math.max(2,tr-3));
-    // Cristaux de glace — 3 lignes croisées au centre
-    g.lineStyle(2.5,0x0E0E12,0.80);
-    const iR=r*0.44;
-    g.lineBetween(x,y-iR,x,y+iR);
-    g.lineBetween(x-iR,y,x+iR,y);
-    g.lineBetween(x-iR*0.70,y-iR*0.70,x+iR*0.70,y+iR*0.70);
-    // Pastille top avec le pictogramme de tuile sous-jacent (couleur originale)
-    // Note : on superpose la forme couleur sous-jacente en translucide pour rappel
-    const baseCol=NODE_COLORS[node.type]||PAL.WHITE;
-    g.fillStyle(baseCol,0.22); g.fillCircle(x,y,r*0.38);
-  }
-
-  // ── ÉTOILE PANIC ─────────────────────────────────────────
-  drawStar(g,cx,cy,spikes,outerR,innerR,color) {
-    g.fillStyle(PAL.SHADOW,0.70);
-    const pts0=[]; let rot0=-Math.PI/2; const step=Math.PI/spikes;
-    for (let i=0;i<spikes*2;i++){const rad=i%2===0?outerR:innerR;pts0.push({x:cx+Math.cos(rot0)*rad+4,y:cy+Math.sin(rot0)*rad+4});rot0+=step;}
-    g.fillPoints(pts0,true);
-    const pts=[]; let rot=-Math.PI/2;
-    for (let i=0;i<spikes*2;i++){const rad=i%2===0?outerR:innerR;pts.push({x:cx+Math.cos(rot)*rad,y:cy+Math.sin(rot)*rad});rot+=step;}
-    g.fillStyle(color,1); g.lineStyle(3,PAL.CREAM,1); g.fillPoints(pts,true); g.strokePoints(pts,true);
-  }
-
-  // ── SURCHARGE ────────────────────────────────────────────
-  drawOvercharge(g,node,x,y,r,selected,time) {
-    this.drawTile(g,NODE_SHAPES[node.type]||'circle',x,y,r,NODE_COLORS[node.type]||PAL.WHITE,selected);
-    const flicker=0.72+0.28*Math.abs(Math.sin(time*0.008));
-    const isLow=node.overchargeCount<=1;
-    g.lineStyle(4,isLow?PAL.DANGER:PAL.OVERCHARGE,flicker);
-    g.strokeRoundedRect(x-r*1.14,y-r*1.14,r*2.28,r*2.28,7);
-    const bS=r*0.26;
-    g.fillStyle(isLow?PAL.DANGER:PAL.OVERCHARGE,0.95);
-    g.fillTriangle(x-bS*0.3,y-bS*1.1,x+bS*0.6,y-bS*0.1,x-bS*0.1,y-bS*0.1);
-    g.fillTriangle(x+bS*0.1,y+bS*1.1,x-bS*0.6,y+bS*0.1,x+bS*0.1,y+bS*0.1);
-  }
-
-  // ── VERROU ───────────────────────────────────────────────
-  drawLocked(g,node,x,y,r,selected) {
-    const isCracked=node.lockedCrans<=(CFG.locks.crackedAtCrans||1);
-    const fillCol=isCracked?PAL.LOCKED_CRACK:PAL.LOCKED;
-    const th=r,tr=6;
-    g.fillStyle(PAL.SHADOW,0.80); g.fillRoundedRect(x-th+4,y-th+4,th*2,th*2,tr);
-    g.fillStyle(fillCol,selected?1.0:0.92); g.fillRoundedRect(x-th,y-th,th*2,th*2,tr);
-    g.lineStyle(CFG.visual.strokePx,PAL.CREAM,1); g.strokeRoundedRect(x-th,y-th,th*2,th*2,tr);
-    g.lineStyle(CFG.visual.gridLinePx,0x0B0B0E,0.55); g.strokeRoundedRect(x-th+4,y-th+4,th*2-8,th*2-8,Math.max(2,tr-3));
-    // Cadenas
-    const lkPic=0x0E0E12; const lW=r*0.42,lH=r*0.33;
-    g.fillStyle(lkPic,0.90); g.fillRoundedRect(x-lW,y,lW*2,lH*2,3);
-    g.lineStyle(r*0.14,lkPic,0.90); g.beginPath(); g.arc(x,y,lW*0.76,Math.PI,0,false); g.strokePath();
-    g.fillStyle(fillCol,0.85); g.fillCircle(x,y+lH*0.80,r*0.11);
-    if (isCracked){
-      g.lineStyle(2.5,PAL.LOCKED_CRACK,0.90);
-      g.lineBetween(x-r*0.50,y-r*0.50,x+r*0.50,y+r*0.50);
-      g.lineBetween(x+r*0.28,y-r*0.50,x-r*0.28,y+r*0.50);
-      g.lineStyle(2,PAL.LOCKED_CRACK,0.60); g.strokeRoundedRect(x-th-4,y-th-4,th*2+8,th*2+8,tr+3);
-    }
+    const cam=this.boardCam, D=CFG.visual.drag||{}, max=D.loopZoom??1.03;
+    const step=(max-1)*this.game.loop.delta/(D.zoomMs??90);
+    const zoom=closable?Math.min(max,cam.zoom+step):Math.max(1,cam.zoom-step);
+    cam.setZoom(zoom).setVisible(zoom>1);
   }
 
   // ── CHAÎNE ───────────────────────────────────────────────
   renderChain() {
-    const g=this.lineGfx; g.clear();
-    if(!this.isDragging&&!this.chainFadeTimer){
-      return;
-    }
+    const g=this.lineGfx, ch=this.chain; g.clear();
+    const active=this.isDragging&&!this.isGameOver&&ch.length>0;
+    // Piloté par l'état : toute sortie du drag ramène le zoom à 1
+    this._updateBoardZoom(active&&ch.length>=4&&isAdjacent8(ch[ch.length-1],ch[0]));
+    if (!active) return;
+    const D=CFG.visual.drag||{};
     const col=this.isLoopClosed?PAL.SHADOW_ACC:(NODE_COLORS[this.chainColor]??PAL.GOLD);
-    const tip=this.isLoopClosed?this.chain[0]:this.finger;
-    const alpha=this.chainFadeAlpha!==undefined?this.chainFadeAlpha:1;
-    if(!this.chain.length)return;
-    g.lineStyle(9,col,0.70*alpha).beginPath().moveTo(this.chain[0].x,this.chain[0].y);
-    for(let i=1;i<this.chain.length;i++)g.lineTo(this.chain[i].x,this.chain[i].y);
-    g.lineTo(tip.x,tip.y).strokePath();
-    g.lineStyle(2.5,PAL.WHITE,0.85*alpha).beginPath().moveTo(this.chain[0].x,this.chain[0].y);
-    for(let i=1;i<this.chain.length;i++)g.lineTo(this.chain[i].x,this.chain[i].y);
-    g.lineTo(tip.x,tip.y).strokePath();
-    g.fillStyle(PAL.WHITE,1*alpha).fillCircle(tip.x,tip.y,5);
-    g.fillStyle(col,0.60*alpha).fillCircle(tip.x,tip.y,9);
-    if(!this.isDragging&&this.chainFadeTimer){
-      this.chainFadeAlpha=(this.chainFadeAlpha||1)-0.07;
-      if(this.chainFadeAlpha<=0){
-        this.chainFadeAlpha=1;
-        this.chainFadeTimer=false;
-        g.clear();
-      }
-    }
+    const p=this.input.manager.pointers[this.dragId];
+    const tip=this.isLoopClosed?ch[0]:(p?this._boardPoint(p):this.finger);
+    const pts=[...ch,tip], core=hexToInt(D.coreColor||'#FFFFFF');
+    g.setBlendMode(Phaser.BlendModes.ADD);
+    g.lineStyle(D.haloWidthPx??10,col,D.haloAlpha??0.38).strokePoints(pts);
+    g.lineStyle(D.coreWidthPx??2,core,1).strokePoints(pts);
+    g.fillStyle(col,0.60).fillCircle(tip.x,tip.y,9);
+    g.fillStyle(core,1).fillCircle(tip.x,tip.y,4);
   }
 
   // ── FX ───────────────────────────────────────────────────

@@ -1,672 +1,749 @@
-# Audit Visuel & UX — Cycle #30 (2026-12-23 14:24)
+# Audit Visuel & UX — Cycle #31 (2026-12-23 14:38)
 
 *(Modèle Vision exécuté : `gpt-6.3-astra` | effort=`high`)*
 
-# SURGE — Audit DA & UX Mobile · Cycle #30
+# SURGE — Audit DA & UX Mobile · Cycle #31
 
-## 🚨 Contrôle préalable des captures
+**Verdict : le saut qualitatif est majeur. SURGE ressemble enfin à un vrai jeu mobile arcade, et non plus à un prototype habillé.** La refonte des tuiles est particulièrement réussie. En revanche, la pédagogie des mécaniques spéciales et la stabilité runtime empêchent encore une validation Play Store.
 
-| Capture | Contrôle | Verdict |
+---
+
+## 0. Contrôle préalable des captures
+
+| Contrôle | Résultat | Constat |
 |---|---|---|
-| 01 — Écran titre | Logo, identité, CTA | ✅ Exploitable |
-| 02 — Gameplay précédent | Grille 6 × 8 | ✅ 48 emplacements, 24 occupés |
-| 03 — Gameplay actuel QA | Évolution visuelle identifiable | ⚠️ Visuellement identique au précédent |
-| 04 — Gameplay en action / Malus | Malus actif identifiable | 🔴 **ALERTE BLOQUANTE** |
-| Format 390 × 700 | Absence de débordement | ⚪ Non fourni |
+| `02_gameplay.png` — grille 6×8 | ✅ VALIDÉ | 6 colonnes, 8 rangées, 48 emplacements distincts. |
+| Remplissage du plateau | ✅ VALIDÉ | 4 rangées occupées, 4 disponibles, zone de danger incluse. |
+| `04_malus.png` — malus actif | ✅ VALIDÉ | SEC-04, score 3800, cadre rouge périphérique et inscription « SURTENSION 4s ». |
+| Gameplay en action | ✅ VALIDÉ | Segment lumineux jusqu'au doigt effectivement visible. |
+| Présence du dock | ✅ VALIDÉ | Les trois bonus et la jauge SURGE sont intégralement visibles en 390×844. |
+| Affichage 390×700 | ⚠️ PARTIEL | Canvas contenu dans le viewport selon télémétrie, mais aucune capture courte pour certifier la lisibilité. |
 
-**La capture 04 ne démontre aucun malus actif.** La mention « ZONE DE SURTENSION » indique une zone de danger, pas nécessairement une Surtension en cours. Aucun décompte, indicateur temporel ou changement d'état explicite ne permet de confirmer un malus.
+**Aucune alerte bloquante concernant la nature des captures.**
 
-Aucune chaîne de sélection ni trajectoire de glissement n'est clairement visible non plus.
-
-**Deuxième alerte bloquante :** l'exception de navigation invalide la certification du build capturé. Les images restent auditables visuellement, mais leur rattachement au véritable cycle #30 n'est pas garanti.
+En revanche, il existe une **alerte bloquante runtime** concernant les 48 erreurs remontées et un problème sérieux de lisibilité du malus.
 
 ---
 
 # 1. Notation stricte
 
-## Note visuelle : **4,5/10**
+| Critère | Cycle précédent | Cycle #31 | Évolution |
+|---|---:|---:|---:|
+| Identité visuelle gameplay | 5,4 | **8,4** | +3,0 |
+| Qualité et relief des tuiles | 4,8 | **8,8** | +4,0 |
+| Lisibilité du plateau | 5,5 | **8,5** | +3,0 |
+| Hiérarchie HUD | 4,7 | **8,1** | +3,4 |
+| Dock et ergonomie tactile | 5,2 | **7,9** | +2,7 |
+| Compréhension des bonus | 4,1 | **6,8** | +2,7 |
+| Compréhension des malus | — | **4,8** | Non comparable |
+| Feedback du glissé, sur capture | — | **6,7** | Non comparable |
+| Écran titre | — | **8,3** | Non comparable |
 
-## Compréhension Bonus & Malus sans tuto : **3/10**
+### Notes principales
 
-| Critère | Note | Diagnostic |
-|---|---:|---|
-| Identité et écran titre | 6/10 | Impact immédiat, mais esthétique encore générique |
-| Direction artistique Energy-Pop | 4/10 | Couleurs énergiques, matériaux insuffisants |
-| Relief et qualité des keycaps | 4/10 | Aspect autocollant plutôt que touche physique |
-| Lisibilité du plateau | 6/10 | Géométrie claire, surcharge de contours |
-| HUD et hiérarchie | 3/10 | Contrastes faibles et collisions visuelles |
-| Dock des pouvoirs | 3,5/10 | Structure pertinente, exécution insuffisante |
-| Accessibilité daltoniens | 5/10 | Formes utiles, palette non conforme |
-| Compréhension des bonus | 4/10 | Noms identifiables, fonctionnement opaque |
-| Compréhension des malus | 2/10 | Danger suggéré, état actif indémontrable |
-| VFX et sensations tactiles | N/V | Action non capturée |
+| | Note |
+|---|---:|
+| **NOTE VISUELLE GLOBALE** | **8,2/10** |
+| **COMPRÉHENSION BONUS & MALUS SANS TUTO** | **6,0/10** |
+| **Préparation à la publication** | **NON VALIDÉE** |
 
-**Verdict : prototype fonctionnel en apparence, pas candidat Play Store.**
-
-Le problème n'est pas le manque de couleurs. C'est le manque de hiérarchie entre les informations. Les bordures décoratives sont actuellement plus lisibles que les informations nécessaires pour jouer.
+Le gameplay statique approche réellement le seuil commercial de 8,5. Ce n'est plus la direction artistique fondamentale qui pose problème : c'est la transmission de l'information pendant la partie.
 
 ---
 
 # 2. Verdict Avant / Après
 
-## Cycle précédent → Cycle #30 : stagnation visuelle observable
+## 🟢 Progrès majeurs
 
-Les captures 02 et 03 sont visuellement indiscernables.
+### A. Les tuiles : la meilleure décision de ce cycle
 
-| Élément | Avant | Après | Évolution |
-|---|---|---|---|
-| Plateau | Noir, cadre blanc et citron | Identique | ➖ |
-| Keycaps | Bordures blanches épaisses | Identiques | ➖ |
-| Palette | Cyan, rose, vert | Identique | ➖ |
-| Score | Aspect dédoublé | Identique | ➖ |
-| Objectif | Très sombre | Identique | ➖ |
-| Dock | Petits textes, cadres épais | Identique | ➖ |
-| Jauge SURGE | Superposition visuelle | Identique | ➖ |
-| Verrous | Cadenas et symboles | Identiques | ➖ |
+**Avant :**
+- Contours blancs épais répétés.
+- Multiplication des bordures internes.
+- Ombres dures et décalées.
+- Aspect autocollant ou bouton HTML rétro.
+- Beaucoup de bruit visuel pour peu d'information.
 
-### Progrès démontrés
+**Maintenant :**
+- Reflet spéculaire supérieur.
+- Flanc inférieur coloré donnant une vraie épaisseur.
+- Coins arrondis cohérents.
+- Pictogrammes centraux foncés, larges et immédiatement identifiables.
+- Séparation naturelle par le fond sombre.
 
-Aucun progrès graphique significatif démontrable sur les captures fournies.
+Le résultat évoque des **touches physiques en résine brillante**. C'est exactement le vocabulaire visuel attendu pour de l'Arcade Tactile.
 
-### Régressions démontrées
+**Ne pas revenir sur cette direction.**
 
-Aucune régression visuelle certaine non plus. En revanche, plusieurs écarts avec le System Design attendu persistent.
+### B. Le plateau respire enfin
 
-### Incohérences particulièrement préoccupantes
+L'ancienne version enfermait la grille dans un cadre blanc avec une seconde bordure jaune décalée. Ce cadre attirait presque autant l'œil que les pièces.
 
-| Mécanique | Attendu | Visible à l'écran |
+La nouvelle version possède :
+- Un fond indigo cohérent.
+- Un plateau encaissé discret.
+- Des alvéoles vides arrondies.
+- Une meilleure exploitation de la largeur.
+- Une séparation nettement plus propre entre jeu et interface.
+
+Le regard se dirige immédiatement vers les combinaisons possibles.
+
+### C. Le HUD devient exploitable
+
+Le remplacement de l'ancien objectif presque invisible « Ferme 3 boucles » par :
+
+**VORTEX 0/3**  
+◇ ◇ ◇
+
+est une excellente décision.
+
+L'objectif est central, quantifié et renforcé par une représentation graphique. Le score est enfin dominant et le secteur est clairement isolé.
+
+### D. Le dock a changé de catégorie
+
+Avant, le dock semblait comprimé sous le plateau, avec des éléments visiblement superposés autour des jauges.
+
+Maintenant :
+- Les trois cartes sont individualisées.
+- Les couleurs fonctionnelles sont cohérentes.
+- Les jauges sont segmentées.
+- Les stocks sont explicités.
+- FREIN disponible ressort immédiatement.
+- La jauge SURGE possède son propre espace.
+
+La différence entre disponible et indisponible est particulièrement réussie.
+
+### E. L'écran titre possède une vraie signature
+
+Très bon travail sur :
+- Le logo jaune acide avec décalage rose.
+- La démonstration graphique de fermeture d'une boucle.
+- Le CTA « JOUER » largement dominant.
+- La hiérarchie entre partie et atelier.
+- La cohérence des tuiles entre titre et gameplay.
+
+La consigne :
+
+> Relie 3 jetons de même couleur.  
+> À partir de 4, reviens au premier.
+
+est courte, concrète et accompagnée d'un exemple.
+
+C'est une bonne pédagogie visuelle.
+
+---
+
+## 🔴 Régressions et faiblesses résiduelles
+
+### A. Les crans des verrous ont disparu visuellement
+
+C'est la plus grosse incohérence entre le System Design et les captures.
+
+Sur le plateau actuel :
+
+- Verrou intact : cadenas noir sur fond bleu.
+- Verrou fissuré : cadenas noir sur fond orange avec fissure blanche.
+
+La différence d'état est visible, **mais pas la quantité de résistance restante**.
+
+Le cahier des charges demande :
+
+| État | Attendu | Observé |
 |---|---|---|
-| PURGE | 3 combos | `COMBO 2/4` ❌ |
-| FREIN | 2 Vortex | `VORTEX 0/2` ✅ |
-| CLEAN | 4 crans | `VERROU 0/3` ❌ |
-| Disponibilité | `TAP ×N` | `PRÊT ×1` très brouillé ❌ |
-| Verrou intact | Deux crans bleus | Cadenas bleu sans deux crans clairement lisibles ❌ |
-| Verrou fissuré | Un cran orange | Symbole orange ambigu ⚠️ |
+| Intact | Deux crans bleus | Cadenas bleu sans crans distincts |
+| Fissuré | Un cran orange | Cadenas orange fissuré |
+| Libéré | Aucun cran | Non vérifiable |
 
-Le FREIN affichant `0/2` avec une utilisation disponible n'est pas nécessairement une erreur : une jauge réinitialisée peut coexister avec un stock déjà acquis. En revanche, cette distinction est mal expliquée graphiquement.
+On comprend qu'un verrou est abîmé. On ne sait pas qu'il possède deux points de résistance au départ.
 
-**Hypothèse prioritaire à vérifier :** ancienne configuration, ancien rendu ou captures obsolètes. L'erreur de navigation empêche de trancher.
+C'est également ce qui rend la progression CLEAN difficile à comprendre.
+
+### B. La zone de danger est trop sombre
+
+Le texte « ZONE DANGER » est presque absorbé par son fond violet foncé.
+
+La ligne rouge de séparation est elle aussi trop discrète.
+
+Le précédent plateau était visuellement beaucoup plus mauvais, mais sa ligne rouge matérialisait plus franchement la limite dangereuse.
+
+**La nouvelle version gagne en élégance et perd en communication du danger.**
+
+### C. La jauge fine sous le plateau reste mystérieuse
+
+Une barre horizontale très fine est visible immédiatement sous la grille.
+
+Elle ne possède ni libellé, ni pictogramme, ni indication temporelle identifiable sur ces captures.
+
+S'il s'agit de la progression vers la prochaine poussée, c'est une information stratégique majeure qui ressemble aujourd'hui à un séparateur graphique.
+
+### D. Le glissé ne donne pas encore assez de puissance
+
+La capture en action montre bien un trait bleu-blanc reliant une tuile au doigt.
+
+Mais :
+- Le segment est assez fin.
+- La tuile d'origine ne paraît pas beaucoup plus engagée que ses voisines.
+- Le point terminal manque de personnalité.
+- Le trait traverse visuellement une tuile rose sans rendre immédiatement évident qu'elle ne fait pas partie de la chaîne.
+
+La connexion est visible, mais elle ne donne pas encore cette impression de **courant électrique sous tension** attendue.
+
+Une capture fixe ne permet toutefois pas de juger la progression de tension, les vibrations ou le Vortex animé.
 
 ---
 
 # 3. Audit Arcade Tactile & ergonomie pouce
 
-## A. Écran titre — 6/10
+## 3.1 Respect de la charte non négociable
 
-### Ce qui fonctionne
-
-- Logo SURGE immédiatement identifiable.
-- Contraste citron/noir efficace.
-- Bouton JOUER généreux et facilement accessible.
-- Silhouette générale simple, sans surcharge de menus.
-
-### Ce qui ne fonctionne pas
-
-- Les symboles flottants ressemblent à des éléments de prototype.
-- Le fond presque noir manque de profondeur.
-- Le contour blanc et l'ombre cyan décalée évoquent davantage le néobrutalisme que l'arcade tactile premium.
-- La baseline est trop petite pour constituer un argument de découverte.
-- Le rendu typographique manque de netteté.
-
-Le titre promet une expérience énergique, mais pas encore une expérience de manipulation d'objets physiques.
-
-**À conserver :** le logo massif et le CTA rose.
-
-**À remplacer :** les formes flottantes plates par les véritables keycaps du gameplay, éclairées et mises en scène.
+| Exigence | Statut | Analyse |
+|---|---|---|
+| Fond ardoise-indigo profond | ✅ | Direction chromatique respectée visuellement. |
+| Plateau encaissé | ✅ | Excellent progrès. |
+| Absence de contours blancs massifs | ✅ | Défaut précédent supprimé. |
+| Keycaps 3D glossy | ✅ Visuel | Rendu très convaincant. |
+| Chargement effectif des sprites | ⚠️ | Impossible de distinguer avec certitude sprites et fallback. |
+| Absence de halo permanent | ✅ Visuel | Pas de pollution lumineuse permanente évidente. |
+| ADD réservé aux actions | ⚠️ | Impossible de contrôler le BlendMode depuis une capture. |
+| Palette accessible | ✅ Partiel | Trois couples couleur-forme visibles et convaincants. |
+| Quatrième couleur violette | ⚠️ | Absente des captures. |
+| HUD sans troncature 390×844 | ✅ | Aucun débordement manifeste. |
+| HUD sans troncature 390×700 | ⚠️ | Non certifié visuellement. |
 
 ---
 
-## B. Plateau — 4/10
+## 3.2 Relief des tuiles : 8,8/10
 
-### Non-conformité majeure à la charte
+Le relief est désormais construit correctement :
 
-Le plateau ressemble actuellement à une boîte noire entourée d'un cadre blanc avec une extrusion jaune citron.
+1. Accroche lumineuse en haut.
+2. Surface principale saturée.
+3. Léger modelé sur les bords.
+4. Semelle inférieure plus sombre.
+5. Symbole foncé au centre.
 
-Il devrait donner l'impression d'une **surface encaissée dans une console de jeu**.
+La lumière vient globalement de la même direction sur toutes les pièces.
 
-| Propriété | État visible | Cible |
-|---|---|---|
-| Fond général | Presque noir uniforme | Dégradé `#0B1020 → #121933` |
-| Surface du plateau | Gris noir | `#0E1426` |
-| Cadre | Blanc épais | Liseré indigo discret |
-| Profondeur | Ombre extérieure dure | Ombre intérieure progressive |
-| Quadrillage | Faiblement visible | Subtil, régulier |
-| Danger | Rouge sombre | Rouge lisible, animation conditionnelle |
+Le plus important : **les tuiles donnent envie d'être touchées.**
 
-Le cadre blanc du plateau attire autant l'attention que les tuiles. C'est une erreur de hiérarchie.
+### À préserver impérativement
 
-**Le plateau doit reculer visuellement. Les touches doivent avancer.**
+- Pas de contour blanc périphérique supplémentaire.
+- Pas de glow permanent.
+- Pas d'augmentation globale de la saturation.
+- Pas de texture complexe dans les symboles.
+- Pas de retour aux ombres noires décalées.
+
+Le prochain gain qualitatif doit venir du mouvement, pas d'une nouvelle refonte statique.
 
 ---
 
-## C. Keycaps et relief — 4/10
+## 3.3 Contraste et lecture à 48 px
 
-C'est le principal chantier artistique du jeu.
+Sur la capture actuelle, ramenée à ses dimensions logiques :
 
-Les tuiles présentent actuellement :
-
-- Un contour blanc épais répété.
-- Une bordure intérieure noire.
-- Une ombre dure répétitive.
-- Un aplat coloré relativement uniforme.
-- Un pictogramme central noir.
-- Quelques reflets géométriques peu naturels.
-
-Le résultat évoque davantage des stickers empilés que des boutons glossy moulés.
-
-### Comparaison matière
-
-| Composant | Actuel | Attendu |
-|---|---|---|
-| Face supérieure | Aplat saturé | Dégradé lumineux doux |
-| Biseau | Trait noir | Transition tonale |
-| Reflet | Rectangle clair | Reflet spéculaire courbe |
-| Tranche | Ombre noire | Teinte dérivée de la couleur |
-| Contour | Blanc dominant | Fin liseré teinté |
-| Profondeur | Décalage graphique dur | Volume cohérent |
-| Repos | Très chargé | Calme et tactile |
-| Action | Non vérifiable | Impulsion lumineuse ponctuelle |
-
-### Spécification recommandée à 48 px
-
-| Paramètre | Cible |
+| Élément | Dimension approximative |
 |---|---:|
-| Taille visuelle | 46–48 px |
-| Rayon de coin | 10–12 px |
-| Épaisseur du biseau | 3–4 px |
-| Contour extérieur | 0–1 px |
-| Taille du pictogramme | 20–24 px |
-| Tranche inférieure | 3–5 px |
-| Reflet supérieur | 12–18 % d'opacité |
-| Ombre diffuse | 15–22 % d'opacité |
-| Halo permanent | Aucun |
+| Pas de grille | 62 px |
+| Largeur visuelle d'une tuile | 54 px |
+| Espacement entre tuiles | 8 px |
+| Taille des symboles principaux | 22–27 px |
+| Largeur d'une carte bonus | 120 px |
+| Hauteur d'une carte bonus | 105 px |
 
-Le sprite devrait être produit à une résolution supérieure à sa taille d'affichage, idéalement 128 × 128 ou 192 × 192, puis réduit proprement.
+Ces dimensions sont très confortables en 390×844.
 
-### Sprites : état non vérifié
+Les triangles, carrés et losanges restent très facilement discernables à petite taille.
 
-Il est impossible de conclure à partir du seul rendu que les sprites de `assets/sprites/` sont absents ou chargés.
+### Attention au format court
 
-En revanche, **le résultat affiché ne respecte pas la qualité matière demandée**, quelle que soit sa provenance.
-
----
-
-## D. Palette anti-daltoniens — 5/10
-
-### Charte manifestement non respectée
-
-| Type | Palette attendue | Palette observée |
-|---|---|---|
-| C1 — Triangle | 🔴 `#FF4F6D` | Cyan ❌ |
-| C2 — Carré | 🔵 `#3B82FF` | Rose ❌ |
-| C3 — Losange | 🟢 `#B8FF2E` | Vert émeraude ❌ |
-| C4 — Cercle | 🟣 `#A855F7` | Non identifiable sur la grille |
-
-### Point positif
-
-L'utilisation de formes distinctes constitue une bonne base d'accessibilité. Triangle, carré et losange restent différenciables indépendamment de leur couleur.
-
-### Points à corriger
-
-- Uniformiser la taille optique des pictogrammes.
-- Renforcer leur contraste selon la luminosité de chaque face.
-- Éviter que les badges de statut recouvrent les formes principales.
-- Vérifier le rendu en simulation protanopie, deutéranopie et tritanopie.
-
-Le triangle cyan comportant un badge orange `2` est particulièrement ambigu : bonus, multiplicateur, verrou ou compteur de tours ?
-
-Une seconde de lecture ne suffit pas.
-
----
-
-## E. HUD supérieur — 3/10
-
-### Problèmes visibles
-
-- Le score `0` semble dessiné deux fois avec un décalage.
-- `BEST 0` est presque invisible.
-- `Ferme 3 boucles` manque fortement de contraste.
-- `SEC-02` est beaucoup plus visible que l'objectif.
-- Une centaine de pixels environ sont inutilisés au-dessus du HUD sur le format fourni.
-
-Le secteur ne devrait pas être l'information dominante.
-
-### Hiérarchie recommandée
+La télémétrie annonce :
 
 ```text
-  12 480           SECTEUR 02       Ⅱ
-  RECORD 18 640
-
-  ◎ Ferme 3 boucles              1/3
+Viewport : 390 × 700
+Canvas   : 323 × 700
 ```
 
-| Élément | Taille cible |
-|---|---:|
-| Score | 28–32 px |
-| Secteur | 14–16 px |
-| Objectif | 13–14 px |
-| Record | 11–12 px |
-| Texte secondaire | `#AAB7D8` |
-| Texte principal | `#F3F6FF` |
+Le facteur de réduction est donc approximativement de **0,828** par rapport à la capture principale.
 
-Les informations fonctionnelles doivent conserver un contraste élevé, même lorsqu'elles sont secondaires.
-
----
-
-## F. Jauges de poussée et SURGE — 2,5/10
-
-C'est actuellement la zone la plus dégradée de l'écran.
-
-Entre le plateau et le dock, on distingue :
-
-- Plusieurs barres horizontales concurrentes.
-- Des contours citron.
-- Une petite progression cyan.
-- Un texte partiellement masqué.
-- Un rectangle cyan SURGE occupant la partie droite.
-
-Il est impossible de comprendre immédiatement quelle barre représente la menace et laquelle représente la récompense.
-
-### Refonte recommandée
-
-```text
-↑ POUSSÉE     ━━━━━━━━━━━╸━━━━    12 s
-
-ϟ SURGE       ━━━━━━━╸━━━━━━━━    44%
-```
-
-- Poussée : orange puis rouge à l'approche de l'échéance.
-- SURGE : cyan électrique.
-- Libellés fixes, sans chevauchement.
-- Valeurs numériques explicites.
-- Barre SURGE lumineuse uniquement lors des gains et de l'activation.
-
-**Ne jamais utiliser le même langage visuel pour un danger et une récompense.**
-
----
-
-## G. Dock des pouvoirs — 3,5/10
-
-Le concept des trois cartes est bon. L'exécution est encore très loin de l'objectif.
-
-### Ce qui fonctionne
-
-- Trois pouvoirs accessibles simultanément.
-- Position basse favorable au pouce.
-- Largeur suffisante pour trois cibles tactiles.
-- Présence d'une progression et d'un compteur.
-
-### Ce qui échoue
-
-- Cadres blancs trop épais.
-- Texte extrêmement petit.
-- PURGE et CLEAN paraissent presque désactivés définitivement.
-- Compteurs isolés sans signification intuitive.
-- Bouton FREIN brouillé et visuellement tassé.
-- Aucun effet de pouvoir expliqué directement.
-- Aucune durée d'activité démontrée.
-
-### Dock cible
-
-```text
-┌────────────┐ ┌────────────┐ ┌────────────┐
-│ ✦ PURGE    │ │ ❄ FREIN    │ │ ✧ CLEAN    │
-│ Une couleur│ │ -40% · 5s  │ │ -1 cran    │
-│ ■ ■ □      │ │ ■ ■        │ │ ■ □ □ □    │
-│ 2/3 combos │ │ TAP ×1     │ │ 1/4 crans  │
-└────────────┘ └────────────┘ └────────────┘
-```
-
-Maquette indicative des informations à hiérarchiser, et non reproduction de l'état actuel.
-
-### Les quatre états indispensables
-
-| État | Apparence |
-|---|---|
-| Verrouillé | Surface sombre, icône atténuée, texte lisible |
-| En charge | Segments colorés, progression explicite |
-| Disponible | Surface lumineuse, `TAP ×N` très contrasté |
-| Actif | Durée restante visible et animation de consommation |
-
-Lorsqu'une utilisation est disponible, le compteur de stock et la progression vers l'utilisation suivante doivent rester distincts.
-
-Exemple :
-
-```text
-       ❄ FREIN
-      -40% · 5s
-       ▰ ▱  1/2
-       TAP ×2
-```
-
-Le joueur comprend alors l'effet, la prochaine recharge et le stock actuel.
-
----
-
-## H. Ergonomie du pouce et occupation verticale
-
-Sur la capture 390 × 844, les dimensions apparentes sont approximativement :
-
-| Zone | Mesure estimée | Verdict |
-|---|---:|---|
-| Largeur plateau | 346 px | ✅ |
-| Hauteur plateau | 462 px | ✅ |
-| Pas de grille | 57–58 px | ✅ |
-| Taille apparente des touches | 41–43 px | ⚠️ |
-| Largeur d'une carte | 112 px | ✅ |
-| Hauteur d'une carte | 75 px | ✅ |
-| Espace supérieur avant HUD | ~105 px | ❌ Excessif |
-| Espace inférieur après dock | ~60 px | ⚠️ À rationaliser |
-
-Les touches sont visuellement petites par rapport à la surface disponible. La géométrie de la grille permet de les agrandir sans réduire sensiblement les espaces entre elles.
-
-La taille réelle des zones tactiles reste à vérifier dans le code.
-
-### Adaptation recommandée
-
-| Paramètre | 390 × 844 | 390 × 700 |
+| Élément | 390×844 | 390×700 estimé |
 |---|---:|---:|
-| HUD | 82 px | 66 px |
-| Plateau | 464 px | 448 px |
-| Jauges | 44 px | 38 px |
-| Dock | 96 px | 84 px |
-| Marges et respiration disponibles | 158 px | 64 px |
+| Tuile visible | 54 px | 45 px |
+| Pas de grille | 62 px | 51 px |
+| Carte bonus | 120 px | 99 px |
+| Texte secondaire de jauge | ~11 px | ~9 px |
 
-Ces budgets verticaux sont réalisables sur le papier, sous réserve des safe areas et d'une validation en exécution.
+Les zones de jeu restent potentiellement acceptables grâce au pas de grille. En revanche, les petits textes deviennent préoccupants.
 
-**Aucune certification du format 390 × 700 n'est possible actuellement.**
+**Un canvas qui rentre dans le viewport n'est pas nécessairement une interface lisible.**
 
 ---
 
-# 4. Audit de compréhension du System Design
+## 3.4 Palette anti-daltoniens : 8,5/10 sur les couleurs visibles
 
-| Système | Compréhensible sans tuto ? | Diagnostic |
+| Couleur attendue | Symbole | Résultat |
 |---|---|---|
-| Boucles | 🟠 Partiellement | Objectif présent, geste non démontré |
-| Vortex | 🔴 Non | Aucun retour visuel identifiable |
-| PURGE | 🟠 Partiellement | Nom visible, effet inconnu |
-| FREIN | 🟠 Partiellement | Nom intuitif, intensité et durée absentes |
-| CLEAN | 🔴 Non | Relation aux crans insuffisamment explicite |
-| Stock des pouvoirs | 🔴 Non | Compteurs ambigus |
-| Verrous | 🟠 Partiellement | Cadenas reconnaissable, résistance inconnue |
-| ×2 | 🔴 Non confirmé | Badge numérique ambigu |
-| VOLT | ⚪ Non vérifiable | Aucun état suffisamment explicite |
-| SHOCK | ⚪ Non vérifiable | Aucun état suffisamment explicite |
-| SURGE | 🔴 Non | Jauge visuellement confuse |
-| Surcharge | ⚪ Non vérifiable | Aucun décompte capturé |
-| Surtension | 🔴 Non démontrée | Zone visible, activation non démontrée |
-| Tassement | ⚪ Non vérifiable | Aucune alerte capturée |
-| Gel | ⚪ Non vérifiable | Aucun état de blocage capturé |
-| Double poussée | ⚪ Non vérifiable | Nécessite une séquence temporelle |
-| Panic | ⚪ Non vérifiable | Non capturé |
+| C1 `#FF4F6D` | △ | ✅ Très lisible |
+| C2 `#3B82FF` | □ | ✅ Très lisible |
+| C3 `#B8FF2E` | ◇ | ✅ Excellent contraste |
+| C4 `#A855F7` | ○ | ⚠️ Non observable |
 
-Les probabilités d'apparition, les délais, les règles de respiration, les gains de points et les plafonds de stock ne peuvent pas être validés à partir de ces images.
+L'association systématique couleur + forme est la bonne solution.
 
-### Problème de vocabulaire des malus
+Même lorsque les couleurs deviennent difficiles à distinguer, la géométrie conserve l'information.
 
-Le joueur doit comprendre l'effet immédiatement, même s'il ignore le nom du malus.
+Le rendu glossy modifie naturellement la luminosité des couleurs : les captures ne permettent pas de certifier les valeurs hexadécimales sources.
 
-| Malus | Affichage recommandé |
+### Point faible : les tuiles spéciales
+
+Le vocabulaire graphique des tuiles normales est supérieur à celui des tuiles spéciales.
+
+- Le multiplicateur blanc ×2 est excellent.
+- Le cadenas est compréhensible.
+- Le cadenas fissuré est compréhensible comme état dégradé.
+- Le symbole cyan en forme d'astérisque est ambigu.
+- La tuile avec compteur rouge et badge éclair est chargée en informations concurrentes.
+
+Le joueur identifie mieux les familles normales que les états exceptionnels. Or ce sont précisément ces derniers qui exigent une décision rapide.
+
+---
+
+## 3.5 Ergonomie pouce et dock : 7,9/10
+
+### Ce qui fonctionne
+
+- Dock dans la zone basse accessible.
+- Trois grandes surfaces distinctes.
+- FREIN actif immédiatement visible en cyan.
+- Stocks indisponibles correctement désaturés.
+- Pas de bouton critique dans les angles supérieurs.
+- Séparation suffisante entre les tuiles basses et les bonus.
+
+### Ce qui reste problématique
+
+**1. « TAP ×1 » n'explique pas l'effet.**
+
+On comprend qu'une utilisation est disponible. On ne sait pas ce qu'elle produit.
+
+**2. « Impacts 0/4 » est trop générique.**
+
+Impacts de quoi ? Destruction de tuiles ? Combos ? Vortex ? Verrous ?
+
+**3. Le bouton ACTIVER de SURGE est peu explicite.**
+
+Le système indique :
+
+> À 100, pause de poussée pendant 3,5 s.
+
+La présence d'un bouton ACTIVER suggère une activation manuelle. Les captures ne permettent pas de savoir si ce fonctionnement est intentionnel.
+
+Il faut lever cette ambiguïté entre règle et interface.
+
+**4. Le lien d'aide inférieur est proche du bord.**
+
+« COMMENT GAGNER DES BONUS » est visible, mais sa proximité avec le bas de l'écran impose de vérifier la safe area et la hauteur réelle de sa zone interactive.
+
+---
+
+# 4. Compréhension Bonus & Malus sans tutoriel
+
+## 4.1 Bonus
+
+| Mécanique | Compréhension | Diagnostic |
+|---|---:|---|
+| PURGE | 6/10 | Progression claire, effet réel inconnu. |
+| FREIN | 8/10 | Nom et disponibilité efficaces, durée et intensité absentes. |
+| CLEAN | 4,5/10 | Relation avec les crans de verrou insuffisante. |
+| SURGE | 6,5/10 | Recharge comprise, récompense finale peu explicite. |
+| ×2 | 9/10 | Multiplicateur immédiatement compris, durée inconnue. |
+| VOLT | — | Non identifiable avec certitude. |
+| SHOCK | — | Non identifiable avec certitude. |
+| Gestes facultatifs | 5/10 | Existence suggérée par l'écran titre, fonctionnement non démontré. |
+
+### Très bonne nouvelle : les dénominateurs visibles sont corrigés
+
+| Bonus | Ancien affichage | Actuel | Attendu |
+|---|---|---|---|
+| PURGE | 2/4 | **2/3** | 3 combos |
+| FREIN | 0/2 | **0/2** | 2 Vortex |
+| CLEAN | 0/3 | **0/4** | 4 crans |
+| SURGE | Peu lisible | **+22 % par Vortex** | +22 |
+
+C'est une réelle progression de cohérence entre interface et System Design.
+
+En revanche, ces captures ne prouvent pas que les dénominateurs sont effectivement lus depuis la configuration, ni que les récompenses sont correctement créditées.
+
+---
+
+## 4.2 Malus : le principal échec UX du cycle
+
+### SURTENSION — 4,5/10
+
+La capture malus présente :
+
+- Un cadre rouge périphérique.
+- Des chevrons diagonaux dans les coins.
+- Une inscription centrale « SURTENSION 4s ».
+- Une tuile avec un compteur et un badge éclair.
+- Une tuile cyan spéciale.
+
+Le joueur comprend qu'un événement négatif se produit.
+
+**Il ne comprend pas suffisamment lequel, ni sa conséquence.**
+
+Le texte central rouge sombre sur indigo est beaucoup trop peu contrasté. Sur un téléphone en extérieur ou avec une luminosité réduite, il risque de disparaître presque entièrement.
+
+Le cadre rouge est plus visible que l'information qu'il est censé accompagner.
+
+### Ce que le joueur devrait comprendre en moins d'une seconde
+
+```text
+⚡ SURTENSION          4 s
+   POUSSÉE ×1,75
+```
+
+Actuellement, il doit déjà connaître la mécanique pour interpréter l'alerte.
+
+### Autres malus
+
+| Malus | Ce que la capture permet de valider |
 |---|---|
-| Surcharge | `⚠ SURCHARGE · 5` |
-| Surtension | `⚡ POUSSÉE ×1,75 · 3,2 s` |
-| Tassement | `↓ TASSEMENT IMMINENT` |
-| Gel | `❄ SÉLECTION BLOQUÉE · 3 s` |
-| Double poussée | `↑↑ DOUBLE POUSSÉE · 1/2` |
+| Surcharge | Compteur spécial potentiellement visible, identification incertaine. |
+| Surtension | État actif confirmé visuellement. |
+| Tassement | Non observable. |
+| Gel | Tuile cyan potentiellement associée, blocage de sélection non vérifiable. |
+| Double poussée | Non observable. |
 
-Un bandeau contextuel compact, accompagné d'un effet localisé sur le plateau, suffirait. Pas besoin de fenêtre modale ni de tutoriel supplémentaire.
-
----
-
-# 5. Top 3 correctifs prioritaires
-
-## P0 — Rétablir la fiabilité du build et synchroniser les règles
-
-**Impact : bloquant · JSON + JS + outil de capture**
-
-### Dans `game_config.json`
-
-Vérifier que les paramètres effectifs correspondent au System Design :
-
-| Paramètre | Valeur cible |
-|---|---:|
-| PURGE — combos par charge | 3 |
-| PURGE — stock maximal | 3 |
-| FREIN — Vortex par charge | 2 |
-| FREIN — stock maximal | 3 |
-| FREIN — multiplicateur | 0,6 |
-| FREIN — durée | 5 000 ms |
-| CLEAN — crans par charge | 4 |
-| CLEAN — stock maximal | 2 |
-| CLEAN — pause | 1 000 ms |
-| SURGE — gain par boucle | 22 |
-| SURGE — pause | 3 500 ms |
-| Gestes — cooldown | 10 000 ms |
-
-Les noms réels des clés sont à confirmer dans le fichier existant.
-
-### Dans le JS
-
-- Faire dériver les libellés du dock des mêmes valeurs que la logique métier.
-- Supprimer les dénominateurs codés en dur.
-- Séparer `progression`, `stock` et `activeTimeRemaining`.
-- Exposer la configuration réellement chargée au mode QA.
-- Afficher un identifiant de build en mode QA.
-- Corriger le script de navigation.
-
-**Critère de validation :** une capture montrant `COMBO 2/3`, `VORTEX 0/2`, `CRANS 0/4` et `TAP ×1` lisibles.
+Il serait incorrect de valider les durées, les fréquences ou les effets fonctionnels depuis ces seules images.
 
 ---
 
-## P1 — Remplacer entièrement le rendu des keycaps
+# 5. TOP 3 correctifs prioritaires — Cycle #32
 
-**Impact visuel : maximal · JS + assets + JSON si palette externalisée**
+## P0 — Corriger les erreurs de chargement et certifier les sprites
 
-### Dans `game_config.json`
+**Impact : stabilité, performances, conformité graphique.**
 
-Externaliser les couleurs si le moteur les consomme déjà :
+**Responsabilité : CODE JS + fichiers assets.**
+
+Les 48 erreurs console sont incompatibles avec une validation de production.
+
+Le rapprochement entre 48 erreurs et 48 cellules est suffisamment suspect pour justifier une investigation, mais **ne démontre pas que les sprites sont responsables**.
+
+### Intervention demandée
+
+1. Journaliser chaque URL exacte qui retourne une 404.
+2. Identifier les requêtes dupliquées.
+3. Vérifier les chemins relatifs vers `assets/sprites/`.
+4. Vérifier la casse réelle des noms de fichiers.
+5. Centraliser le chargement des textures.
+6. Réutiliser les textures chargées plutôt que relancer des requêtes par cellule.
+7. Conserver un fallback procédural mis en cache lorsqu'un sprite est réellement absent.
+8. Exposer le mode de rendu effectivement utilisé dans la télémétrie QA.
+
+### Télémétrie cible proposée
 
 ```json
 {
-  "palette": {
-    "C1": "#FF4F6D",
-    "C2": "#3B82FF",
-    "C3": "#B8FF2E",
-    "C4": "#A855F7"
-  },
-  "board": {
-    "backgroundTop": "#0B1020",
-    "backgroundBottom": "#121933",
-    "surface": "#0E1426"
-  }
+  "error_count": 0,
+  "http_404_count": 0,
+  "tile_render_mode": "sprites",
+  "missing_sprite_keys": [],
+  "loaded_sprite_count": 4
 }
 ```
 
-Exemple de structure cible, pas une affirmation sur le schéma actuellement disponible.
+Le dernier compteur est à adapter au manifeste réel des sprites de couleurs.
 
-### Dans le JS et les assets
+**Ne pas masquer les erreurs console pour obtenir artificiellement zéro.**
 
-- Charger prioritairement les sprites depuis `assets/sprites/`.
-- Générer un fallback procédural biseauté uniquement si nécessaire.
-- Générer les textures une seule fois puis les réutiliser.
-- Supprimer les contours blancs épais.
-- Supprimer les ombres dures systématiques.
-- Restaurer la correspondance couleur/forme.
-- Ajouter un état pressé avec léger enfoncement.
-- Réserver `BlendModes.ADD` aux VFX temporaires.
-- Ne pas appliquer `postFX.addGlow()` sur chaque touche.
-
-**Critère de validation :** la grille doit rester séduisante lorsqu'elle est immobile, sans dépendre d'effets lumineux permanents.
+| Réglable via `game_config.json` | Non, sauf chemins déjà externalisés |
+|---|---|
+| Code JS nécessaire | Oui |
+| Assets à vérifier | Oui |
+| Critère de validation | Zéro 404 et mode de rendu identifié |
 
 ---
 
-## P2 — Reconstruire le HUD, le dock et le feedback des malus
+## P1 — Transformer les malus en informations tactiques immédiatement lisibles
 
-**Impact UX : maximal · Principalement JS**
+**Impact : compréhension, sentiment de justice, rétention.**
 
-### Réglable en JSON, si les paramètres sont exposés
+**Responsabilité : CODE JS UI/VFX.**
 
-- Hauteur maximale des cartes : `104 px`.
-- Taille des textes.
-- Espacements.
-- Couleurs des états.
-- Opacités.
-- Durées des transitions.
+Ne pas modifier les fréquences ou les durées pour l'instant. Le problème observé est d'abord graphique.
 
-### Nécessite du JS
+### Remplacer le texte fantôme central par un bandeau compact
 
-- Calcul responsive des positions selon la hauteur utile.
-- Suppression des textes superposés.
-- Séparation des jauges Poussée et SURGE.
-- Gestion des quatre états du dock.
-- Compteur de stock distinct.
-- Affichage conditionnel `TAP ×N`.
-- Chronomètre des pouvoirs actifs.
-- Affichage des malus avec effet et durée.
-- Deux crans bleus pour un verrou intact, un cran orange pour un verrou fissuré.
-- Vérification des zones interactives avec une cible tactile minimale de 48 × 48 px.
-- Gestion correcte des safe areas.
+Position recommandée : dans la zone supérieure du plateau, sans recouvrir les tuiles utiles ni le HUD.
 
-**Critère de validation :** un nouveau joueur doit identifier en une seconde quel pouvoir est disponible, ce qu'il fait et quel danger est actuellement actif.
-
----
-
-# 6. Alertes runtime
-
-## 🔴 Alerte 1 — URL de navigation invalide
-
-L'erreur est explicite :
+Exemple cible :
 
 ```text
-Page.goto: Protocol error (Page.navigate):
-Cannot navigate to invalid URL
+┌──────────────────────────────┐
+│ ⚡ SURTENSION    ×1,75   4 s │
+└──────────────────────────────┘
 ```
 
-URL actuellement transmise :
+| Propriété | Cible recommandée |
+|---|---|
+| Fond | `#39152B` à forte opacité |
+| Contour | `#FF4F6D` |
+| Texte principal | `#FFF4F6` |
+| Accent danger | `#FF728B` |
+| Taille principale | 16–18 px logiques |
+| Compteur | 20–22 px, gras |
+| Hauteur | 36–42 px |
+| Marge latérale | 12–16 px |
+| Contraste texte/fond | ≥ 4,5:1 |
+| Animation d'entrée | 120–160 ms |
+
+### Déclinaison par malus
+
+| Malus | Message recommandé |
+|---|---|
+| Surcharge | `⚡ SURCHARGE · 5` |
+| Surtension | `⚡ POUSSÉE ×1,75 · 4 s` |
+| Tassement | `↓ TASSEMENT IMMINENT` |
+| Gel | `❄ TUILE GELÉE · 4 s` |
+| Double poussée | `↑↑ DOUBLE POUSSÉE` |
+
+Le cadre périphérique actuel peut rester comme renforcement émotionnel, mais doit éviter les collisions avec le score dans les coins.
+
+La zone de danger permanente doit aussi gagner en contraste, sans devenir une alerte clignotante permanente.
+
+| Réglable via `game_config.json` | Durées et multiplicateurs uniquement si déjà exposés |
+|---|---|
+| Code JS nécessaire | Oui : composition, contraste, ancrage et animation |
+| Équilibrage à modifier | Aucun à ce stade |
+| Critère de validation | Nom, conséquence et durée identifiables en une seconde |
+
+---
+
+## P1 — Rendre les verrous et les bonus auto-explicatifs sans refaire le dock
+
+**Impact : profondeur perçue et compréhension sans tutoriel.**
+
+**Responsabilité : CODE JS UI + lecture de la configuration existante.**
+
+### A. Ajouter les véritables crans de résistance
+
+Sur chaque verrou :
 
 ```text
-[http://127.0.0.1](http://127.0.0.1):8765/index.html
+Intact          Fissuré          Libéré
+
+   🔒              🔒               ◇
+  ▰ ▰              ▰
 ```
 
-Le script reçoit un lien au format Markdown au lieu d'une URL brute.
+Recommandations :
+- Deux petites capsules bleues sur le verrou intact.
+- Une capsule orange sur le verrou fissuré.
+- Aucun indicateur une fois libéré.
+- Capsules contrastées sur une petite assise sombre.
+- Largeur d'environ 9–11 px par cran sur la résolution logique actuelle.
 
-### Correction Playwright
+La fissure existante doit rester : elle renforce la lecture sans dépendre uniquement de la couleur.
 
-```js
-const url = new URL(
-  '/index.html',
-  'http://127.0.0.1:8765'
-);
+### B. Corriger le vocabulaire du dock
 
-url.searchParams.set('qa', '1');
+Sans modifier sa géométrie :
 
-await page.goto(url.href, {
-  waitUntil: 'domcontentloaded',
-  timeout: 15000
-});
-
-await page.waitForSelector('canvas', {
-  state: 'visible',
-  timeout: 10000
-});
-```
-
-Attendre ensuite un signal explicite indiquant que la scène de gameplay est initialisée avant de prendre la capture.
-
-**Cette erreur est localisée dans la chaîne de capture. Elle ne démontre pas un crash du jeu lui-même.**
-
----
-
-## 🔴 Alerte 2 — Configuration non certifiée
-
-```json
-"has_surge_config": false
-```
-
-Trois hypothèses :
-
-1. La navigation échoue avant l'inspection de la page.
-2. La configuration n'est pas exposée à l'instrumentation.
-3. La configuration n'est réellement pas chargée.
-
-La première hypothèse doit être éliminée avant de modifier le jeu.
-
-Les dénominateurs incorrects de PURGE et CLEAN rendent néanmoins indispensable la vérification de la configuration effective.
-
----
-
-## 🔴 Alerte 3 — Télémétrie inexploitable
-
-| Mesure | Résultat | Interprétation |
-|---|---|---|
-| FPS | `null` | Non mesuré |
-| Canvas | `null` | Non inspecté |
-| Scene | `null` | Non inspectée |
-| Malus scene | `null` | Non inspectée |
-| Configuration | `false` | Chargement non certifié |
-| Erreurs | `1` | Exception de capture identifiée |
-
-**Ne pas interpréter `fps_estimate: null` comme un problème de performances.** Aucun chiffre de performance n'a été obtenu.
-
-### Objectifs de validation du prochain cycle
-
-| Mesure | Cible |
+| Actuel | Recommandé |
 |---|---|
-| FPS en gameplay | 58–60 |
-| FPS pendant Vortex | ≥ 50 |
-| Erreurs console applicatives | 0 |
-| Erreurs de capture | 0 |
-| Configuration effective | Vérifiée |
-| Canvas | Dimensions remontées |
-| Scène active | Identifiée |
-| Sprites | Inventaire chargé/manquant |
-| Malus actif | Type et durée restante |
-| Débordements UI | 0 sur les deux formats |
+| PURGE — Combos 2/3 | PURGE — Combos 2/3 |
+| FREIN — Vortex 0/2 | FREIN — Vortex 0/2 |
+| CLEAN — Impacts 0/4 | **CLEAN — Crans 0/4** |
+| SURGE — +22 % PAR VORTEX | Conserver |
+| TAP ×1 | Conserver si l'effet est expliqué à proximité ou contextuellement |
 
----
+### C. Ajouter une micro-explication contextuelle
 
-# 7. Plan de capture obligatoire — Cycle #31
+À la première disponibilité d'un bonus, afficher brièvement une explication non bloquante :
 
-Ne pas se contenter de quatre captures presque identiques.
+```text
+PURGE prête · Efface la couleur dominante
+```
 
-| Fichier | État à provoquer |
+```text
+FREIN prêt · Poussée −40 % pendant 5 s
+```
+
+```text
+CLEAN prêt · Retire 1 cran par verrou
+```
+
+Pour SURGE :
+
+```text
+SURGE · Pause de poussée 3,5 s
+```
+
+Pas de popup modale. Pas de tutoriel obligatoire. Pas d'élargissement du dock.
+
+| Réglable via `game_config.json` | Seuils, stocks, durées et coefficients déjà configurables |
 |---|---|
-| `01_title.png` | Écran titre |
-| `02_gameplay.png` | Gameplay stable, grille 6 × 8 |
-| `03_chain.png` | Chaîne de quatre tuiles sous glissement |
-| `04_malus.png` | Surtension active avec durée restante |
-| `05_vortex.png` | Phase centrale du Vortex |
-| `06_dock_ready.png` | Trois pouvoirs disponibles |
-| `07_dock_active.png` | FREIN actif avec chronomètre |
-| `08_locks.png` | Verrou intact et fissuré côte à côte |
-| `09_auto_bonus.png` | Un auto-bonus identifiable |
-| `10_surge.png` | SURGE actif |
-| `11_compact.png` | Gameplay en 390 × 700 |
-| `12_full.png` | Gameplay en 390 × 844 |
-
-Pour les animations et timings, joindre également une courte vidéo de gameplay réel ou une série de captures horodatées.
+| Code JS nécessaire | Oui : crans, textes et événements contextuels |
+| Progression économique | Inchangée |
+| Critère de validation | Relation verrou → cran → CLEAN compréhensible sans aide |
 
 ---
 
-# Verdict final du Directeur Artistique
+# 6. Alertes runtime et performances
 
-| Indicateur | Cycle #30 | Cible release |
+## 🔴 BLOQUANT — 48 erreurs console
+
+```text
+error_count: 48
+Failed to load resource: 404 (File not found)
+```
+
+Le jeu est graphiquement fonctionnel malgré les erreurs.
+
+Cela peut indiquer notamment :
+- Des assets optionnels absents.
+- Des chemins invalides.
+- Un chargement répété.
+- Une utilisation du fallback.
+- Des ressources indépendantes des tuiles.
+
+Les extraits fournis ne contiennent pas les URL. Il est donc impossible d'attribuer précisément ces erreurs à un système.
+
+**Un rendu réussi ne disculpe pas le pipeline de chargement.**
+
+---
+
+## 🟢 Configuration SURGE détectée
+
+```text
+has_surge_config: true
+surge_config_version: v2.1
+```
+
+Signal positif.
+
+Les seuils de bonus visibles sont cohérents avec les valeurs attendues :
+
+- PURGE : 3.
+- FREIN : 2.
+- CLEAN : 4.
+- SURGE : +22.
+
+Mais la présence de la configuration ne suffit pas à prouver que toutes les branches du gameplay la consomment.
+
+### Contrôles runtime encore nécessaires
+
+| Test | Attendu |
+|---|---|
+| Troisième combo | +1 PURGE sans activation automatique |
+| Deuxième Vortex | +1 FREIN |
+| Quatrième cran détruit | +1 CLEAN |
+| Stock maximal PURGE | 3 |
+| Stock maximal FREIN | 3 |
+| Stock maximal CLEAN | 2 |
+| Activation FREIN | Vitesse ×0,6 pendant 5 s |
+| Activation CLEAN | −1 cran/verrou, +50/cran, pause 1 s |
+| SURGE à 100 | Pause de poussée 3,5 s selon la règle d'activation retenue |
+| Auto-bonus simultanés | Maximum 1 |
+| Double poussée | Deux montées espacées de 650 ms |
+| Vortex | Séquence complète de 320 ms |
+
+Les captures ne certifient aucun de ces comportements temporels.
+
+---
+
+## 🟠 Performance — 48 FPS estimés
+
+| Mesure | Valeur |
+|---|---:|
+| FPS estimés | 48 |
+| Temps moyen théorique par image | 20,83 ms |
+| Budget pour 60 FPS | 16,67 ms |
+| Dépassement du budget | +25 % |
+
+Pour un jeu fondé sur le glissé rapide, 48 FPS n'est pas catastrophique, mais c'est insuffisant pour certifier une sensation premium.
+
+### Audit technique à effectuer
+
+- Vérifier que les textures ne sont pas reconstruites à chaque frame.
+- Vérifier que les éléments HUD ne sont pas recalculés inutilement.
+- Éviter les allocations répétées dans le suivi du doigt.
+- Réutiliser les objets d'effets de chaîne et de Vortex.
+- Contrôler le nombre de particules simultanées.
+- Vérifier l'absence effective de `postFX.addGlow()` sur les nœuds permanents.
+- Contrôler les requêtes réseau répétées.
+- Mesurer séparément repos, glissé, chute, Vortex et activation des bonus.
+
+Il ne faut pas conclure que les 404 expliquent les 48 FPS sans profilage.
+
+### Cibles de certification proposées
+
+| Scénario | Objectif |
+|---|---:|
+| Plateau au repos | 60 FPS stables |
+| Glissé continu | ≥ 55 FPS |
+| Gravité simultanée | ≥ 55 FPS |
+| Vortex complet | ≥ 50 FPS |
+| Temps de frame p95 en jeu normal | ≤ 20 ms |
+| Erreurs réseau | 0 |
+
+À mesurer sur appareil mobile réel, hors seule télémétrie de capture automatisée.
+
+---
+
+# 7. Ce qu'il ne faut surtout pas modifier au Cycle #32
+
+Le risque maintenant est de continuer à refaire ce qui fonctionne au lieu de résoudre les problèmes restants.
+
+### À figer
+
+- Direction artistique des keycaps.
+- Relief et reflets actuels.
+- Palette générale indigo.
+- Géométrie du plateau 6×8.
+- Taille des tuiles en 390×844.
+- Hiérarchie score / Vortex / secteur.
+- Structure des trois cartes bonus.
+- Identité visuelle du titre.
+- Progression économique.
+- Seuils de charge actuels.
+- CSS global, sauf anomalie responsive démontrée.
+- Autres VFX non évaluables sur les captures fixes.
+
+### À améliorer ensuite, après les trois priorités
+
+Le feedback de chaîne :
+- Segment lumineux légèrement plus affirmé.
+- Extrémité plus expressive.
+- Distinction plus claire entre nœud engagé et nœud simplement survolé.
+- Renforcement progressif entre 3 et 6 nœuds.
+- Éclairage uniquement pendant l'interaction.
+
+Ne surtout pas compenser par un glow permanent sur le plateau.
+
+---
+
+# 8. Décision de passage au Cycle #32
+
+| Indicateur | Actuel | Cible |
 |---|---:|---:|
-| Qualité visuelle | **4,5/10** | 8,5/10 |
-| Compréhension sans tuto | **3/10** | 8,5/10 |
-| Conformité à la charte | **Insuffisante** | Totale |
-| Validation runtime | **Bloquée** | Certifiée |
-| Validation mobile compact | **Non effectuée** | Obligatoire |
-| Publication | 🔴 **NO-GO** | 🟢 GO |
+| Qualité visuelle | **8,2** | 8,7 |
+| Compréhension sans tuto | **6,0** | 8,0 |
+| Lisibilité des malus | **4,8** | 8,5 |
+| Qualité des tuiles | **8,8** | Maintenir |
+| Erreurs console | **48** | 0 |
+| Performance estimée | **48 FPS** | 55–60 FPS |
+| Validation petit écran | Partielle | Complète |
 
-**Ma recommandation : geler temporairement l'ajout de nouvelles mécaniques.**
+## Verdict final du directeur artistique
 
-SURGE dispose déjà de suffisamment de systèmes pour produire une expérience arcade riche. Le problème actuel est que cette richesse n'est pas perceptible à l'écran.
+**Cycle #31 : excellente refonte graphique, validation commerciale refusée en l'état.**
 
-Le prochain cycle doit se concentrer exclusivement sur trois résultats :
+Le cycle précédent ressemblait à un prototype rétro chargé de bordures. Celui-ci possède une identité, une matérialité et une hiérarchie visuelle commercialement crédibles.
 
-1. **Capturer le véritable build avec une configuration certifiée.**
-2. **Transformer les autocollants colorés en véritables keycaps glossy.**
-3. **Rendre chaque bonus, chaque charge et chaque danger immédiatement compréhensibles.**
+Le principal défaut n'est désormais plus que SURGE manque de beauté. C'est que **les mécanismes les plus intéressants du jeu restent moins lisibles que ses éléments décoratifs.**
 
-Tant que les bordures blanches seront plus visibles que les récompenses, les objectifs et les menaces, SURGE restera un prototype graphique, quelle que soit la sophistication de son moteur de jeu.
+Le Cycle #32 doit être un cycle de **stabilisation runtime, de lisibilité tactique et de compréhension immédiate**, pas une nouvelle refonte artistique.
+
+**Priorité absolue : rendre le jeu aussi clair dans l'urgence qu'il est séduisant à l'arrêt.**
