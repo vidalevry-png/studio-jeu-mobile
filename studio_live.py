@@ -1,0 +1,145 @@
+"""One text-only V4 pilot. No retries, model fallback, generated code execution or merge."""
+import difflib
+import hashlib
+import http.client
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+from studio_budget import (REF, day_at, now_paris, number, open_persistent_ledger,
+                           require, reserve_pair, reconcile, PARIS, PROVIDERS)
+from studio_pilot import BRIEF, PILOT_ID, RATES, STEPS, estimate_plan
+
+REPO = "vidalevry-png/studio-jeu-mobile"
+V4 = "863db9796f8ca119f4b6e09de281c5144b93e8ba43ce87a1452a8ff575870fba"
+LABELS = ["3 TOUCHES EXACTES    +1 FREIN", "STOP !  REJOUE SUR LA GRILLE",
+          "Validation à la fin", "Tape dans cette zone"]
+
+
+def request(host, path, headers, body=None):
+    conn = http.client.HTTPSConnection(host, timeout=70)
+    try:
+        conn.request("GET" if body is None else "POST", path, body, headers)
+        res = conn.getresponse()
+        require(res.status == 200)
+        return json.loads(res.read(500000))
+    finally:
+        conn.close()
+
+
+def preflight():
+    e = os.environ
+    require(e["GITHUB_REPOSITORY"] == REPO and e["GITHUB_RUN_ATTEMPT"] == "1")
+    require(e["GITHUB_REF"] == "refs/heads/surge/budget/offline-ledger")
+    # Signed-off opening includes prior manual runs. No other unguarded producers.
+    day = day_at(now_paris)
+    anchor = e["OPENING"]
+    require(re.fullmatch("[a-f0-9]{40}", anchor))
+    require(e["AUDIT"] == day + ":" + anchor + ":exclusive")
+    estimate_plan(day, int(e["FX_PPM"]), int(e["TAX_BPS"]))
+    branch = request("api.github.com", "/repos/"+REPO+"/branches/"+REF.split("/")[-1],
+                     {"User-Agent":"surge-pilot"})
+    require(branch["protected"] is True)
+    store = open_persistent_ledger(".", anchor, protected=True)
+    require(store.read()[0] == branch["commit"]["sha"])
+    return store
+
+
+def call(stage, prompt, send=request):
+    _, provider, inputs, outputs = next(t for t in STEPS if t[0] == stage)
+    model, ri, ro = RATES[provider]
+    headers = {"Content-Type":"application/json"}
+    if provider == "claude":
+        host, path = "api.anthropic.com", "/v1/messages"
+        headers.update({"x-api-key":os.environ["ANTHROPIC_API_KEY"],
+                        "anthropic-version":"2023-06-01"})
+        data = dict(model=model, messages=[dict(role="user",content=prompt)], max_tokens=outputs)
+    else:
+        host, path = "api.openai.com", "/v1/responses"
+        headers["Authorization"] = "Bearer " + os.environ["OPENAI_API_KEY"]
+        data = dict(model=model, input=prompt, max_output_tokens=outputs, store=False)
+    payload = json.dumps(data, ensure_ascii=False).encode()
+    require(len(payload) + 1024 <= inputs)
+    response = send(host, path, headers, payload)
+    require(response["model"] == model or re.fullmatch(re.escape(model)+r"-\d{4}-\d\d-\d\d",response["model"]))
+    u = response["usage"]
+    i, o = number(u["input_tokens"]), number(u["output_tokens"])
+    require(response["id"] and 0 < i <= inputs and 0 < o <= outputs)
+    if provider == "claude":
+        require(response["stop_reason"] == "end_turn" and not u.get("cache_creation_input_tokens")
+                and not u.get("cache_read_input_tokens"))
+        parts = response["content"]
+    else:
+        require(response["status"] == "completed")
+        parts = [p for item in response["output"] if item["type"]=="message" for p in item["content"]]
+    result = "".join(p["text"] for p in parts if p["type"] in ("text","output_text")).strip()
+    require(result)
+    return result, i, o
+
+
+def make_patch(source, answer):
+    labels = json.loads(answer)
+    require(type(labels) is list and len(labels) == len(LABELS))
+    require("3" in labels[0] and "FREIN" in labels[0].upper())
+    changed = source
+    for old, new in zip(LABELS, labels):
+        require(type(new) is str and 0 < len(new) <= len(old))
+        require(re.fullmatch(r"[\w À-ÿ!+.,:…’\-]+", new) and new.strip())
+        require(source.count("'"+old+"'") == 1)
+        changed = changed.replace("'"+old+"'", "'"+new+"'")
+    require(changed != source)
+    return "".join(difflib.unified_diff(source.splitlines(True),changed.splitlines(True),
+                                       "a/index.html","b/index.html",n=1))
+
+
+def pilot(store, source, fx, tax, clock=now_paris, invoke=call):
+    day = day_at(clock)
+    plan, held = estimate_plan(day, fx, tax)
+    require(reserve_pair(store, PILOT_ID, list(plan.values()), clock) == held)
+    spent = dict.fromkeys(PROVIDERS, 0)
+    usage = []
+    def run(stage, prompt):
+        q = plan[stage]
+        entries = store.read()[1]["entries"]
+        require(day_at(clock) == day and clock().astimezone(PARIS).hour < 23)
+        for provider in PROVIDERS:
+            row = entries[PILOT_ID+":"+provider]
+            require(row["actual"] is None and row["maximum"] == held[provider] and row["day"] == day)
+        answer, i, o = invoke(stage, prompt)
+        _, ri, ro = RATES[q.provider]
+        cost = ((i*ri+o*ro)*fx*(10000+tax)*115+10**12-1)//10**12
+        require(cost <= q.maximum(day))
+        spent[q.provider] += cost
+        usage.append(dict(stage=stage, model=q.model, input_tokens=i, output_tokens=o))
+        return answer
+    context = BRIEF+" 3 touches en 3 s, validation au terme, 2 ou 4 échouent. Libellés actuels "+json.dumps(LABELS,ensure_ascii=False)
+    design = run("design", context+" Propose en français une amélioration en 400 caractères.")
+    answer = run("patch", context+" Conseil de conception "+design[:600]+
+                 " Renvoie uniquement un tableau JSON de 4 chaînes françaises, dans cet ordre. "
+                 "Longueurs maximales "+str(list(map(len,LABELS)))+
+                 ". Premier libellé avec 3 et FREIN. Sans apostrophe droite ni code.")
+    patch = make_patch(source, answer)
+    verdict = run("review", context+" Candidat "+answer+
+                  " Évalue la clarté pour débutants et experts. Commence par APPROUVE ou REFUSE.")
+    require(verdict.startswith(("APPROUVE","REFUSE")))
+    for p in PROVIDERS:
+        reconcile(store, PILOT_ID+":"+p, lambda key,row: spent[row["provider"]], clock)
+    return patch, dict(design=design, review=verdict, usage=usage, estimated_micro_eur=spent)
+
+
+if __name__ == "__main__":
+    try:
+        store = preflight()
+        if sys.argv[1:] == ["--check"]:
+            sys.exit(0)
+        require(sys.argv[1:] == ["--pilot"])
+        require(os.getenv("ANTHROPIC_API_KEY") and os.getenv("OPENAI_API_KEY"))
+        raw = Path("v4/index.html").read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == V4)
+        patch, report = pilot(store, raw.decode(), int(os.environ["FX_PPM"]), int(os.environ["TAX_BPS"]))
+        Path("candidate.diff").write_text(patch)
+        Path("review.json").write_text(json.dumps(report,ensure_ascii=False))
+    except Exception:
+        sys.exit("Pilot blocked or incomplete. No retry. Check opening, protection, rates and receipts.")

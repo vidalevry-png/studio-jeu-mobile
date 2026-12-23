@@ -1,0 +1,44 @@
+name: SURGE V4 paid pilot
+on:
+  push:
+    branches: ['surge/budget/offline-ledger']
+    paths: ['.github/workflows/surge-pilot.yml']
+permissions:
+  contents: write
+concurrency:
+  group: surge-pilot-v4
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.repository == 'vidalevry-png/studio-jeu-mobile' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENING: ${{ vars.SURGE_OPENING_SHA }}
+      AUDIT: ${{ vars.SURGE_OPENING_AUDIT }}
+      FX_PPM: ${{ vars.SURGE_FX_PPM }}
+      TAX_BPS: ${{ vars.SURGE_TAX_BPS }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require audited balance and protected ledger before API credentials
+        run: python3 studio_live.py --check
+      - uses: actions/checkout@v4
+        with:
+          ref: 00b2436d74d9325d13cd7a2482e02e3d319285ed
+          path: v4
+          persist-credentials: false
+      - name: Reserve both providers and run once
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          git config user.name "SURGE Pilot"
+          git config user.email "pilot@users.noreply.github.com"
+          python3 studio_live.py --pilot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surge-v4-review
+          retention-days: 3
+          path: |
+            candidate.diff
+            review.json
