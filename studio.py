@@ -19,12 +19,12 @@ QA_PUBLISH_MODE = os.environ.get("QA_PUBLISH_MODE", "test").strip().lower()
 
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-6")
 CLAUDE_MAX_TOKENS = int(os.environ.get("CLAUDE_MAX_TOKENS", "64000"))
-CLAUDE_THINKING_DEV = 0
+CLAUDE_THINKING_DEV = int(os.environ.get("CLAUDE_THINKING_DEV", "4000"))
 CLAUDE_THINKING_LAUNCH = 4000
 
 OPENAI_LAUNCH_MODEL = os.environ.get("OPENAI_LAUNCH_MODEL", "gpt-4o")
 OPENAI_REASONING_EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "high")
-OPENAI_MAX_TOKENS_LAUNCH = 2500
+OPENAI_MAX_TOKENS_LAUNCH = 4000
 
 STATE_FILE = "docs/state.json"
 INDEX_PATH = "index.html"
@@ -516,7 +516,7 @@ def run_launch_cycle(cycle, now_str, instructions):
         model=OPENAI_LAUNCH_MODEL,
         max_output_tokens=OPENAI_MAX_TOKENS_LAUNCH,
         use_web_search=True,
-        use_reasoning=False,
+        use_reasoning=True,
     )
 
     res_gd, _, _ = ask_claude(
@@ -569,7 +569,7 @@ def run_debate_cycle(cycle, now_str, instructions):
         model=OPENAI_LAUNCH_MODEL,
         max_output_tokens=OPENAI_MAX_TOKENS_LAUNCH,
         use_web_search=False,
-        use_reasoning=False,
+        use_reasoning=True,
     )
 
     res_b, _, _ = ask_claude(
