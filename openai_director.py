@@ -1,4 +1,5 @@
 import base64
+import json
 import os
 import re
 import subprocess
@@ -12,15 +13,70 @@ REASONING_EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "high").strip().low
 
 VISUAL_QA_PATH = "docs/visual_qa_report.md"
 SYSTEM_DESIGN_PATH = "docs/SYSTEM_DESIGN.md"
+CONFIG_JSON_PATH = "docs/game_config.json"
 
 NEO_BRUTALISM_CHARTER = """
 CHARTE NÉO-BRUTALISME MOBILE SUR FOND SOMBRE (NON NÉGOCIABLE) :
-- Aplats francs, bordures nettes (3 px) et ombres dures décalées (4 px, zéro flou).
-- PIÈGE FOND SOMBRE : une bordure/ombre noire est invisible sur fond noir. Sur fond #0E0E12,
-  utiliser soit des bordures claires contrastées (#F5F5F0) / ombres dures colorées (lime/cyan/blanc),
-  soit une carte/cadre de grille clair ou contrasté pour que l'esthétique Néo-Brutaliste claque.
-- INTERDIT : gradients mous, anneaux/glow flous génériques, look "jeu Flash/néon basique".
-- Lisibilité 1 seconde sur mobile 390x844 : grille 6x8, verrous, jauges de bonus et auto-bonus.
+- Aplats francs, bordures nettes (3 px) et ombres dures décalées (4 à 5 px, zéro flou).
+- PIÈGE FOND SOMBRE : une bordure/ombre noire est invisible sur fond #0E0E12.
+  Utiliser des bordures claires #F5F5F0 + ombres dures colorées (#00F0FF, #C8FF00, #FF2DAA).
+- INTERDIT : gradients mous, glow/halos flous, look jeu Flash/néon basique.
+- Palette daltoniens stricte : C1 #FF4D4D, C2 #2D7BFF, C3 #C8FF00, C4 #B84DFF (score >= 1500).
+- Lisibilité 1 seconde sur mobile 390x844 : grille 6x8, verrous, bonus, malus et secteurs.
+"""
+
+CONFIG_SCHEMA_GUIDE = """
+STRUCTURE JSON ATTENDUE POUR GAME_CONFIG_JSON (conserve ces clés racines) :
+{
+  "version": "v2.1",
+  "palette": {
+    "bg": "#0E0E12", "panel": "#14141A", "gridLine": "#2A2A33",
+    "stroke": "#F5F5F0", "shadowUi": "#00F0FF", "shadowAccent": "#C8FF00",
+    "ctaBg": "#FF2DAA", "ctaText": "#0E0E12",
+    "nodes": ["#FF4D4D", "#2D7BFF", "#C8FF00", "#B84DFF"],
+    "lockIntact": "#6688FF", "lockFissured": "#FF9900",
+    "bonusDouble": "#FFFFFF", "bonusVolt": "#00F0FF", "bonusShock": "#FF2DAA",
+    "malusRush": "#FF0040", "malusFreeze": "#5CE1E6",
+    "textPrimary": "#F5F5F0", "textSecondary": "#B8B8C2"
+  },
+  "visual": {
+    "strokePx": 3, "shadowOffset": 4, "gridLinePx": 2,
+    "dockCardHeightPx": 120, "hudFontPx": 20, "hudSubFontPx": 14,
+    "zeroGlow": true
+  },
+  "hud": {
+    "title": "SURGE", "playLabel": "JOUER", "readyTag": "TAP",
+    "overdriveLabel": "SURGE", "sectorPrefix": "SEC-"
+  },
+  "bonuses": {
+    "active": {
+      "purge": {"chargeType": "combo", "threshold": 3, "maxStacks": 3, "label": "PURGE", "sub": "COMBO"},
+      "freeze": {"chargeType": "vortex", "threshold": 2, "maxStacks": 3, "slowFactor": 0.6, "durationMs": 5000, "label": "FREIN", "sub": "VORTEX"},
+      "clean": {"chargeType": "locks", "threshold": 4, "unlockSector": 2, "maxStacks": 2, "pauseMs": 1000, "label": "CLEAN", "sub": "VERROU"}
+    },
+    "auto": {
+      "doubleScoreMs": 6000, "voltMs": 5000, "shockLineClear": 1,
+      "spawnChanceBase": 0.06, "spawnChanceMax": 0.14
+    }
+  },
+  "malus": {
+    "overchargeStartTicks": 5, "rushTempoMs": 4000, "rushSpeedMult": 1.75,
+    "rushBanner": "SURTENSION 4s", "reshuffleAlertMs": 800,
+    "reshuffleBanner": "TASSEMENT", "freezeTileEnabledSector": 4
+  },
+  "sectors": [
+    {"id": 1, "code": "SEC-01", "minScore": 0, "maxScore": 800, "colors": 3, "pushIntervalBaseMs": 5600, "pushIntervalMinMs": 4800, "lockChance": 0, "overchargeChance": 0, "rushIntervalMs": 0, "reshuffleIntervalMs": 0, "freezeChance": 0, "banner": "SEC-01"},
+    {"id": 2, "code": "SEC-02", "minScore": 800, "maxScore": 2000, "colors": 4, "pushIntervalBaseMs": 4900, "pushIntervalMinMs": 4200, "lockChance": 0.14, "overchargeChance": 0.10, "rushIntervalMs": 0, "reshuffleIntervalMs": 0, "freezeChance": 0, "banner": "SEC-02 : VERROUS"},
+    {"id": 3, "code": "SEC-03", "minScore": 2000, "maxScore": 3500, "colors": 4, "pushIntervalBaseMs": 4300, "pushIntervalMinMs": 3700, "lockChance": 0.18, "overchargeChance": 0.14, "rushIntervalMs": 22000, "reshuffleIntervalMs": 0, "freezeChance": 0, "banner": "SEC-03 : SURTENSION"},
+    {"id": 4, "code": "SEC-04", "minScore": 3500, "maxScore": 5000, "colors": 4, "pushIntervalBaseMs": 3800, "pushIntervalMinMs": 3300, "lockChance": 0.22, "overchargeChance": 0.16, "rushIntervalMs": 18000, "reshuffleIntervalMs": 26000, "freezeChance": 0.10, "banner": "SEC-04 : TASSEMENT"},
+    {"id": 5, "code": "SEC-05+", "minScore": 5000, "maxScore": 999999, "colors": 4, "pushIntervalBaseMs": 3500, "pushIntervalMinMs": 3200, "lockChance": 0.24, "overchargeChance": 0.18, "rushIntervalMs": 15000, "reshuffleIntervalMs": 20000, "freezeChance": 0.14, "banner": "SEC-05+ : CHAOS"}
+  ],
+  "breathing": {"minVortexNodes": 5, "pushResetRatio": 0.45, "sectorChangeResetRatio": 0.6},
+  "qa": {
+    "qa1": {"score": 2000, "sector": 2, "purgeProgress": 2, "purgeStacks": 0, "freezeProgress": 0, "freezeStacks": 1, "cleanProgress": 0, "cleanStacks": 0, "autoBonus": "double"},
+    "qaMalus": {"score": 3800, "sector": 4, "activeMalus": "rush", "banner": "SURTENSION 4s", "overchargeTicks": 1, "showFreezeTile": true}
+  }
+}
 """
 
 EXCLUDED_TOKENS = (
@@ -30,13 +86,17 @@ EXCLUDED_TOKENS = (
 )
 
 DESIGN_PREFERENCE = [
-    "gpt-5.4", "gpt-5.3", "gpt-5.2", "gpt-5.1",
-    "o3-pro", "o3", "o4-mini", "gpt-5-mini", "gpt-4.1", "gpt-4o"
+    "gpt-5.6-terra", "gpt-5.6-sol", "gpt-5.6-luna",
+    "gpt-5.5-pro", "gpt-5.5", "gpt-5.4-pro", "gpt-5.4",
+    "gpt-5.2", "gpt-5.1", "o3-pro", "o3", "o4-mini",
+    "gpt-5-mini", "gpt-4.1", "gpt-4o"
 ]
 
 VISION_PREFERENCE = [
-    "gpt-5.4", "gpt-5.3", "gpt-5.2", "gpt-5.1",
-    "o4-mini", "o3", "gpt-4.1", "gpt-5-mini", "gpt-4o"
+    "gpt-5.6-terra", "gpt-5.6-sol", "gpt-5.6-luna",
+    "gpt-5.5-pro", "gpt-5.5", "gpt-5.4-pro", "gpt-5.4",
+    "gpt-5.2", "gpt-5.1", "o4-mini", "o3",
+    "gpt-5-mini", "gpt-4.1", "gpt-4o"
 ]
 
 _CACHED_MODELS = None
@@ -82,14 +142,13 @@ def _pick_cascade(env_value, preference_list):
             if matches:
                 add(matches[0])
 
-    # Fallback final si models.list() était vide
-    for default_m in ("gpt-5.2", "gpt-5.1", "o4-mini", "gpt-4.1", "gpt-4o"):
+    for default_m in ("gpt-5.5", "gpt-5.2", "o4-mini", "gpt-4.1", "gpt-4o"):
         add(default_m)
 
-    return ordered[:6], avail[:12]
+    return ordered[:8], avail[:12]
 
 
-def _read_safe(path, max_chars=3500):
+def _read_safe(path, max_chars=4000):
     if not os.path.exists(path):
         return ""
     with open(path, "r", encoding="utf-8") as f:
@@ -99,6 +158,25 @@ def _read_safe(path, max_chars=3500):
 def _is_reasoning_model(model_name):
     m = model_name.strip().lower()
     return bool(re.match(r"^(o[134]|gpt-5)", m)) and not m.startswith("o1-mini")
+
+
+def _parse_json_object(raw_text):
+    if not raw_text:
+        return None
+    cleaned = raw_text.strip()
+    fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", cleaned, flags=re.DOTALL)
+    if fence:
+        cleaned = fence.group(1)
+    else:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end > start:
+            cleaned = cleaned[start:end + 1]
+    try:
+        data = json.loads(cleaned)
+        return data if isinstance(data, dict) else None
+    except json.JSONDecodeError:
+        return None
 
 
 def _call_openai(env_model, preference_list, instructions, user_input, max_output_tokens):
@@ -120,11 +198,12 @@ def _call_openai(env_model, preference_list, instructions, user_input, max_outpu
             text = (getattr(resp, "output_text", None) or "").strip()
             if not text:
                 status = getattr(resp, "status", "?")
-                raise RuntimeError(f"Réponse vide (status={status})")
+                details = getattr(resp, "incomplete_details", None)
+                raise RuntimeError(f"Réponse vide (status={status}, details={details})")
             return text, model, fallbacks, top_avail
         except Exception as e:
             err_name = type(e).__name__
-            err_msg = str(e)[:120]
+            err_msg = str(e)[:140]
             msg = f"{model} ({err_name}: {err_msg})"
             print(f"Fallback OpenAI : {msg}")
             fallbacks.append(msg)
@@ -135,45 +214,62 @@ def _call_openai(env_model, preference_list, instructions, user_input, max_outpu
 def _extract_game_constants(index_html):
     lines = index_html.splitlines()
     pattern = (
-        r"(const\s+[A-Z0-9_]+\s*=|getPushInterval|OVERDRIVE|"
-        r"PANIC|SURGE|LOCK|COLOR|PALETTE|BONUS|SECTOR)"
+        r"(const\s+[A-Z0-9_]+\s*=|getPushInterval|SURGE_CONFIG|"
+        r"OVERDRIVE|PANIC|LOCK|PALETTE|BONUS|SECTOR|MALUS|__SURGE_SCENE__)"
     )
     hits = [line.strip() for line in lines if re.search(pattern, line)]
-    return "\n".join(hits[:90])
+    return "\n".join(hits[:100])
 
 
-def run_upstream_gd(instructions, index_html):
+def run_upstream_gd(instructions, index_html, balance_only=False):
     constants = _extract_game_constants(index_html)
     last_visual_qa = _read_safe(VISUAL_QA_PATH, 2500) or "Aucun encore."
     current_design = _read_safe(SYSTEM_DESIGN_PATH, 3000) or "Pas encore créé."
+    current_config = _read_safe(CONFIG_JSON_PATH, 4500) or "Pas encore créé."
     telemetry = _read_safe("docs/screenshots/telemetry.json", 800) or "Non disponible."
+
+    if balance_only:
+        output_contract = (
+            "MODE BALANCE PUR (0 code Claude) : produis EXACTEMENT 2 BLOCS :\n\n"
+            "=== GAME_CONFIG_JSON ===\n"
+            "(Un objet JSON valide complet prêt à être injecté dans window.SURGE_CONFIG, "
+            "sans commentaire ni virgule traînante. Garde toutes les clés du schéma.)\n\n"
+            "=== SYSTEM_DESIGN ===\n"
+            "(Max 35 lignes : résumé chiffré des réglages modifiés et pourquoi.)"
+        )
+    else:
+        output_contract = (
+            "Produis EXACTEMENT 3 BLOCS séparés par ces balises :\n\n"
+            "=== GAME_CONFIG_JSON ===\n"
+            "(Un objet JSON valide complet prêt à injecter dans window.SURGE_CONFIG, "
+            "sans commentaire ni virgule traînante. Toutes les valeurs chiffrées, "
+            "couleurs HEX, seuils de secteurs, libellés HUD et paramètres QA vont ICI.)\n\n"
+            "=== SYSTEM_DESIGN ===\n"
+            "(Max 35 lignes : bible cohérente de l'économie — bonus actifs par jauges, "
+            "auto-bonus sur la grille, malus visibles par secteur, respiration.)\n\n"
+            "=== SPEC_CLAUDE ===\n"
+            "(Max 25 lignes : UNIQUEMENT les changements de logique/rendu nécessaires dans le JS. "
+            "Ne répète PAS les constantes déjà mises dans GAME_CONFIG_JSON ; référence les clés "
+            "de window.SURGE_CONFIG. Interdiction d'écrire du code HTML/JS complet.)"
+        )
 
     prompt = "\n\n".join([
         f"## Instructions du Boss\n{instructions}",
         NEO_BRUTALISM_CHARTER.strip(),
+        CONFIG_SCHEMA_GUIDE.strip(),
+        f"## Config JSON actuelle (docs/game_config.json)\n{current_config}",
         f"## System Design persistant (docs/SYSTEM_DESIGN.md)\n{current_design}",
-        f"## Télémétrie mobile du build précédent\n{telemetry}",
-        f"## Dernier audit visuel (screenshots mobile)\n{last_visual_qa}",
-        f"## Constantes extraites du code actuel\n{constants}",
-        (
-            "Tu dois produire EXACTEMENT 2 BLOCS séparés par ces balises :\n\n"
-            "=== SYSTEM_DESIGN ===\n"
-            "(Max 40 lignes : bible chiffrée de l'économie du jeu — bonus actifs par jauges, "
-            "auto-bonus sur la grille, courbe de difficulté S1..S5+, plancher getPushInterval, "
-            "règles de respiration. Zéro règle cachée.)\n\n"
-            "=== SPEC_CLAUDE ===\n"
-            "(Max 35 lignes : spec chirurgicale exécutable par Claude Dev dans index.html :\n"
-            "1. Règles exactes et formules chiffrées à coder sur ce cycle.\n"
-            "2. Affordance Néo-Brutaliste codable : HEX, bordures visibles sur fond sombre, shadowOffset, jauges.\n"
-            "3. Hook ?qa=1 (auto-start GameScene + window.__SURGE_SCENE__) et 3 cas limites à sécuriser.\n"
-            "Interdiction d'écrire du code HTML/JS.)"
-        ),
+        f"## Télémétrie mobile\n{telemetry}",
+        f"## Dernier audit visuel\n{last_visual_qa}",
+        f"## Extraits de constantes/repères JS actuels\n{constants}",
+        output_contract,
     ])
 
     sys_msg = (
-        "Tu es Principal System Designer & Équilibreur mobile (puzzle arcade 6x8, DA Néo-Brutalisme). "
-        "Tu conçois des boucles cause->effet limpides en 1s sans tutoriel, mathématiquement équilibrées. "
-        "Sois sec, chiffré, zéro blabla. Réponds en français."
+        "Tu es Principal System Designer & Équilibreur mobile (puzzle arcade 6x8, Néo-Brutalisme). "
+        "Tu possèdes la data du jeu via GAME_CONFIG_JSON pour que le dev Claude dépense "
+        "le minimum de tokens. Zéro règle cachée, cause->effet limpide en 1s. "
+        "Sois sec et chiffré. Réponds en français."
     )
 
     raw, used_model, fallbacks, top_avail = _call_openai(
@@ -181,32 +277,55 @@ def run_upstream_gd(instructions, index_html):
         preference_list=DESIGN_PREFERENCE,
         instructions=sys_msg,
         user_input=prompt,
-        max_output_tokens=8000,
+        max_output_tokens=16000,
     )
 
+    cfg_match = re.search(
+        r"===\s*GAME_CONFIG_JSON\s*===(.*?)(?====\s*SYSTEM_DESIGN\s*===|$)",
+        raw,
+        flags=re.DOTALL,
+    )
     sd_match = re.search(
-        r"===\s*SYSTEM_DESIGN\s*===(.*?)===\s*SPEC_CLAUDE\s*===",
+        r"===\s*SYSTEM_DESIGN\s*===(.*?)(?====\s*SPEC_CLAUDE\s*===|$)",
         raw,
         flags=re.DOTALL,
     )
     spec_match = re.search(r"===\s*SPEC_CLAUDE\s*===(.*)", raw, flags=re.DOTALL)
+
+    parsed_config = _parse_json_object(cfg_match.group(1)) if cfg_match else None
+    if parsed_config:
+        with open(CONFIG_JSON_PATH, "w", encoding="utf-8") as f:
+            json.dump(parsed_config, f, indent=2, ensure_ascii=False)
+        config_status = "OK (docs/game_config.json mis à jour)"
+    else:
+        config_status = "ECHEC parse JSON (ancienne config conservée)"
 
     if sd_match:
         sd_body = sd_match.group(1).strip()
         with open(SYSTEM_DESIGN_PATH, "w", encoding="utf-8") as f:
             f.write(f"# SURGE — System Design & Économie (Modèle : {used_model})\n\n{sd_body}\n")
 
-    spec_body = spec_match.group(1).strip() if spec_match else raw
+    spec_body = spec_match.group(1).strip() if spec_match else ""
+    if not spec_body and not balance_only:
+        spec_body = raw[:2500]
+
     effort_used = REASONING_EFFORT if _is_reasoning_model(used_model) else "standard"
     avail_preview = ", ".join(top_avail[:8]) if top_avail else "non listés"
-    meta = (
-        f"*(Modèle GD exécuté : `{used_model}` | effort=`{effort_used}`)*\n"
-        f"*(Top modèles détectés sur la clé : `{avail_preview}`)*"
-    )
+    meta_lines = [
+        f"*(Modèle GD exécuté : `{used_model}` | effort=`{effort_used}`)*",
+        f"*(Config JSON : {config_status})*",
+        f"*(Top modèles détectés : `{avail_preview}`)*",
+    ]
     if fallbacks:
-        meta += "\n*(Fallback : " + " ; ".join(fallbacks) + ")*"
+        meta_lines.append("*(Fallback : " + " ; ".join(fallbacks) + ")*")
 
-    return f"{meta}\n\n{spec_body}"
+    return {
+        "meta": "\n".join(meta_lines),
+        "spec": spec_body,
+        "config": parsed_config,
+        "config_status": config_status,
+        "model": used_model,
+    }
 
 
 def _encode_image(path):
@@ -225,7 +344,8 @@ def run_visual_qa(cycle, now_str):
         ("01_title.png", "Écran Titre (Cycle actuel)"),
         ("02_gameplay_prev.png", "Gameplay (Cycle PRÉCÉDENT — Avant/Après)"),
         ("02_gameplay.png", "Gameplay (Cycle ACTUEL en mode ?qa=1)"),
-        ("03_action.png", "Gameplay EN ACTION (pendant un glissé de doigt)"),
+        ("03_action.png", "Gameplay EN ACTION (glissé de doigt)"),
+        ("04_malus.png", "Gameplay MALUS ACTIF (mode ?qa=malus)"),
     ]
     present_labels = [
         label
@@ -242,18 +362,16 @@ def run_visual_qa(cycle, now_str):
         f"## System Design attendu\n{system_design}",
         NEO_BRUTALISM_CHARTER.strip(),
         (
-            "BARÈME STRICT (zéro complaisance) : 5/10 = prototype amateur, "
-            "7/10 = propre mais pas prêt, 8.5+/10 = prêt Play Store / TikTok.\n"
-            "IMPORTANT : vérifie d'abord si 02_gameplay.png montre bien la GRILLE DE JEU 6x8 "
-            "(si elle montre encore l'écran titre, signale-le en ALERTE BLOQUANTE).\n"
+            "BARÈME STRICT : 5/10 = proto amateur, 7/10 = propre mais pas prêt, "
+            "8.5+/10 = prêt Play Store / TikTok.\n"
+            "Vérifie d'abord si 02_gameplay.png montre bien la grille 6x8 et si "
+            "04_malus.png montre bien un malus actif (sinon signale-le en ALERTE BLOQUANTE).\n"
             "Livre un audit chirurgical :\n"
-            "1. Note visuelle /10 + Note Compréhension sans tutoriel /10 "
-            "(jauges de bonus dans le dock, auto-bonus sur la grille, verrous intact/fissuré, HUD secteur).\n"
-            "2. Verdict Avant/Après : progrès réels et régressions vs cycle précédent.\n"
-            "3. Audit Néo-Brutalisme & Ergonomie pouce : visibilité réelle des bordures/ombres sur fond sombre, "
-            "contraste, chevauchement HUD/dock/grille.\n"
-            "4. Top 3 correctifs directement codables (HEX, fontSize, strokeThickness, shadowOffset, marges px).\n"
-            "5. Alertes runtime (erreurs console ou FPS < 45)."
+            "1. Note visuelle /10 + Note Compréhension Bonus & Malus sans tuto /10.\n"
+            "2. Verdict Avant/Après (progrès et régressions vs cycle précédent).\n"
+            "3. Audit Néo-Brutalisme & ergonomie pouce (bordures 3px, ombres, palette daltoniens, dock).\n"
+            "4. Top 3 correctifs précis (précise si réglable via game_config.json ou code JS).\n"
+            "5. Alertes runtime (console, has_surge_config, perf)."
         ),
     ])
 
@@ -271,7 +389,8 @@ def run_visual_qa(cycle, now_str):
 
     sys_msg = (
         "Tu es Directeur Artistique Néo-Brutaliste & UX Mobile senior, exigeant et sans langue de bois. "
-        "Tu juges uniquement sur pièce (les screenshots fournis) et tu livres des correctifs chiffrés. Réponds en français."
+        "Tu juges uniquement sur pièce (captures fournies) et tu sépares ce qui se règle en JSON "
+        "(game_config.json) de ce qui demande du code JS. Réponds en français."
     )
 
     report, used_model, fallbacks, _ = _call_openai(
@@ -279,7 +398,7 @@ def run_visual_qa(cycle, now_str):
         preference_list=VISION_PREFERENCE,
         instructions=sys_msg,
         user_input=[{"role": "user", "content": content}],
-        max_output_tokens=6000,
+        max_output_tokens=10000,
     )
 
     effort_used = REASONING_EFFORT if _is_reasoning_model(used_model) else "standard"
