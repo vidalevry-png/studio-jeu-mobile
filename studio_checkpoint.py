@@ -33,8 +33,8 @@ class Witness:
 
 
 class VerifiedLedger(GitLedger):
-    def __init__(self, directory, witness, key):
-        super().__init__(directory, key)
+    def __init__(self, directory, witness):
+        super().__init__(directory)
         self.witness = witness
 
     def read(self):

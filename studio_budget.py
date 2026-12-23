@@ -1,7 +1,4 @@
 """Offline-testable, conservative Studio ledger. All euro amounts are micro-EUR."""
-import base64
-import binascii
-import os
 import json
 import re
 import subprocess
@@ -66,11 +63,7 @@ PIN = "refs/surge/verified"
 
 class GitLedger:
     """One linear history, outside the checkout. Never bootstrap a missing ledger."""
-    def __init__(self, directory, key):
-        # No default, no plaintext fallback. Supply a dedicated key out of band.
-        require(type(key) is bytes and len(key) == 32)
-        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-        self.cipher = AESGCM(key)
+    def __init__(self, directory):
         self.directory = directory
 
     def git(self, *args, data=None):
@@ -79,29 +72,16 @@ class GitLedger:
                               check=True).stdout.strip()
 
     @staticmethod
-    def context(parent):
-        return ("surge/vidalevry-png/studio-jeu-mobile/v1/" + REF + "/" + parent).encode()
-
-    def seal(self, state, parent):
-        nonce = os.urandom(12)
-        payload = json.dumps(state, sort_keys=True).encode()
-        encrypted = self.cipher.encrypt(nonce, payload, self.context(parent))
-        return base64.b64encode(nonce + encrypted).decode("ascii")
-
-    def unseal(self, encoded, parent):
-        from cryptography.exceptions import InvalidTag
-        try:
-            raw = base64.b64decode(encoded, validate=True)
-            require(len(raw) >= 28)
-            payload = self.cipher.decrypt(raw[:12], raw[12:], self.context(parent))
-            return json.loads(payload)
-        except (InvalidTag, binascii.Error, ValueError):
-            raise Blocked("Invalid encrypted ledger") from None
+    def encode(state):
+        # Public accounting data only. Run IDs must be opaque, never prompts or API keys.
+        require(state.keys() == {"version", "entries", "frozen"})
+        require(type(state["version"]) is int and state["version"] == 1)
+        require(type(state["frozen"]) is bool and type(state["entries"]) is dict)
+        totals(state["entries"], "9999-12-31")
+        return json.dumps(state, sort_keys=True)
 
     def snapshot(self, oid):
-        parent = self.git("show", "-s", "--format=%P", oid)
-        require(not parent or re.fullmatch("[0-9a-f]{40}", parent))
-        state = self.unseal(self.git("show", oid + ":ledger.enc"), parent)
+        state = json.loads(self.git("show", oid + ":ledger.json"))
         require(state.keys() == {"version", "entries", "frozen"})
         require(type(state["version"]) is int and state["version"] == 1)
         require(state["frozen"] is False and type(state["entries"]) is dict)
@@ -139,8 +119,8 @@ class GitLedger:
         return head, state
 
     def commit(self, parent, state):
-        blob = self.git("hash-object", "-w", "--stdin", data=self.seal(state, parent))
-        tree = self.git("mktree", data=f"100644 blob {blob}\tledger.enc\n")
+        blob = self.git("hash-object", "-w", "--stdin", data=self.encode(state))
+        tree = self.git("mktree", data=f"100644 blob {blob}\tledger.json\n")
         oid = self.git("commit-tree", tree, "-p", parent, "-m", "Studio budget")
         # A normal fast-forward alone would accept two identical commits made
         # in the same second. Include a nonce per writer in the state instead.
@@ -166,6 +146,7 @@ def totals(entries, day):
         require(row.keys() == {"day", "provider", "maximum", "actual", "nonce"})
         require(row["provider"] in PROVIDERS and 0 < number(row["maximum"]) <= CAP)
         require(datetime.strptime(row["day"], "%Y-%m-%d").date().isoformat() == row["day"] <= day)
+        require(re.fullmatch("[0-9a-f]{32}", row["nonce"]))
         actual = row["actual"]
         if actual is None:
             # Unknown charges remain reserved even across midnight.

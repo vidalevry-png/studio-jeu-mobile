@@ -24,7 +24,9 @@ def estimate_plan(day, eur_per_usd_ppm, tax_bps):
     held = dict.fromkeys(PROVIDERS, 0)
     for stage, provider, inputs, outputs in STEPS:
         model, fresh, generated = RATES[provider]
-        quote = Quote(provider, model, inputs*fresh, outputs*generated, 0, 0, 0,
+        # Add 15% to each stage before conversion, rounding up in micro-USD.
+        margin = ((inputs*fresh + outputs*generated)*15 + 99)//100
+        quote = Quote(provider, model, inputs*fresh, outputs*generated, 0, 0, margin,
                       1, eur_per_usd_ppm, tax_bps, RATES_DAY)
         held[provider] += quote.maximum(day)
         require(held[provider] <= LIMIT)

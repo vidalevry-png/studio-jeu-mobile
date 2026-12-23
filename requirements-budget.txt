@@ -1,1 +1,1 @@
-cryptography==50.0.0
+# Budget QA uses the Python standard library only.

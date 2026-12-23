@@ -1,4 +1,3 @@
-import os
 import ast
 import subprocess
 import tempfile
@@ -26,13 +25,12 @@ class Budget(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.remote = self.root / "remote.git"
-        self.key = os.urandom(32)
-        GitLedger(self.root, self.key).git("init", "--bare", str(self.remote))
+        GitLedger(self.root).git("init", "--bare", str(self.remote))
         self.store = self.writer("a")
         g = self.store.git
-        initial = self.store.seal(dict(version=1, entries={}, frozen=False), "")
+        initial = self.store.encode(dict(version=1, entries={}, frozen=False))
         blob = g("hash-object", "-w", "--stdin", data=initial)
-        tree = g("mktree", data=f"100644 blob {blob}\tledger.enc\n")
+        tree = g("mktree", data=f"100644 blob {blob}\tledger.json\n")
         self.anchor = g("commit-tree", tree, "-m", "fixture")
         g("push", "origin", self.anchor + ":" + REF)
         g("update-ref", "refs/surge/verified", self.anchor)
@@ -40,7 +38,7 @@ class Budget(unittest.TestCase):
     def writer(self, name):
         directory = self.root / name
         directory.mkdir()
-        store = GitLedger(directory, self.key)
+        store = GitLedger(directory)
         store.git("init")
         store.git("config", "user.email", "test@example.invalid")
         store.git("config", "user.name", "Offline")
@@ -265,7 +263,7 @@ class LedgerRecovery(unittest.TestCase):
         reserve(self.store, "manual", [Q]*5, today)
         self.store.git("push", "--force", "origin", old + ":" + REF)
         with self.assertRaises(Blocked):
-            reserve(GitLedger(self.store.directory, self.key), "auto", [Q], today)
+            reserve(GitLedger(self.store.directory), "auto", [Q], today)
 
     def test_forward_commit_erasing_spend(self):
         reserve(self.store, "manual", [C]*5, today)
@@ -330,7 +328,7 @@ class IndependentWitness(unittest.TestCase):
         # No local checkpoint survives replacement of the worker.
         worker = self.writer(name)
         worker.git("update-ref", "-d", "refs/surge/verified")
-        return VerifiedLedger(worker.directory, Witness(self.db), self.key)
+        return VerifiedLedger(worker.directory, Witness(self.db))
 
     def test_new_worker_preserves_settlement(self):
         reserve_pair(self.store, "manual", [C, Q], today)
@@ -372,31 +370,20 @@ class PublicLedger(unittest.TestCase):
     setUp = Budget.setUp
     writer = Budget.writer
 
-    def test_only_ciphertext_reaches_git(self):
-        reserve_pair(self.store, "private-run", [C, Q], today)
+    def test_minimal_public_data(self):
+        import json
+        reserve_pair(self.store, "12345", [C, Q], today)
         head, state = self.store.read()
-        self.assertEqual(self.store.git("ls-tree", "--name-only", head), "ledger.enc")
-        blob = self.store.git("show", head + ":ledger.enc")
-        self.assertNotIn("private-run", blob)
-        self.assertEqual(self.store.unseal(blob, self.anchor), state)
-        self.assertNotEqual(blob, self.store.seal(state, self.anchor))
+        self.assertEqual(self.store.git("ls-tree", "--name-only", head), "ledger.json")
+        self.assertEqual(json.loads(self.store.git("show", head + ":ledger.json")), state)
 
-    def test_missing_or_wrong_key(self):
-        for key in [None, b"", os.urandom(16), os.urandom(32)]:
-            with self.assertRaises(Blocked):
-                GitLedger(self.store.directory, key).read()
-
-    def test_reject_modified_or_plaintext(self):
-        blob = self.store.git("show", self.anchor + ":ledger.enc")
-        changed = ("B" if blob[0] == "A" else "A") + blob[1:]
-        for value in (changed, blob[:-6], '{"version":1}'):
-            with self.assertRaises(Blocked):
-                self.store.unseal(value, "")
-
-    def test_reject_snapshot_transplant(self):
-        blob = self.store.git("show", self.anchor + ":ledger.enc")
+    def test_extra_fields_refused_before_push(self):
+        reserve(self.store, "12345", [C], today)
+        head, state = self.store.read()
+        state["entries"]["12345:claude"]["prompt"] = "private"
         with self.assertRaises(Blocked):
-            self.store.unseal(blob, self.anchor)
+            self.store.commit(head, state)
+        self.assertEqual(self.store.read()[0], head)
 
 
 class IntegratedRehearsal(unittest.TestCase):
@@ -429,7 +416,7 @@ class Pilot(unittest.TestCase):
         from studio_pilot import simulate_pilot
         report = simulate_pilot(self.store, 1000000, 2000, today)
         self.assertTrue(report["simulated"])
-        self.assertEqual(report["reserved"], {"claude":126000, "openai":129600})
+        self.assertEqual(report["reserved"], {"claude":144900, "openai":149040})
         self.assertEqual(report["simulated_cost"], report["reserved"])
         with self.assertRaises(Blocked):
             simulate_pilot(self.fresh("rerun"), 1000000, 2000, today)
@@ -437,13 +424,13 @@ class Pilot(unittest.TestCase):
     def test_aggregate_both_claude_calls_before_writing(self):
         from studio_pilot import simulate_pilot
         with self.assertRaises(Blocked):
-            simulate_pilot(self.store, 4800000, 0, today)
+            simulate_pilot(self.store, 4200000, 0, today)
         self.assertEqual(self.store.read()[0], self.anchor)
 
     def test_openai_alone_over_limit(self):
         from studio_pilot import simulate_pilot
         with self.assertRaises(Blocked):
-            simulate_pilot(self.store, 4700000, 0, today)
+            simulate_pilot(self.store, 4100000, 0, today)
         self.assertEqual(self.store.read()[0], self.anchor)
 
     def test_stale_rates_or_missing_tax(self):
