@@ -1,4 +1,8 @@
 import os
+from studio_budget import require_live_budget
+
+if __name__ == "__main__":
+    require_live_budget()
 import re
 import json
 import shutil
@@ -276,6 +280,7 @@ def ask_claude(prompt, system_prompt, thinking_budget=CLAUDE_THINKING_DEV, use_w
     if use_web_search:
         kwargs["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}]
 
+    require_live_budget()
     with claude_client.messages.stream(**kwargs) as stream:
         resp = stream.get_final_message()
 
@@ -300,6 +305,7 @@ def ask_openai(prompt, system_prompt, model, max_output_tokens, use_web_search=F
     if use_reasoning and is_reasoning_model(model):
         kwargs["reasoning"] = {"effort": OPENAI_REASONING_EFFORT}
 
+    require_live_budget()
     resp = openai_client.responses.create(**kwargs)
     return resp.output_text
 

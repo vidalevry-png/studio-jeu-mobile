@@ -1,3 +1,4 @@
+from studio_budget import require_live_budget
 import base64
 import json
 import os
@@ -194,6 +195,7 @@ def _call_openai(env_model, preference_list, instructions, user_input, max_outpu
             kwargs["reasoning"] = {"effort": REASONING_EFFORT}
 
         try:
+            require_live_budget()
             resp = client.responses.create(**kwargs)
             text = (getattr(resp, "output_text", None) or "").strip()
             if not text:
