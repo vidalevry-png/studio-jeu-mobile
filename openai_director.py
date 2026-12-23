@@ -16,13 +16,14 @@ SYSTEM_DESIGN_PATH = "docs/SYSTEM_DESIGN.md"
 CONFIG_JSON_PATH = "docs/game_config.json"
 
 NEO_BRUTALISM_CHARTER = """
-CHARTE NÉO-BRUTALISME MOBILE SUR FOND SOMBRE (NON NÉGOCIABLE) :
-- Aplats francs, bordures nettes (3 px) et ombres dures décalées (4 à 5 px, zéro flou).
-- PIÈGE FOND SOMBRE : une bordure/ombre noire est invisible sur fond #0E0E12.
-  Utiliser des bordures claires #F5F5F0 + ombres dures colorées (#00F0FF, #C8FF00, #FF2DAA).
-- INTERDIT : gradients mous, glow/halos flous, look jeu Flash/néon basique.
-- Palette daltoniens stricte : C1 #FF4D4D, C2 #2D7BFF, C3 #C8FF00, C4 #B84DFF (score >= 1500).
-- Lisibilité 1 seconde sur mobile 390x844 : grille 6x8, verrous, bonus, malus et secteurs.
+CHARTE VISUELLE "ARCADE TACTILE / ENERGY-POP" (NON NÉGOCIABLE) :
+- Surface jouable : fond ardoise-indigo profond (#0B1020 -> #121933) et plateau encaissé (#0E1426).
+  INTERDIT de répéter des bordures épaisses blanches #F5F5F0 3px ou ombres dures sur les 48 tuiles.
+- Tuiles : sprites keycaps 3D glossy chargés depuis assets/sprites/ (fallback procédural 3D propre si absent).
+- Palette anti-daltoniens : C1 #FF4F6D (△), C2 #3B82FF (□), C3 #B8FF2E (◇), C4 #A855F7 (○).
+- Lumière & nervosité : ZERO postFX.addGlow() sur les 48 nœuds, MAIS BlendModes.ADD réservé aux VFX d'action
+  (arcs de chaîne, Vortex spirale 3 temps, éclairs Purge, vague Frein, laser Clean, ondes de choc).
+- UI/HUD/Dock : compact, lisible en 1s sans tuto, zéro troncature sur 390x700 comme 390x844.
 """
 
 CONFIG_SCHEMA_GUIDE = """
@@ -266,7 +267,7 @@ def run_upstream_gd(instructions, index_html, balance_only=False):
     ])
 
     sys_msg = (
-        "Tu es Principal System Designer & Équilibreur mobile (puzzle arcade 6x8, Néo-Brutalisme). "
+        "Tu es Principal System Designer & Équilibreur mobile (puzzle arcade 6x8, Arcade Tactile). "
         "Tu possèdes la data du jeu via GAME_CONFIG_JSON pour que le dev Claude dépense "
         "le minimum de tokens. Zéro règle cachée, cause->effet limpide en 1s. "
         "Sois sec et chiffré. Réponds en français."
@@ -369,7 +370,7 @@ def run_visual_qa(cycle, now_str):
             "Livre un audit chirurgical :\n"
             "1. Note visuelle /10 + Note Compréhension Bonus & Malus sans tuto /10.\n"
             "2. Verdict Avant/Après (progrès et régressions vs cycle précédent).\n"
-            "3. Audit Néo-Brutalisme & ergonomie pouce (bordures 3px, ombres, palette daltoniens, dock).\n"
+            "3. Audit Arcade Tactile & ergonomie pouce (relief, contraste à 48 px, palette daltoniens, dock).\n"
             "4. Top 3 correctifs précis (précise si réglable via game_config.json ou code JS).\n"
             "5. Alertes runtime (console, has_surge_config, perf)."
         ),
@@ -388,7 +389,7 @@ def run_visual_qa(cycle, now_str):
             })
 
     sys_msg = (
-        "Tu es Directeur Artistique Néo-Brutaliste & UX Mobile senior, exigeant et sans langue de bois. "
+        "Tu es Directeur Artistique Arcade Tactile & UX Mobile senior, exigeant et sans langue de bois. "
         "Tu juges uniquement sur pièce (captures fournies) et tu sépares ce qui se règle en JSON "
         "(game_config.json) de ce qui demande du code JS. Réponds en français."
     )

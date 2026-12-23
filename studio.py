@@ -553,7 +553,7 @@ def run_debate_cycle(cycle, now_str, instructions):
     last_qa = read_file(QA_REPORT_PATH)[-2000:]
 
     debate_sys_a = (
-        "Tu es Directeur Artistique & UX mobile senior (Néo-Brutalisme, lisibilité 6x8). "
+        "Tu es Directeur Artistique & UX mobile senior (Arcade Tactile, lisibilité 6x8). "
         "Interdiction de modifier index.html. Réponds en français."
     )
     debate_sys_b = (
