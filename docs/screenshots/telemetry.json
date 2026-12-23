@@ -1,6 +1,6 @@
 {
   "capture_ok": true,
-  "fps_estimate": 48,
+  "fps_estimate": 39,
   "canvas": {
     "width": 390,
     "height": 844,
@@ -16,6 +16,6 @@
   "scene": "GameScene",
   "malus_scene": "GameScene",
   "has_surge_config": true,
-  "surge_config_version": "v2.1",
-  "error_count": 48
+  "surge_config_version": "v2.2",
+  "error_count": 0
 }

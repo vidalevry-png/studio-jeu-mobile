@@ -1,85 +1,43 @@
 {
-  "version": "v2.1",
+  "version": "v2.2",
   "game": {
     "columns": 6,
-    "rows": 8,
-    "fourthColorScore": 1500
+    "rows": 8
   },
   "palette": {
     "bg": "#0B1020",
-    "bgEnd": "#121933",
     "panel": "#0E1426",
-    "gridLine": "#2A2A33",
-    "stroke": "#F5F5F0",
+    "gridLine": "#1A2340",
+    "stroke": "#F3F6FF",
     "shadowUi": "#00F0FF",
-    "shadowAccent": "#C8FF00",
+    "shadowAccent": "#B8FF2E",
     "ctaBg": "#FF2DAA",
-    "ctaText": "#0E0E12",
+    "ctaText": "#0B1020",
     "nodes": [
       "#FF4F6D",
       "#3B82FF",
       "#B8FF2E",
       "#A855F7"
     ],
-    "lockIntact": "#6688FF",
+    "lockIntact": "#3B82FF",
     "lockFissured": "#FF9900",
     "bonusDouble": "#FFFFFF",
     "bonusVolt": "#00F0FF",
     "bonusShock": "#FF2DAA",
     "malusRush": "#FF0040",
     "malusFreeze": "#5CE1E6",
-    "textPrimary": "#F5F5F0",
-    "textSecondary": "#B8B8C2"
+    "textPrimary": "#F3F6FF",
+    "textSecondary": "#AAB7D8"
   },
   "visual": {
-    "strokePx": 3,
-    "shadowOffset": 4,
-    "gridLinePx": 2,
+    "strokePx": 2,
+    "shadowOffset": 0,
+    "gridLinePx": 1,
     "dockCardHeightPx": 104,
-    "hudFontPx": 20,
-    "hudSubFontPx": 14,
+    "hudFontPx": 28,
+    "hudSubFontPx": 13,
     "zeroGlow": true,
-    "drag": {
-      "hitRadiusRatio": 0.6,
-      "haloWidthPx": 10,
-      "haloAlpha": 0.38,
-      "coreWidthPx": 2,
-      "coreColor": "#FFFFFF",
-      "tensionStart": 3,
-      "tensionMax": 6,
-      "scaleMax": 1.08,
-      "vibrationMaxPx": 1.5,
-      "vibrationHz": 18,
-      "pitchSemitonesPerNode": 1,
-      "pitchMaxSemitones": 12,
-      "loopZoom": 1.03,
-      "zoomMs": 90
-    },
-    "gravity": {
-      "fallBaseMs": 65,
-      "fallPerRowMs": 25,
-      "fallMaxMs": 240,
-      "fallEase": "Quad.easeIn",
-      "squashX": 1.2,
-      "squashY": 0.8,
-      "squashMs": 40,
-      "restoreMs": 110,
-      "restoreEase": "Back.easeOut"
-    },
-    "vortex": {
-      "durationMs": 320,
-      "freezeMs": 60,
-      "spiralMs": 170,
-      "shockMs": 90,
-      "flashColor": "#FFFFFF",
-      "spiralTurns": 1.25,
-      "spiralDecay": 3.5,
-      "shockCount": 2,
-      "shockGapMs": 25,
-      "shardCount": 14,
-      "shakeMs": 75,
-      "shakeIntensity": 0.006
-    }
+    "useExternalSprites": false
   },
   "hud": {
     "title": "SURGE",
@@ -94,7 +52,6 @@
         "chargeType": "combo",
         "threshold": 3,
         "maxStacks": 3,
-        "pointsPerTile": 80,
         "label": "PURGE",
         "sub": "COMBO"
       },
@@ -113,19 +70,16 @@
         "unlockSector": 2,
         "maxStacks": 2,
         "pauseMs": 1000,
-        "pointsPerHit": 50,
         "label": "CLEAN",
-        "sub": "VERROU"
+        "sub": "CRANS"
       }
     },
     "auto": {
       "doubleScoreMs": 6000,
       "voltMs": 5000,
-      "voltGain": 35,
       "shockLineClear": 1,
       "spawnChanceBase": 0.06,
       "spawnChanceMax": 0.14,
-      "maxOnBoard": 1,
       "weights": {
         "double": 0.5,
         "volt": 0.3,

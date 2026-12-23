@@ -64,87 +64,45 @@
 <div id="game-container"></div>
 <script id="surge-config">
 window.SURGE_CONFIG = {
-  "version": "v2.1",
+  "version": "v2.2",
   "game": {
     "columns": 6,
-    "rows": 8,
-    "fourthColorScore": 1500
+    "rows": 8
   },
   "palette": {
     "bg": "#0B1020",
-    "bgEnd": "#121933",
     "panel": "#0E1426",
-    "gridLine": "#2A2A33",
-    "stroke": "#F5F5F0",
+    "gridLine": "#1A2340",
+    "stroke": "#F3F6FF",
     "shadowUi": "#00F0FF",
-    "shadowAccent": "#C8FF00",
+    "shadowAccent": "#B8FF2E",
     "ctaBg": "#FF2DAA",
-    "ctaText": "#0E0E12",
+    "ctaText": "#0B1020",
     "nodes": [
       "#FF4F6D",
       "#3B82FF",
       "#B8FF2E",
       "#A855F7"
     ],
-    "lockIntact": "#6688FF",
+    "lockIntact": "#3B82FF",
     "lockFissured": "#FF9900",
     "bonusDouble": "#FFFFFF",
     "bonusVolt": "#00F0FF",
     "bonusShock": "#FF2DAA",
     "malusRush": "#FF0040",
     "malusFreeze": "#5CE1E6",
-    "textPrimary": "#F5F5F0",
-    "textSecondary": "#B8B8C2"
+    "textPrimary": "#F3F6FF",
+    "textSecondary": "#AAB7D8"
   },
   "visual": {
-    "strokePx": 3,
-    "shadowOffset": 4,
-    "gridLinePx": 2,
+    "strokePx": 2,
+    "shadowOffset": 0,
+    "gridLinePx": 1,
     "dockCardHeightPx": 104,
-    "hudFontPx": 20,
-    "hudSubFontPx": 14,
+    "hudFontPx": 28,
+    "hudSubFontPx": 13,
     "zeroGlow": true,
-    "drag": {
-      "hitRadiusRatio": 0.6,
-      "haloWidthPx": 10,
-      "haloAlpha": 0.38,
-      "coreWidthPx": 2,
-      "coreColor": "#FFFFFF",
-      "tensionStart": 3,
-      "tensionMax": 6,
-      "scaleMax": 1.08,
-      "vibrationMaxPx": 1.5,
-      "vibrationHz": 18,
-      "pitchSemitonesPerNode": 1,
-      "pitchMaxSemitones": 12,
-      "loopZoom": 1.03,
-      "zoomMs": 90
-    },
-    "gravity": {
-      "fallBaseMs": 65,
-      "fallPerRowMs": 25,
-      "fallMaxMs": 240,
-      "fallEase": "Quad.easeIn",
-      "squashX": 1.2,
-      "squashY": 0.8,
-      "squashMs": 40,
-      "restoreMs": 110,
-      "restoreEase": "Back.easeOut"
-    },
-    "vortex": {
-      "durationMs": 320,
-      "freezeMs": 60,
-      "spiralMs": 170,
-      "shockMs": 90,
-      "flashColor": "#FFFFFF",
-      "spiralTurns": 1.25,
-      "spiralDecay": 3.5,
-      "shockCount": 2,
-      "shockGapMs": 25,
-      "shardCount": 14,
-      "shakeMs": 75,
-      "shakeIntensity": 0.006
-    }
+    "useExternalSprites": false
   },
   "hud": {
     "title": "SURGE",
@@ -159,7 +117,6 @@ window.SURGE_CONFIG = {
         "chargeType": "combo",
         "threshold": 3,
         "maxStacks": 3,
-        "pointsPerTile": 80,
         "label": "PURGE",
         "sub": "COMBO"
       },
@@ -178,19 +135,16 @@ window.SURGE_CONFIG = {
         "unlockSector": 2,
         "maxStacks": 2,
         "pauseMs": 1000,
-        "pointsPerHit": 50,
         "label": "CLEAN",
-        "sub": "VERROU"
+        "sub": "CRANS"
       }
     },
     "auto": {
       "doubleScoreMs": 6000,
       "voltMs": 5000,
-      "voltGain": 35,
       "shockLineClear": 1,
       "spawnChanceBase": 0.06,
       "spawnChanceMax": 0.14,
-      "maxOnBoard": 1,
       "weights": {
         "double": 0.5,
         "volt": 0.3,
@@ -771,7 +725,9 @@ function bakeCaps(){
 class BootScene extends Phaser.Scene{
  constructor(){super({key:'BootScene'});}
  preload(){
-  if(this.registry.get('spritesTried'))return;
+  const useExternalSprites=Boolean(CFG.visual?.useExternalSprites===true);
+  window.__SURGE_RENDER_MODE__=useExternalSprites?'sprites':'procedural';
+  if(!useExternalSprites||this.registry.get('spritesTried'))return;
   this.registry.set('spritesTried',true);
   this.load.on('loaderror',()=>{}); // sprite absent : repli procédural
   this.load.setPath('assets/sprites/');
@@ -1094,7 +1050,7 @@ class GameScene extends Phaser.Scene {
     this._syncAllOverchargeTexts();
     this._updateDockHUD();
     this.updateHUD();
-    this.showBanner(qa.banner||'SURTENSION 4s','#FF0040');
+    // Bandeau malus piloté par l'état : voir _renderMalusBanner
     this.spawnFloatingText(this.W/2,this.gridY+70,'🔧 QA_MALUS — SEC-04','#FF1744');
   }
 
@@ -1271,11 +1227,12 @@ class GameScene extends Phaser.Scene {
     this.add.rectangle(this.gridX,pbY,this.gridW,5,0,0).setOrigin(0,0.5).setStrokeStyle(1,PAL.CREAM,0.35);
 
     // Label zone danger
-    this.dangerLabel=this.add.text(this.gridX+this.gridW/2,this.gridY+this.cellSize*0.5,'⚡ ZONE DANGER ⚡',{
+    this.dangerLabel=this.add.text(this.gridX+this.gridW/2,this.gridY+this.cellSize*0.72,'⚡ ZONE DANGER ⚡',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
-      fontSize:Math.floor(W*0.028)+'px', color:'#FF1744',
+      fontSize:'13px', color:'#FFB3C0',
       stroke:P.bg, strokeThickness:4
-    }).setOrigin(0.5).setAlpha(0.65).setDepth(10);
+    }).setOrigin(0.5).setDepth(10);
+    txt4(this,this.gridX+this.gridW/2,pbY+11,'↑ POUSSÉE',11,'#C9D4F0');
 
     // ── Banner brutaliste ──
     this.bannerBg=this.add.graphics().setDepth(21).setAlpha(0);
@@ -1293,14 +1250,26 @@ class GameScene extends Phaser.Scene {
       backgroundColor:'#0E0E12F0', padding:{x:14,y:8}
     }).setOrigin(0.5).setDepth(24).setAlpha(0);
 
-    this.accelLabel=this.add.text(W/2,this.gridY+this.gridH*0.14,'',{
-      fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
-      fontSize:Math.floor(W*0.034)+'px', color:'#FF0040',
-      stroke:P.bg, strokeThickness:5, align:'center',
-      backgroundColor:'#0E0E12E8', padding:{x:12,y:6}
-    }).setOrigin(0.5).setDepth(24).setAlpha(0);
+    // Bandeau malus (nom + effet + compteur) dans la rangée haute, toujours libre
+    const mY=this.gridY+18;
+    this._alert=null;
+    this.malusBox=this.add.graphics().setDepth(26).setAlpha(0);
+    this.malusBox.fillStyle(0x39152B,1).fillRoundedRect(this.gridX+4,mY-16,this.gridW-8,32,8);
+    this.malusBox.lineStyle(2,0xFF4F6D,1).strokeRoundedRect(this.gridX+4,mY-16,this.gridW-8,32,8);
+    const malusText=(fontSize,fontStyle)=>this.add.text(0,mY,'',{
+      fontFamily:'Arial, sans-serif',fontSize,fontStyle,color:'#FFF4F6'
+    }).setOrigin(0,0.5).setDepth(27).setAlpha(0);
+    this.accelLabel=malusText('16px','normal');
+    this.malusCount=malusText('18px','bold');
 
-    this.autoBonusLabel=this.add.text(W/2,this.gridY+this.gridH*0.07,'',{
+    // Crans restants des verrous : capsules sur assise sombre, sous le cadenas
+    [1,2].forEach(n=>bake.call(this,'crans_'+n,60,60,2,ctx=>{
+      const w=n*16+4, x=30-w/2;
+      rect(ctx,x,46,w,10,5,'#0B1020');
+      for(let i=0;i<n;i++)rect(ctx,x+3+i*16,48,14,6,3,n>1?'#5CB0FF':P.lockFissured);
+    }));
+
+    this.autoBonusLabel=this.add.text(W/2,this.gridY+this.gridH*0.145,'',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
       fontSize:Math.floor(W*0.038)+'px', color:'#FFAA00',
       stroke:P.bg, strokeThickness:5, align:'center',
@@ -1507,7 +1476,8 @@ class GameScene extends Phaser.Scene {
       const isFreinOn=key==='frein'&&this.freinActive;
 
       // Charge label
-      const unit={purge:'Combos',frein:'Vortex',clean:'Impacts'};
+      const unit={purge:'Combos',frein:'Vortex',clean:'Crans'};
+      if(count>0&&!isLocked&&!slot._tipDone){slot._tipDone=true;this._showReadyTip(key);}
       const full=count>=def.maxStacks;
       const chargeStr=full?'Stock plein':unit[key]+' '+rawCharge+'/'+maxCharge;
       slot.chargeTxt.setText(isLocked?'Dès le secteur 2':chargeStr).setColor('#E6E8FA');
@@ -1784,10 +1754,68 @@ class GameScene extends Phaser.Scene {
     this._drawRushStripes();
     // Bandeau brutaliste + secousse
     this.cameras.main.shake(220,0.014);
-    this._showSectorBanner(CFG.malus.rushBanner||'SURTENSION 4s','#'+PAL.RUSH.toString(16).padStart(6,'0'));
-    this.accelLabel.setText('⚡ '+( CFG.malus.rushBanner||'SURTENSION 4s')).setAlpha(1);
-    this.tweens.killTweensOf(this.accelLabel);
-    this.tweens.add({targets:this.accelLabel,alpha:0,duration:300,delay:2500});
+  }
+
+  // Alerte ponctuelle : décompte réel sur ms (ou compteur fixe), puis maintien 900 ms
+  _malusAlert(label,ms,urgent,count) {
+    if (this._alert?.urgent&&!urgent) return;
+    this._alert={label,left:ms,urgent,count};
+  }
+
+  _renderMalusBanner(delta) {
+    for (const n of this._overchargeTexts.keys()) {
+      if (n.overchargeCount>0&&n._alerted!==n.overchargeCount) {
+        n._alerted=n.overchargeCount;
+        this._malusAlert('⚡ SURCHARGE · COUPS REQUIS',900,false,String(n.overchargeCount));
+      }
+    }
+    if (this._alert&&(this._alert.left-=delta)<=-900) this._alert=null;
+    const a=this._alert;
+    let label='',count='';
+    if (a&&(a.urgent||!this.rushActive)) {
+      label=a.label;
+      count=a.count??(a.left>0?(Math.ceil(a.left/100)/10).toFixed(1).replace('.',',')+'s':'');
+    } else if (this.rushActive) {
+      label='⚡ SURTENSION · POUSSÉE ×'+String(CFG.malus.rushSpeedMult||1.75).replace('.',',');
+      count=Math.max(0,Math.ceil(this.rushTimer/1000))+'s';
+    } else {
+      const frozen=[...this._freezeTiles].filter(n=>this.grid[n.row]?.[n.col]===n);
+      if (frozen.length) {
+        label='❄ TUILE GELÉE · BLOQUÉE';
+        count=Math.max(0,Math.ceil(Math.max(...frozen.map(n=>n.frozenTimer))/1000))+'s';
+      }
+    }
+    const t=this.accelLabel, c=this.malusCount;
+    t.setText(label+(count?' · ':'')); c.setText(count);
+    const w=t.width+c.width, k=Math.min(1,(this.gridW-24)/Math.max(1,w)), x=this.W/2-w*k/2;
+    t.setScale(k).setX(x); c.setScale(k).setX(x+t.width*k);
+    for (const o of [this.malusBox,t,c]) o.setAlpha(label?1:0);
+  }
+
+  // Première disponibilité d'un bonus : bandeau 2,2 s sous le dock, sans zone tactile
+  _showReadyTip(key) {
+    const F=CFG.bonuses.active.freeze;
+    const tip={
+      purge:'PURGE prête · Efface une couleur',
+      frein:`FREIN prêt · Poussée −${Math.round((1-(F.slowFactor||0.6))*100)}% · ${(F.durationMs||5000)/1000}s`,
+      clean:'CLEAN prêt · −1 cran par verrou'
+    }[key];
+    const now=this.time.now, at=Math.max(now,this._tipFreeAt||0);
+    this._tipFreeAt=at+2300;
+    this.time.delayedCall(at-now,()=>{
+      const t=this.add.text(this.W/2,this.dockY+(CFG.visual.dockCardHeightPx||120)+24,tip,{
+        fontFamily:'Arial, sans-serif',fontStyle:'bold',fontSize:'16px',color:colors4[key],
+        align:'center',fixedWidth:this.gridW,backgroundColor:'#14203A',padding:{x:8,y:8}
+      }).setOrigin(0.5).setDepth(18);
+      this.time.delayedCall(2200,()=>t.destroy());
+    });
+  }
+
+  // SURGE se déclenche à la main : ACTIVER n'apparaît qu'à 100 %
+  _syncSurgeButton() {
+    const full=this.overdriveGauge>=(CFG.overdrive.max||100);
+    this.odBtnTxt.setAlpha(full||this.overdriveActive?1:0.9)
+      .setText(this.overdriveActive?'ACTIF':full?'ACTIVER\npause 3,5s':'Pause poussée\n3,5s à 100 %');
   }
 
   // ── MALUS TASSEMENT ───────────────────────────────────────
@@ -1795,7 +1823,7 @@ class GameScene extends Phaser.Scene {
     if (this.isGameOver||this.isAnimating) return;
     SFX.reshuffleAlert(); vibrate([20,10,30,10,20]);
     // Alerte bandeau
-    this._showSectorBanner(CFG.malus.reshuffleBanner||'TASSEMENT','#FF9900');
+    this._malusAlert('↓ TASSEMENT IMMINENT · +1 LIGNE',CFG.malus.reshuffleAlertMs||800,true);
     this.cameras.main.shake(150,0.010);
     // Après délai : gravité forcée
     this.time.delayedCall(CFG.malus.reshuffleAlertMs||800,()=>{
@@ -2723,8 +2751,7 @@ class GameScene extends Phaser.Scene {
       this.comboText.setText('');
       this.comboBarBg.setAlpha(0); this.comboBarFg.setAlpha(0);
     }
-    const full=this.overdriveGauge>=(CFG.overdrive.max||100);
-    this.odBtnTxt.setAlpha(full&&!this.overdriveActive?1.0:0.42);
+    this._syncSurgeButton();
   }
 
   // ── BOUCLE PRINCIPALE ────────────────────────────────────
@@ -2855,7 +2882,7 @@ class GameScene extends Phaser.Scene {
     const rate=Math.min(1,this.overdriveGauge/(CFG.overdrive.max||100));
     this.odBarFill.width=Math.max(2,rate*189);
     this.odPct.setText(Math.floor(rate*100)+' %');
-    this.odBtnTxt.setAlpha(rate>=1?1:.9).setText(this.overdriveActive?'ACTIF':rate>=1?'ACTIVER':'PAUSE 3,5 s');
+    this._syncSurgeButton();
     this.odBtn.setStrokeStyle(2,rate>=1?0x4EEAFF:0x45495B);
 
     // Combo decay
@@ -2903,7 +2930,7 @@ class GameScene extends Phaser.Scene {
     // SEC-05+ : vagues = pousse N lignes avec gap
     const count=CFG.malus.wavePushCount||2;
     const gap=CFG.malus.waveGapMs||650;
-    this.showBanner(`🌊 VAGUE ×${count}`,'#FF0040');
+    this._malusAlert(`↑↑ DOUBLE POUSSÉE · +${count} LIGNES`,(count-1)*gap,true);
     for (let i=0;i<count;i++) {
       this.time.delayedCall(i*gap,()=>{ if (!this.isGameOver) this.pushNewRow(); });
     }
@@ -2944,10 +2971,11 @@ class GameScene extends Phaser.Scene {
 
     // Ligne danger
     const dangerY=this.gridY+this.cellSize;
-    const dangerAlpha=this.inDanger?(0.5+0.5*Math.abs(Math.sin(this.dangerPulse))):0.70;
-    g.lineStyle(this.inDanger?4:1,PAL.DANGER,dangerAlpha);
+    const dangerAlpha=this.inDanger?(0.6+0.4*Math.abs(Math.sin(this.dangerPulse))):0.95;
+    g.lineStyle(this.inDanger?4:2,0xFF8FA3,dangerAlpha);
     g.lineBetween(this.gridX,dangerY,this.gridX+this.gridW,dangerY);
-    this.dangerLabel.setAlpha(this.inDanger?dangerAlpha:0.40);
+    this.dangerLabel.setAlpha(dangerAlpha);
+    this._renderMalusBanner(this.game.loop.delta);
 
     if (this.nearMissNode&&this.nearMissTimer>0) {
       const a=this.nearMissTimer/700;
@@ -3023,8 +3051,10 @@ class GameScene extends Phaser.Scene {
       overlay('overlay_freeze','cap_freeze');
       put(tile,0.24,0.40); // rappel de la couleur gelée
     } else if (node.isLocked) {
-      if (node.lockedCrans<=(CFG.locks.crackedAtCrans||1)) overlay('overlay_lock_fissured','cap_lock_cracked');
+      const cracked=node.lockedCrans<=(CFG.locks.crackedAtCrans||1);
+      if (cracked) overlay('overlay_lock_fissured','cap_lock_cracked');
       else overlay('overlay_lock_intact','cap_lock');
+      put(cracked?'crans_1':'crans_2');
     } else {
       put(tile);
       if (node.isOvercharge) {

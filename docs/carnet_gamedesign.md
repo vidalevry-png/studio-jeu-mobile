@@ -5657,3 +5657,25 @@ Non testé en navigateur ; `drawTile`, `drawLocked`, `drawStar` et les autres an
 Glissé : aimantation au centre admissible le plus proche (rayon 0,60), segment terminal jusqu'au doigt, tension et pitch selon la chaîne. Le zoom passe par une caméra limitée à la grille, donc le HUD reste fixe.
 Gravité quadratique avec squash, sans conflit avec la poussée. Vortex de 320 ms en 3 temps ; son shake sec remplace l'ancien shake de 240 ms.
 Dessins morts supprimés. Les dénominateurs du dock lisaient déjà `CFG.bonuses.active.*.threshold`, seul le « 4 impacts » en dur a été corrigé. Patch non exécuté : à valider avec `?qa=1` et `?qa=malus`.
+
+
+---
+## Cycle #32 [DEV] (2026-12-23 14:53)
+✅ `index.html` mis à jour (`patch (12 bloc(s))`, syntaxe OK).
+
+*(Modèle GD exécuté : `gpt-6.3-astra` | effort=`high`)*
+*(Config JSON : OK (docs/game_config.json mis à jour))*
+*(Top modèles détectés : `gpt-6.3-astra, gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gpt-6.1-sol, gpt-6-sol, gpt-6-luna, gpt-6-astra`)*
+
+### Spec
+1. `BootScene.preload()` : `const useExternalSprites=Boolean(CFG.visual?.useExternalSprites===true);` conditionner tous les chargements sprites ; `window.__SURGE_RENDER_MODE__=useExternalSprites?'sprites':'procedural';` sans filtrer la console.
+2. Remplacer le texte central par un bandeau supérieur opaque `#39152B`, contour `#FF4F6D`, texte `#FFF4F6` 16–18 px, compteur gras réel : `⚡ SURTENSION · POUSSÉE ×1,75 · 4s` ; même gabarit pour les quatre autres malus.
+3. Éclaircir ligne et texte `ZONE DANGER` permanents ; ajouter `↑ POUSSÉE` sur la barre inférieure, sans troncature aux deux formats QA.
+4. Verrous : assise sombre fine portant 2 capsules bleues si intact, 1 orange si fissuré, aucune si libéré ; préserver cadenas, symbole et fissure.
+5. CLEAN : `Crans 0/4` dynamique ; SURGE : afficher `Pause poussée 3,5s`, conserver `ACTIVER` uniquement si activation réellement manuelle.
+6. Première disponibilité par bonus : micro-bannière non bloquante 2,2 s, une fois par partie : `PURGE prête · Efface une couleur` / `FREIN prêt · Poussée −40% · 5s` / `CLEAN prêt · −1 cran par verrou`.
+
+### Claude (patch (12 bloc(s)))
+1. Chargement des sprites conditionné (0 requête par défaut), bandeau malus en rangée haute avec compteur réel, capsules de crans sur les verrous, tips bonus 2,2 s sous le dock, bouton SURGE clarifié. 12 blocs, non testés en navigateur.
+2. ⚠️ **CLEAN :** le texte imposé « −1 cran par verrou » est faux aujourd'hui, car `triggerCleanAll()` épargne les verrous sans les abîmer (équilibrage non touché). À trancher : le code ou le texte.
+3. ⚠️ **SURTENSION :** « ×1,75 » est affiché comme demandé, mais `pushIntervalMinMs` plafonne l'accélération réelle à environ ×1,09 à ×1,16 selon le secteur.
