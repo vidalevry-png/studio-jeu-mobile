@@ -1,0 +1,268 @@
+{
+  "version": "v2.1",
+  "palette": {
+    "bg": "#0E0E12",
+    "panel": "#14141A",
+    "gridLine": "#2A2A33",
+    "stroke": "#F5F5F0",
+    "shadowUi": "#00F0FF",
+    "shadowAccent": "#C8FF00",
+    "ctaBg": "#FF2DAA",
+    "ctaText": "#0E0E12",
+    "nodes": [
+      "#FF4D4D",
+      "#2D7BFF",
+      "#C8FF00",
+      "#B84DFF"
+    ],
+    "lockIntact": "#6688FF",
+    "lockFissured": "#FF9900",
+    "bonusDouble": "#FFFFFF",
+    "bonusVolt": "#00F0FF",
+    "bonusShock": "#FF2DAA",
+    "malusRush": "#FF0040",
+    "malusFreeze": "#5CE1E6",
+    "textPrimary": "#F5F5F0",
+    "textSecondary": "#B8B8C2"
+  },
+  "visual": {
+    "strokePx": 3,
+    "shadowOffset": 4,
+    "gridLinePx": 2,
+    "dockCardHeightPx": 120,
+    "hudFontPx": 20,
+    "hudSubFontPx": 15,
+    "tileIconFontPx": 18,
+    "bannerDurationMs": 800,
+    "readyPulseMs": 1200,
+    "chargeParticleDurationMs": 420,
+    "chargeParticleCount": 7,
+    "zeroGlow": true
+  },
+  "game": {
+    "canvasWidth": 390,
+    "canvasHeight": 844,
+    "columns": 6,
+    "rows": 8,
+    "directions": 8,
+    "raycastEpsilon": 1e-09,
+    "pushFrom": "bottom",
+    "resumeAdRemoveLines": 3,
+    "resumeAdMinLines": 0,
+    "resumeAdMaxLines": 8,
+    "singleAutoBonusMax": 1,
+    "color4UnlockScore": 1500
+  },
+  "hud": {
+    "title": "SURGE",
+    "playLabel": "JOUER",
+    "readyTag": "TAP",
+    "overdriveLabel": "SURGE",
+    "overdriveSub": "BOUCLE = +22 · 100 = PAUSE",
+    "sectorPrefix": "SEC-",
+    "scoreLabel": "SCORE",
+    "lockedSectorLabel": "SEC-02"
+  },
+  "locks": {
+    "initialCrans": 2,
+    "vortexDamageCrans": 1,
+    "cleanDamageCrans": 1,
+    "crackedAtCrans": 1
+  },
+  "overdrive": {
+    "max": 100,
+    "gainPerCompletedLoop": 22,
+    "activationFreezeMs": 3500,
+    "postPenaltyMs": 3500,
+    "postPenaltyPushMs": 1400,
+    "fullBanner": "SURGE 100 : PAUSE",
+    "endBanner": "FIN SURGE : TENSION"
+  },
+  "bonuses": {
+    "active": {
+      "purge": {
+        "chargeType": "combo",
+        "threshold": 3,
+        "maxStacks": 3,
+        "label": "PURGE",
+        "sub": "COMBO",
+        "scorePerTile": 80,
+        "effect": "removeSelectedColor"
+      },
+      "freeze": {
+        "chargeType": "vortex",
+        "threshold": 2,
+        "maxStacks": 3,
+        "slowFactor": 0.6,
+        "durationMs": 5000,
+        "label": "FREIN",
+        "sub": "VORTEX",
+        "effect": "slowPush"
+      },
+      "clean": {
+        "chargeType": "locks",
+        "threshold": 4,
+        "unlockSector": 2,
+        "maxStacks": 2,
+        "pauseMs": 1000,
+        "label": "CLEAN",
+        "sub": "VERROU",
+        "scorePerCran": 50,
+        "effect": "damageAllLocks"
+      }
+    },
+    "auto": {
+      "doubleScoreMs": 6000,
+      "voltMs": 5000,
+      "voltGaugeGain": 35,
+      "voltSkipsPostPenalty": true,
+      "shockLineClear": 1,
+      "shockAffectsIntactLocks": false,
+      "spawnChanceBase": 0.06,
+      "spawnChanceMax": 0.14,
+      "weights": {
+        "double": 0.5,
+        "volt": 0.3,
+        "shock": 0.2
+      },
+      "labels": {
+        "double": "×2",
+        "volt": "⚡",
+        "shock": "💥"
+      }
+    }
+  },
+  "malus": {
+    "overchargeStartTicks": 5,
+    "rushTempoMs": 4000,
+    "rushSpeedMult": 1.75,
+    "rushBanner": "SURTENSION 4s",
+    "rushStripeColor": "#FF0040",
+    "reshuffleAlertMs": 800,
+    "reshuffleBanner": "TASSEMENT",
+    "reshuffleExtraGravityTicks": 1,
+    "freezeTileEnabledSector": 4,
+    "freezeTileDurationMs": 4000,
+    "freezeTileBlocksSelection": true,
+    "freezeTileLabel": "GEL",
+    "wavePushCount": 2,
+    "waveGapMs": 650
+  },
+  "sectors": [
+    {
+      "id": 1,
+      "code": "SEC-01",
+      "minScore": 0,
+      "maxScore": 800,
+      "colors": 3,
+      "pushIntervalBaseMs": 5600,
+      "pushIntervalMinMs": 4800,
+      "lockChance": 0,
+      "overchargeChance": 0,
+      "autoBonusChance": 0,
+      "rushIntervalMs": 0,
+      "reshuffleIntervalMs": 0,
+      "freezeChance": 0,
+      "waveIntervalMs": 0,
+      "banner": "SEC-01"
+    },
+    {
+      "id": 2,
+      "code": "SEC-02",
+      "minScore": 800,
+      "maxScore": 2000,
+      "colors": 4,
+      "pushIntervalBaseMs": 4900,
+      "pushIntervalMinMs": 4200,
+      "lockChance": 0.14,
+      "overchargeChance": 0.1,
+      "autoBonusChance": 0.06,
+      "rushIntervalMs": 0,
+      "reshuffleIntervalMs": 0,
+      "freezeChance": 0,
+      "waveIntervalMs": 0,
+      "banner": "SEC-02 : VERROUS"
+    },
+    {
+      "id": 3,
+      "code": "SEC-03",
+      "minScore": 2000,
+      "maxScore": 3500,
+      "colors": 4,
+      "pushIntervalBaseMs": 4300,
+      "pushIntervalMinMs": 3700,
+      "lockChance": 0.18,
+      "overchargeChance": 0.14,
+      "autoBonusChance": 0.08,
+      "rushIntervalMs": 22000,
+      "reshuffleIntervalMs": 0,
+      "freezeChance": 0,
+      "waveIntervalMs": 0,
+      "banner": "SEC-03 : SURTENSION"
+    },
+    {
+      "id": 4,
+      "code": "SEC-04",
+      "minScore": 3500,
+      "maxScore": 5000,
+      "colors": 4,
+      "pushIntervalBaseMs": 3800,
+      "pushIntervalMinMs": 3300,
+      "lockChance": 0.22,
+      "overchargeChance": 0.16,
+      "autoBonusChance": 0.1,
+      "rushIntervalMs": 18000,
+      "reshuffleIntervalMs": 26000,
+      "freezeChance": 0.1,
+      "waveIntervalMs": 0,
+      "banner": "SEC-04 : TASSEMENT"
+    },
+    {
+      "id": 5,
+      "code": "SEC-05+",
+      "minScore": 5000,
+      "maxScore": 999999,
+      "colors": 4,
+      "pushIntervalBaseMs": 3500,
+      "pushIntervalMinMs": 3200,
+      "lockChance": 0.24,
+      "overchargeChance": 0.18,
+      "autoBonusChance": 0.14,
+      "rushIntervalMs": 15000,
+      "reshuffleIntervalMs": 20000,
+      "freezeChance": 0.14,
+      "waveIntervalMs": 17000,
+      "banner": "SEC-05+ : CHAOS"
+    }
+  ],
+  "breathing": {
+    "minVortexNodes": 5,
+    "pushResetRatio": 0.45,
+    "sectorChangeResetRatio": 0.6,
+    "overdriveEndResetRatio": 0.25
+  },
+  "qa": {
+    "qa1": {
+      "score": 2000,
+      "sector": 2,
+      "purgeProgress": 2,
+      "purgeStacks": 0,
+      "freezeProgress": 0,
+      "freezeStacks": 1,
+      "cleanProgress": 0,
+      "cleanStacks": 0,
+      "autoBonus": "double",
+      "intactLocks": 1,
+      "fissuredLocks": 1
+    },
+    "qaMalus": {
+      "score": 3800,
+      "sector": 4,
+      "activeMalus": "rush",
+      "banner": "SURTENSION 4s",
+      "keepMalusVisible": true,
+      "overchargeTicks": 1,
+      "showFreezeTile": true
+    }
+  }
+}

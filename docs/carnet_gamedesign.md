@@ -5539,3 +5539,36 @@ Résumé technique (3 lignes) : Cycle #24 applique la spec chirurgicale DA Néo-
 
 ### Résumé Claude
 **Résumé technique (3 lignes) :** Remplacement complet des orbes flous par des jetons/tuiles Néo-Brutalistes nets (stroke `#F5F5F0` 3px + ombre dure colorée offset 5px), implémentation du hook `?qa=1` infaillible avec guard bool, dock redessiné avec icône + jauge segmentée + mini-label charge lisible en 1 seconde, et protection zone titre/bouton contre chevauchement des jetons flottants.
+
+
+---
+## Cycle #28 [DEV] (2026-12-23 06:52)
+✅ `index.html` mis à jour (`full`, syntaxe OK).
+
+*(Modèle GD exécuté : `gpt-5.6-terra` | effort=`high`)*
+*(Config JSON : OK (docs/game_config.json mis à jour))*
+*(Top modèles détectés : `gpt-5.6-terra, gpt-5.6-sol, gpt-5.6-luna, gpt-5.5-pro-2026-04-23, gpt-5.5-pro, gpt-5.5-2026-04-23, gpt-5.5, gpt-5.4-pro-2026-03-05`)*
+
+### Spec
+1. Charger `window.SURGE_CONFIG` au démarrage et fusionner récursivement avec un fallback local sûr ; aucune écriture du script `surge-config`.  
+2. Remplacer les constantes palette, tailles, secteurs, verrous, SURGE, bonus, malus et QA par les clés de config.  
+3. Conserver ray-cast `py + 1e-9`, gravité, poussée bas, reprise pub -3 lignes et verrou global `isAnimating`.  
+4. Calculer le secteur depuis `sectors`, y compris à chaque variation de score et dans les deux modes QA.  
+5. Utiliser `game.color4UnlockScore` pour la 4e couleur, indépendamment du nombre de couleurs théorique du secteur.  
+6. Remplacer le dock par 3 cartes de hauteur `visual.dockCardHeightPx`, avec progressions `COMBO n/3`, `VORTEX n/2`, `VERROU n/4`.  
+7. En SEC-01, rendre CLEAN visiblement verrouillé avec `hud.lockedSectorLabel`, sans afficher une jauge morte.  
+8. Mettre l’état prêt directement dans la carte sous la forme `TAP ×N`; au premier stack, pulse + `TAP !` durant `visual.readyPulseMs`.  
+9. À chaque combo, Vortex ou cran de verrou détruit, émettre les particules configurées vers la jauge concernée puis rebondir à l’arrivée.  
+10. Afficher SCORE en grand près du badge secteur ; secondaires à alpha 0,75 ; afficher `hud.overdriveSub` sous SURGE.  
+11. Rendre les auto-bonus comme tuiles uniques à bandeau supérieur ×2/⚡/💥 et afficher un bandeau franc lors de leur activation.  
+12. Sur Rush, dessiner uniquement des stries rouges nettes aux bords, bandeau et secousse ; zéro filtre, blur ou glow.  
+13. Sur Tassement, afficher l’alerte puis exécuter la gravité forcée configurée après le délai d’alerte.  
+14. Rendre GEL cyan, marqué `GEL`, graphiquement distinct du cadenas, et bloquer la sélection selon config.  
+15. Tous les panneaux : aplats, stroke, ombre dure colorée ; supprimer shadows flous, gradients et pipelines glow restants.  
+16. Limiter les objets temporaires, détruire particules/bandeaux finis et éviter tout redraw complet inutile pour viser 45+ FPS.  
+17. `?qa=1` doit auto-démarrer GameScene avec l’état `qa.qa1`, score 2000, deux verrous et une seule tuile ×2.  
+18. `?qa=malus` doit auto-démarrer GameScene avec `qa.qaMalus` et maintenir visuellement Rush, Surcharge 1 et GEL.  
+19. Garder `window.__SURGE_SCENE__ = "GameScene"` dès l’entrée réelle dans la scène.
+
+### Claude (full)
+Je vais analyser les changements requis et produire le fichier complet car la refonte touche ~70% du code (câblage SURGE_CONFIG, nouveau dock, malus visuels, QA modes, néo-brutalisme strict).

@@ -1,11 +1,8 @@
 {
-  "fps_estimate": 7,
-  "canvas": {
-    "width": 390,
-    "height": 706,
-    "internalW": 420,
-    "internalH": 760
-  },
-  "scene": "GameScene",
-  "error_count": 0
+  "fps_estimate": null,
+  "canvas": null,
+  "scene": null,
+  "malus_scene": null,
+  "has_surge_config": false,
+  "error_count": 1
 }
