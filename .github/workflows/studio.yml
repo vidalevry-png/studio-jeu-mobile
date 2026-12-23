@@ -4,6 +4,17 @@ on:
   schedule:
     - cron: '0 8,17 * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Mode du cycle (balance = 0 token Claude)'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+          - balance
+          - debate
+          - launch
 
 permissions:
   contents: write
@@ -30,19 +41,19 @@ jobs:
           pip install playwright
           playwright install --with-deps chromium
 
-      - name: Réveiller les 2 agents et générer le PowerPoint
+      - name: Lancer le cycle du Studio IA
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          STUDIO_MODE: "dev"
+          STUDIO_MODE: ${{ github.event.inputs.mode || 'dev' }}
           QA_PUBLISH_MODE: "test"
           CLAUDE_MAX_TOKENS: "64000"
-          OPENAI_DESIGN_MODEL: "gpt-5"
-          OPENAI_VISION_MODEL: "gpt-5"
+          OPENAI_DESIGN_MODEL: "auto"
+          OPENAI_VISION_MODEL: "auto"
           OPENAI_REASONING_EFFORT: "high"
         run: python studio.py
 
-      - name: Sauvegarder les carnets et le PowerPoint
+      - name: Sauvegarder les résultats
         run: |
           git config --local user.email "bot@studio-jeu.local"
           git config --local user.name "Studio IA Bot"
