@@ -20,14 +20,14 @@ jobs:
       TAX_BPS: '2000'
     steps:
       - uses: actions/checkout@v4
-      - name: Verify one-shot pilot and today's Studio runs
+      - name: Verify known runs before V4 attempt 2
         run: python3 studio_live.py --check
       - uses: actions/checkout@v4
         with:
           ref: 00b2436d74d9325d13cd7a2482e02e3d319285ed
           path: v4
           persist-credentials: false
-      - name: Reserve both providers and run once
+      - name: Retain first holds and reserve one bounded retry
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -37,7 +37,7 @@ jobs:
           python3 studio_live.py --pilot
       - uses: actions/upload-artifact@v4
         with:
-          name: surge-v4-review
+          name: surge-v4-review-2
           retention-days: 3
           path: |
             candidate.diff

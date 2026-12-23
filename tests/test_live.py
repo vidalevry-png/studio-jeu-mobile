@@ -54,24 +54,33 @@ class PilotContract(unittest.TestCase):
 
     def test_only_known_history(self):
         rows = [dict(id=i, status="completed", run_attempt=1, path=".github/workflows/"+path)
-                for i,path in [(51269949166,"studio.yml"),(51319568111,"surge-pilot.yml")]]
-        live.check_history(dict(total_count=2, workflow_runs=rows), 9)
+                for i,path in [(51269949166,"studio.yml"),(51319568111,"surge-pilot.yml"),(51320529748,"surge-pilot.yml")]]
+        live.check_history(dict(total_count=3, workflow_runs=rows), 9)
         rows[0]["run_attempt"] = 2
         with self.assertRaises(Blocked):
-            live.check_history(dict(total_count=2, workflow_runs=rows), 9)
+            live.check_history(dict(total_count=3, workflow_runs=rows), 9)
 
-    def test_bootstrap_exactly_once(self):
-        import subprocess
-        remote = self.root / "pilot.git"
-        self.store.git("init","--bare",str(remote))
-        self.store.git("remote","set-url","origin",str(remote))
-        self.store.git("update-ref","-d",live.PIN)
-        store = live.start_once(self.store.directory, fixture.DAY)
-        head, state = store.read()
-        self.assertEqual(totals(state["entries"],fixture.DAY),dict(claude=4500000,openai=4500000))
-        with self.assertRaises(subprocess.CalledProcessError):
-            live.start_once(self.store.directory, fixture.DAY)
-        self.assertEqual(store.read()[0],head)
+    def test_retry_preserves_first_holds_and_refuses_replay(self):
+        plan, held = live.estimate_plan(fixture.DAY, 1000000, 2000)
+        live.reserve_pair(self.store, "reserve28", [fixture.C,fixture.Q]*4, fixture.today)
+        live.reserve_pair(self.store, live.FIRST_ID, list(plan.values()), fixture.today)
+        prior, state = self.store.read()
+        def fresh(name):
+            worker = self.writer(name)
+            worker.git("update-ref","-d",live.PIN)
+            return live.resume_once(worker.directory, fixture.DAY, prior)
+        store = fresh("retry")
+        def stop(*_):
+            raise TimeoutError()
+        with self.assertRaises(TimeoutError):
+            live.pilot(store, repr(live.LABELS), 1000000, 2000, fixture.today, stop)
+        rows = store.read()[1]["entries"]
+        for key,row in state["entries"].items():
+            self.assertEqual(rows[key],row)
+        for provider in held:
+            self.assertEqual(rows[live.PILOT_ID+":"+provider]["maximum"], held[provider])
+        with self.assertRaises(Blocked):
+            fresh("duplicate")
 
 
 class DiagnosticTests(unittest.TestCase):

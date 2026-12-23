@@ -7,12 +7,11 @@ import json
 import os
 import re
 import sys
-import uuid
 from pathlib import Path
 
 from studio_budget import (REF, day_at, now_paris, number, GitLedger, PIN,
                            require, reserve_pair, reconcile, PARIS, PROVIDERS)
-from studio_pilot import BRIEF, PILOT_ID, RATES, STEPS, estimate_plan
+from studio_pilot import BRIEF, LIMIT, PILOT_ID as FIRST_ID, RATES, STEPS, estimate_plan
 
 REPO = "vidalevry-png/studio-jeu-mobile"
 V4 = "863db9796f8ca119f4b6e09de281c5144b93e8ba43ce87a1452a8ff575870fba"
@@ -59,18 +58,21 @@ def request(host, path, headers, body=None):
         conn.close()
 
 
-def start_once(directory, day):
-    # Fresh pilot only. Never reset an existing remote or use an unverified balance.
+PILOT_ID = "v4.bonus.pilot.2"
+PRIOR_HEAD = "172d8bbb26add71974e8c3e35ecfb3ab61ae3a5c"
+
+
+def resume_once(directory, day, prior=PRIOR_HEAD):
+    # The approved retry can only start from the exact observed ledger.
     store = GitLedger(directory)
-    holds = {"reserve28:"+p: dict(provider=p, day=day, maximum=4500000,
-             actual=None, nonce=uuid.uuid4().hex) for p in PROVIDERS}
-    raw = store.encode(dict(version=1, frozen=False, entries=holds))
-    blob = store.git("hash-object", "-w", "--stdin", data=raw)
-    tree = store.git("mktree", data=f"100644 blob {blob}\tledger.json\n")
-    opening = store.git("commit-tree", tree, "-m", "Pilot opening holds, not invoices")
-    store.git("push", "--force-with-lease="+REF+":", "origin", opening+":"+REF)
-    store.git("update-ref", PIN, opening, "0"*40)
-    require(store.read()[0] == opening)
+    store.git("fetch", "--no-tags", "origin", REF)
+    check(store.git("rev-parse", "FETCH_HEAD") == prior, "ledger_changed")
+    store.git("update-ref", PIN, prior, "0"*40)
+    head, state = store.read()
+    require(head == prior)
+    for provider in PROVIDERS:
+        previous = state["entries"][FIRST_ID+":"+provider]
+        require(previous["day"] == day and previous["actual"] is None)
     return store
 
 
@@ -82,8 +84,8 @@ def check_history(payload, current):
         if r["path"].endswith(("/studio.yml", "/surge-pilot.yml")) and r["id"] != current:
             require(r["status"] == "completed" and r["run_attempt"] == 1)
             seen.add(r["id"])
-    # The only paid cycle and the previous preflight-only failure.
-    require(seen == {51269949166, 51319568111})
+    # Known cycle, preflight failure and first attempt with unresolved holds.
+    require(seen == {51269949166, 51319568111, 51320529748})
 
 
 def preflight():
@@ -155,6 +157,11 @@ def pilot(store, source, fx, tax, clock=now_paris, invoke=call):
     day = day_at(clock)
     plan, held = estimate_plan(day, fx, tax)
     with trace("reserve"):
+        rows = store.read()[1]["entries"]
+        for provider in PROVIDERS:
+            previous = rows.get(FIRST_ID+":"+provider)
+            if previous:
+                check(previous["maximum"] + held[provider] <= LIMIT, "combined_pilot_cap")
         require(reserve_pair(store, PILOT_ID, list(plan.values()), clock) == held)
     spent = dict.fromkeys(PROVIDERS, 0)
     usage = []
@@ -205,7 +212,7 @@ if __name__ == "__main__":
             raw = Path("v4/index.html").read_bytes()
             require(hashlib.sha256(raw).hexdigest() == V4)
         with trace("ledger"):
-            store = start_once(".", day)
+            store = resume_once(".", day)
         patch, report = pilot(store, raw.decode(), int(os.environ["FX_PPM"]), int(os.environ["TAX_BPS"]))
         with trace("artifacts"):
             Path("candidate.diff").write_text(patch)
