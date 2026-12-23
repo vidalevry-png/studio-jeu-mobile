@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from threading import Barrier
 
-from studio_budget import Blocked, GitLedger, Quote, REF, reconcile, reserve, totals
+from studio_budget import Blocked, GitLedger, Quote, REF, day_at, reconcile, reserve, reserve_pair, totals
 
 DAY = "2026-12-23"
 Q = Quote("openai", "fake", 500000, 500000, 0, 0, 0, 1, 1000000, 0, DAY)
@@ -130,3 +130,52 @@ class Budget(unittest.TestCase):
                     self.assertEqual(lines[node.lineno-2].strip(), "require_live_budget()")
                     checked += 1
         self.assertEqual(checked, 3)
+
+    def simulate(self, plan, calls, receipts, clock=today):
+        # Offline only. Each fake returns one final amount covering all attempts.
+        held = reserve_pair(self.store, "cycle", plan, clock)
+        day = plan[0].valid_day
+        for provider in ("claude", "openai"):
+            key = "cycle:" + provider
+            _, state = self.store.read()
+            row = state["entries"][key]
+            if (day_at(clock) != day or row["actual"] is not None
+                    or row["maximum"] != held[provider]):
+                raise Blocked()
+            calls.append(provider)
+            reconcile(self.store, key, lambda k, _: receipts.get(k), clock)
+        return held, totals(self.store.read()[1]["entries"], day)
+
+    def test_pair_settles_separately(self):
+        calls = []
+        held, spent = self.simulate([replace(C, attempts=2), Q], calls,
+                                    {"cycle:claude": 420000, "cycle:openai": 310000})
+        self.assertEqual(calls, ["claude", "openai"])
+        self.assertEqual(held, {"claude": 2000000, "openai": 1000000})
+        self.assertEqual(spent, {"claude": 420000, "openai": 310000})
+
+    def test_pair_no_partial_dispatch(self):
+        reserve(self.store, "manual", [Q]*5, today)
+        head = self.store.read()[0]
+        calls = []
+        for plan in ([C], [Q], [C, Q]):
+            with self.assertRaises(Blocked):
+                self.simulate(plan, calls, {})
+        self.assertEqual(calls, [])
+        self.assertEqual(self.store.read()[0], head)
+
+    def test_pair_lost_receipt_blocks_next_and_replay(self):
+        calls = []
+        for _ in range(2):
+            with self.assertRaises(Blocked):
+                self.simulate([C, Q], calls, {})
+        self.assertEqual(calls, ["claude"])
+        self.assertEqual(totals(self.store.read()[1]["entries"], DAY),
+                         {"claude": 1000000, "openai": 1000000})
+
+    def test_pair_unconfirmed_commit(self):
+        self.store.commit = lambda *_: None
+        calls = []
+        with self.assertRaises(Blocked):
+            self.simulate([C, Q], calls, {})
+        self.assertEqual(calls, [])

@@ -136,6 +136,9 @@ def reserve(store, run_id, quotes, clock=now_paris):
                             nonce=uuid.uuid4().hex)
     store.commit(head, state)
     require(day_at(clock) == day)
+    # Confirm the complete reservation from storage, including this writer's nonce.
+    confirm_pending(store, run_id, {p: entries[run_id + ":" + p].copy()
+                                    for p in requested}, clock)
     return requested
 
 
@@ -160,3 +163,22 @@ def require_live_budget():
     # Deliberately no env override. No certified tariff, opening balance,
     # durable production store or provider receipt adapter is installed yet.
     raise Blocked("Studio paid calls disabled pending verified quotes and settlement")
+
+
+def confirm_pending(store, run_id, expected, clock):
+    _, state = store.read()
+    day = day_at(clock)
+    entries = state["entries"]
+    require(all(v <= CAP for v in totals(entries, day).values()))
+    for provider, row in expected.items():
+        require(row["day"] == day and row["actual"] is None)
+        require(entries.get(run_id + ":" + provider) == row)
+
+
+def reserve_pair(store, run_id, quotes, clock=now_paris):
+    """Both providers must be quoted before any write. No dispatch here."""
+    require(type(quotes) in (tuple, list))
+    plan = tuple(quotes)
+    require(all(type(q) is Quote for q in plan))
+    require({q.provider for q in plan} == set(PROVIDERS))
+    return reserve(store, run_id, plan, clock)
