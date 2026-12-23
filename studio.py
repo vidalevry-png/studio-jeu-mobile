@@ -17,14 +17,14 @@ from openai_director import run_upstream_gd, run_visual_qa
 MODE = os.environ.get("STUDIO_MODE", "dev").strip().lower()
 QA_PUBLISH_MODE = os.environ.get("QA_PUBLISH_MODE", "test").strip().lower()
 
-CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-6")
+CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-opus-5-6")
 CLAUDE_MAX_TOKENS = int(os.environ.get("CLAUDE_MAX_TOKENS", "64000"))
-CLAUDE_THINKING_DEV = 0
+CLAUDE_THINKING_DEV = int(os.environ.get("CLAUDE_THINKING_DEV", "4000"))
 CLAUDE_THINKING_LAUNCH = 4000
 
-OPENAI_LAUNCH_MODEL = os.environ.get("OPENAI_LAUNCH_MODEL", "gpt-4o")
+OPENAI_LAUNCH_MODEL = os.environ.get("OPENAI_LAUNCH_MODEL", "gpt-6.3-astra")
 OPENAI_REASONING_EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "high")
-OPENAI_MAX_TOKENS_LAUNCH = 2500
+OPENAI_MAX_TOKENS_LAUNCH = 4000
 
 STATE_FILE = "docs/state.json"
 INDEX_PATH = "index.html"
@@ -260,7 +260,7 @@ def check_html_js_syntax(html_content):
 # ============================================================================
 def is_reasoning_model(model_name):
     m = model_name.strip().lower()
-    return bool(re.match(r"^(o[134]|gpt-5)", m)) and not m.startswith("o1-mini")
+    return bool(re.match(r"^(o[134]|gpt-[56])", m)) and not m.startswith("o1-mini")
 
 
 def ask_claude(prompt, system_prompt, thinking_budget=CLAUDE_THINKING_DEV, use_web_search=False):
@@ -270,7 +270,9 @@ def ask_claude(prompt, system_prompt, thinking_budget=CLAUDE_THINKING_DEV, use_w
         "system": system_prompt,
         "messages": [{"role": "user", "content": prompt}],
     }
-    if thinking_budget and thinking_budget >= 1024:
+    if CLAUDE_MODEL.startswith("claude-opus-5-6"):
+        kwargs["output_config"] = {"effort": os.environ.get("CLAUDE_EFFORT", "high")}
+    elif thinking_budget and thinking_budget >= 1024:
         kwargs["thinking"] = {"type": "enabled", "budget_tokens": thinking_budget}
 
     if use_web_search:
@@ -516,7 +518,7 @@ def run_launch_cycle(cycle, now_str, instructions):
         model=OPENAI_LAUNCH_MODEL,
         max_output_tokens=OPENAI_MAX_TOKENS_LAUNCH,
         use_web_search=True,
-        use_reasoning=False,
+        use_reasoning=True,
     )
 
     res_gd, _, _ = ask_claude(
@@ -569,7 +571,7 @@ def run_debate_cycle(cycle, now_str, instructions):
         model=OPENAI_LAUNCH_MODEL,
         max_output_tokens=OPENAI_MAX_TOKENS_LAUNCH,
         use_web_search=False,
-        use_reasoning=False,
+        use_reasoning=True,
     )
 
     res_b, _, _ = ask_claude(

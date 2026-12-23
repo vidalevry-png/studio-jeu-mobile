@@ -86,14 +86,14 @@ EXCLUDED_TOKENS = (
 )
 
 DESIGN_PREFERENCE = [
-    "gpt-5.6-terra", "gpt-5.6-sol", "gpt-5.6-luna",
+    "gpt-6.3-astra", "gpt-5.6-terra", "gpt-5.6-sol", "gpt-5.6-luna",
     "gpt-5.5-pro", "gpt-5.5", "gpt-5.4-pro", "gpt-5.4",
     "gpt-5.2", "gpt-5.1", "o3-pro", "o3", "o4-mini",
     "gpt-5-mini", "gpt-4.1", "gpt-4o"
 ]
 
 VISION_PREFERENCE = [
-    "gpt-5.6-terra", "gpt-5.6-sol", "gpt-5.6-luna",
+    "gpt-6.3-astra", "gpt-5.6-terra", "gpt-5.6-sol", "gpt-5.6-luna",
     "gpt-5.5-pro", "gpt-5.5", "gpt-5.4-pro", "gpt-5.4",
     "gpt-5.2", "gpt-5.1", "o4-mini", "o3",
     "gpt-5-mini", "gpt-4.1", "gpt-4o"
@@ -111,7 +111,7 @@ def _list_available_models():
         clean = [
             mid for mid in ids
             if not any(tok in mid.lower() for tok in EXCLUDED_TOKENS)
-            and re.match(r"^(gpt-5|gpt-4\.1|gpt-4o|o[34])", mid.lower())
+            and re.match(r"^(gpt-[56]|gpt-4\.1|gpt-4o|o[34])", mid.lower())
         ]
         _CACHED_MODELS = sorted(set(clean), reverse=True)
     except Exception as e:
@@ -157,7 +157,7 @@ def _read_safe(path, max_chars=4000):
 
 def _is_reasoning_model(model_name):
     m = model_name.strip().lower()
-    return bool(re.match(r"^(o[134]|gpt-5)", m)) and not m.startswith("o1-mini")
+    return bool(re.match(r"^(o[134]|gpt-[56])", m)) and not m.startswith("o1-mini")
 
 
 def _parse_json_object(raw_text):
