@@ -1,0 +1,23 @@
+name: SURGE budget QA
+on:
+  push:
+    branches: ['surge/budget/offline-ledger']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --only-binary=:all: -r requirements-budget.txt
+      - name: Simulate both providers with ephemeral local stores
+        env:
+          GIT_ALLOW_PROTOCOL: file
+          GIT_TERMINAL_PROMPT: '0'
+        run: python -m unittest discover -s tests -v

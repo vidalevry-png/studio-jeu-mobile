@@ -192,8 +192,11 @@ class StudioCycle(unittest.TestCase):
     writer = Budget.writer
 
     def setUp(self):
-        from studio_cycle import Fixture
         Budget.setUp(self)
+        self.prepare_cycle()
+
+    def prepare_cycle(self):
+        from studio_cycle import Fixture
         self.items = {
             "design": Fixture(C, "Afficher le stock", (100000,)),
             "patch": Fixture(replace(Q, attempts=2),
@@ -394,3 +397,24 @@ class PublicLedger(unittest.TestCase):
         blob = self.store.git("show", self.anchor + ":ledger.enc")
         with self.assertRaises(Blocked):
             self.store.unseal(blob, self.anchor)
+
+
+class IntegratedRehearsal(unittest.TestCase):
+    setUp = IndependentWitness.setUp
+    writer = Budget.writer
+    fresh = IndependentWitness.fresh
+
+    def test_paired_cycle_and_restart_near_limit(self):
+        from studio_cycle import rehearse
+        StudioCycle.prepare_cycle(self)
+        reserve(self.store, "earlier", [Q]*3, today)
+        report = rehearse(self.store, "trial", "Stock", self.items,
+                           lambda patch: "+FREIN x1" in patch, today)
+        self.assertEqual(report["status"], "director_review")
+        second = self.fresh("next")
+        self.assertEqual(totals(second.read()[1]["entries"], DAY),
+                         {"claude":180000, "openai":3250000})
+        with self.assertRaises(Blocked):
+            rehearse(second, "retry", "Stock", self.items,
+                      lambda _: self.fail("over-budget retry reached QA"), today)
+        self.assertNotIn("retry:claude", second.read()[1]["entries"])
