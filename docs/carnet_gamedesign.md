@@ -5744,3 +5744,292 @@ Rien n'a été exécuté : à contrôler sur `?qa=1` et `?qa=malus`, ainsi que l
 1. Slam `SURTENSION! ×1.75` de 400 ms sans blocage des entrées (hitstop sur les tweens seuls), décompte filigrane et rubans pilotés par `rushActive`, donc maintenus en `?qa=malus`.
 2. Callouts, chaîne en zigzag, flash et shake Vortex/verrou, FX PURGE/FREIN/CLEAN sur un seul Graphics recyclé ; le `N` de `COMBO ×N!` est la longueur de chaîne, celui de `VORTEX ×N!` le nombre de jetons aspirés.
 3. Corrigé au passage : le cadre du FREIN restait affiché après la fin de l'effet. 11 blocs, non testés en navigateur : à vérifier avec `?qa=1` et `?qa=malus`.
+
+
+---
+## Cycle #36 [DEBATE-R2] (2026-12-23 16:32)
+### Round 2 (Claude)
+# SURGE, Cycle #36, Round 2 (Lead GD / Tech Lead)
+
+**Verdict : A a la bonne direction (rangée visible, montée volontaire, élagage), mais il sanctuarise la mécanique la plus cassée du jeu et son économie s'effondre avec ses propres chiffres.**
+
+*Méthode : lecture statique du code, sans exécution. Les valeurs V3 sont des hypothèses à tester.*
+
+---
+
+# 1. Fact-check : pourquoi on subit vraiment
+
+## 1.1 Le jeu paie mieux le coup bête que le coup intelligent
+
+**A a raté ce point, le plus grave.** Dans `resolveChain`, une boucle sans rien à l'intérieur efface **tous les voisins non verrouillés de la boucle**.
+
+| Coup actuel (combo ×1) | Tuiles effacées | Score |
+|---|---:|---:|
+| Carré 2×2, aucune préparation | jusqu'à **16** | (4×25 + 12×55) × 2 = **1 520** |
+| Losange qui encercle 1 tuile | 5 | (4×25 + 55) × 2 = **310** |
+
+- Le carré trivial rapporte jusqu'à **5 fois plus** que le vrai encerclement.
+- `generateSmartRow` favorise les couleurs voisines, donc ces paquets sont fréquents.
+- Un seul carré plein fait sauter SEC-01, dont le seuil est à 800.
+
+**Les verrous ont la même inversion :**
+- Un Vortex qui encercle un verrou retire **1 cran**.
+- Une chaîne ouverte frappe une fois **par tuile adjacente**. Trois tuiles le long d'un verrou intact le détruisent d'un coup.
+- Le jeu affiche pourtant « Capturer dans une boucle ! ».
+
+## 1.2 Les arrivées sont réellement injustes
+
+| Fait dans le code | Conséquence |
+|---|---|
+| La rangée est tirée dans `shiftRowsUp()`, à l'instant de la poussée | Anticipation impossible |
+| La poussée n'attend pas la fin du tracé (`isDragging` non testé) | **Le plateau monte d'une case sous le doigt** |
+| Le toucher vise la nouvelle case tout de suite, l'image glisse en 170 ms | On ne touche pas ce qu'on voit |
+| La Surtension réduit l'intervalle sans toucher `pushElapsed` | Dans environ **43 %** des cas (1 − 1/1,75), **poussée immédiate sans préavis** |
+| `_triggerWave` lance sa première ligne à 0 ms | Le « préavis » de 650 ms ne vaut que pour la seconde |
+| En SEC-05+, Surtension à 15 s (durée 4 s) et vague à 17 s, armées ensemble | Sans SURGE entre-temps, la première vague tombe **toujours** dans la Surtension : environ 4 rangées en 4 s |
+
+La marge de départ est de **3 rangées** : sans jouer, la 4e poussée tue.
+
+## 1.3 Les menaces sont tirées par case, pas par rangée
+
+| Secteur | Cases hostiles (verrou, surcharge, gel) | Moyenne par rangée |
+|---|---:|---:|
+| SEC-02 | 23 % | 1,4 |
+| SEC-03 | 29 % | 1,8 |
+| SEC-04 | 41 % | 2,5 |
+| SEC-05+ | **46 %** | **2,8** |
+
+Il n'y a aucun plafond. En SEC-05+, seules 2,4 % des rangées arrivent propres.
+
+## 1.4 Les bonus sont passifs et parfois nuisibles
+
+- **PURGE** se charge à chaque coup joué à moins de 3 s du précédent, quel que soit ce coup.
+- **PURGE** paie 80 points par tuile, contre 25 pour une tuile reliée à la main.
+- **⚡ et ×2 font la même chose** : score ×2, cumulable en ×4. `voltGaugeGain` n'est jamais lu.
+- **💥 corrompt la résolution** : il applique la gravité avant le retrait de la chaîne, ce qui peut effacer une tuile innocente.
+- **Une chaîne de 6+** peut faire apparaître Panic, qui explose à un endroit **aléatoire** et peut casser votre préparation.
+- **Le mini-jeu de geste bloque le bouton SURGE** pendant environ 4 s.
+- **Les 66 px hauts de chaque carte du dock (sur 106)** ouvrent une fenêtre d'aide qui met le jeu en pause. En crise, un tap mal placé casse le rythme.
+
+## 1.5 Corrections factuelles à A
+
+| Affirmation de A | Réalité |
+|---|---|
+| Surcharge : « 5 ticks » | 2 à 4 points de vie aléatoires, **sans compte à rebours**. L'ignorer ne coûte rien ; chaque coup non final avance la poussée de **600 ms** |
+| Tassement : « déformation du plateau » | Aucun tassement : c'est une poussée anticipée (`pushElapsed=9999`) |
+| Surtension, Tassement et vague : trois perturbations | Une seule mécanique sous trois noms : la rangée arrive plus tôt |
+| ⚡ « absorbé par l'énergie » | Il n'a jamais donné d'énergie |
+| 4e couleur : divergence possible | Confirmée : elle arrive à **1 500**. `sectors[].colors` n'est jamais lu |
+
+---
+
+# 2. Ce que je valide, ce que je rejette
+
+## Validé
+
+| Proposition de A | Condition |
+|---|---|
+| Une rangée NEXT exacte et immuable | La générer juste après la poussée précédente |
+| Montée volontaire sans remise à zéro de l'horloge | Revoir la récompense |
+| PURGE avec choix de couleur | Tap puis tap uniquement |
+| Verrou encerclé : −2 ; chaîne adjacente : −1 maximum par coup | Corrige l'inversion actuelle |
+| Suppression des gestes, de Panic, des auto-bonus et du Tassement | Sans réserve |
+| Progression par rangées | `rowsSpawned` existe déjà |
+
+## Rejeté
+
+**1. « Vortex : conservation intégrale ».** Non. Avec le barème de A, un carré 2×2 vaut jusqu'à 190 points si les voisins comptent comme capturés, contre 90 pour son encerclement de verrou. NEXT servirait surtout à repérer des carrés.
+
+**2. La réserve à +1 par chaîne de 5.** Son expert joue 5 pièces toutes les 1,5 s :
+- Il remplit 4 crans en **6 s**, puis SURGE dure 3,5 s.
+- La montée est donc arrêtée **37 % du temps**.
+- Ce n'est pas une ressource rare, c'est un robinet.
+
+**3. Le ×2 avec « au moins une pièce de la rangée appelée ».** Six tuiles neuves arrivent en bas, donc presque n'importe quelle chaîne valide la condition. A fabrique lui-même son premier signal d'échec : le spam de PUSH.
+
+**4. Le PUSH interdit pendant SURGE.** Il supprime la meilleure combinaison du jeu : arrêter le danger automatique pour miser gros.
+
+**5. Les 4 s constantes.** L'arrivée passe de 1,07 à 1,5 pièce/s dès le départ, soit **+40 %**. Son débutant détruit 1,2 pièce/s : il tient le SEC-01 actuel et coule dans la V3. L'expert, lui, reçoit moins de pression qu'aujourd'hui s'il n'appelle rien.
+
+**6. Le Sprint 90.**
+- Il coupe l'invariant de 60 s à 3 min.
+- Dans les dernières secondes, miser ne coûte plus rien.
+- Il est inutile : si la difficulté suit les rangées, la partie est déjà un **budget de rangées**. Temporiser ne crée aucun point.
+
+**7. Quatre pouvoirs conservés.** FREIN et SURGE arrêtent tous deux la montée. Ce sont des doublons.
+
+---
+
+# 3. Contre-proposition : Blueprint « MISE »
+
+## 3.1 Les cinq règles
+
+1. Relie 3 tuiles de même couleur.
+2. **Encercle au moins une tuile : c'est un Vortex.**
+3. **APPEL** fait monter la rangée NEXT et augmente la mise.
+4. **Le prochain Vortex encaisse la mise.**
+5. Chaque Vortex donne 1 cran, à dépenser en PURGE ou en SURGE.
+
+**Pas de proie, pas de Vortex.** Une boucle vide devient une chaîne normale.
+
+## 3.2 APPEL et mise
+
+| Paramètre | Valeur |
+|---|---|
+| Mise | ×1 → ×2 → ×3 → **×4 maximum** |
+| Encaissement | Prochain Vortex, puis retour à ×1 |
+| Chaîne ouverte | Score ×1, ne consomme pas la mise |
+| Poussée automatique | La mise perd 1 niveau |
+| Quota | Aucun : la hauteur du plateau sert de limite |
+| Délai entre appels | 400 ms |
+| Verrouillage | Dernière 1,2 s, bouton visiblement grisé |
+| Appel mortel | Refusé |
+
+- La mise **remplace** le combo temporel, le ×2 et le ⚡. Il reste un seul multiplicateur à l'écran.
+- Un plateau sans coup possible se débloque par un APPEL. La « rangée de secours » de A devient inutile.
+- **Exemple :** une boucle de 8 avec 5 proies vaut 950 points, soit **3 800** à ×4. Un petit Vortex sans mise en vaut 310.
+
+## 3.3 Deux pouvoirs au lieu de quatre
+
+Réserve de **4 crans**, alimentée **uniquement par les Vortex**.
+
+| Pouvoir | Coût | Effet |
+|---|---:|---|
+| **PURGE** (absorbe CLEAN) | 2 | Efface la couleur choisie et retire 1 cran aux verrous de cette couleur. 0 point |
+| **SURGE** (absorbe FREIN) | Toute la réserve | Arrête la montée **1 s par cran**. APPEL reste autorisé |
+
+**La séquence signature :** SURGE à 4 crans, trois APPELS, Vortex ×4. Elle tient en moins de 10 s et se comprend sans le son.
+
+## 3.4 Contre-jeu des menaces
+
+Plafond : **1 menace par rangée**, 2 à partir de la rangée 24.
+
+| Menace | V3 | Contre-jeu |
+|---|---|---|
+| Verrou | 2 crans | Chaîne adjacente −1, encerclement −2 |
+| **Surcharge** | Mèche de 3 rangées, appelées ou non, puis devient un verrou | Chaîne : désamorcée. **Vortex : explosion à votre profit** |
+| Surtension | Supprimée | Remplacée par APPEL |
+| Tassement, vague | Supprimés | Doublons |
+| Gel | Supprimé | Verrou temporaire sans décision |
+
+L'explosion réutilise l'effacement des voisins, **retiré au carré 2×2**. Autour d'un losange, elle nettoie jusqu'à 21 cases sur 42 utiles.
+
+## 3.5 Rythme
+
+| Architecture | Force | Défaut | Verdict |
+|---|---|---|---|
+| Vagues et répit | Tension lisible | Le système choisit le moment fort | Non |
+| Contrats de secteur | Objectifs clairs | Dictent les coups | Non |
+| **Tempo joueur sur escalier de rangées** | Le joueur crée ses pics | Mise à équilibrer | **Oui** |
+
+| Rangées entrées | Intervalle | Temps cumulé sans APPEL |
+|---|---:|---:|
+| 0–5 | 5,4 s | 32 s |
+| 6–13 | 4,8 s | 71 s |
+| 14–23 | 4,2 s | 113 s |
+| 24–35 | 3,6 s | 156 s |
+| 36+ | 3,2 s, puis −0,1 s toutes les 6 rangées (plancher 2,4 s) | environ 3 min à la rangée 44 |
+
+## 3.6 Deux niveaux de lecture
+
+| Système | Débutant, 3 s | Hardcore, 50e partie |
+|---|---|---|
+| NEXT | « Je vois ce qui arrive » | Garde trois tuiles pour fermer avec la prochaine rangée |
+| APPEL | « Je monte, ça vaut plus » | Choisit ×2 sûr ou ×4 à une rangée de la mort |
+| Vortex | « J'entoure, ça aspire » | Maximise les proies et encercle les verrous |
+| Surcharge | « Une bombe ! » | La laisse mûrir au centre d'une future boucle |
+| PURGE | « J'efface cette couleur » | Fait tomber deux tuiles pour fermer une boucle |
+| SURGE | « Tout s'arrête » | Ouvre une fenêtre de mise |
+
+---
+
+# 4. Contraintes techniques et ergonomie
+
+## 4.1 Effort par chantier
+
+| Chantier | Fonctions touchées | Volume estimé | Risque |
+|---|---|---:|---|
+| File NEXT | `generateSmartRow`, `shiftRowsUp`, `_rollSpecialNode` | ~80 lignes | Moyen |
+| Bande NEXT | `create`, `createHUD`, `renderGrid` | ~50 | Faible |
+| Poussée hors tracé | `update`, `onPointerUp` | ~25 | Moyen |
+| Vortex et verrous | `resolveChain`, `_hitLockedNode` | ~30 | Moyen |
+| APPEL et mise | `createHUD`, `resolveChain`, `pushNewRow` | ~90 | Moyen |
+| Réserve, PURGE, SURGE | Dock, `_activateBonus`, `triggerOverdrive` | ~150, plus suppressions | **Élevé** |
+| Surcharge | `resolveChain`, `pushNewRow` | ~40 | Moyen |
+
+## 4.2 Pièges concrets
+
+- **Place pour NEXT :** il n'y a que **25 px** libres sous la grille à 390×844. Une bande de 40 px fait passer la cellule de 62 à 61 px, donc c'est faisable.
+- **Swipe sur NEXT, rejeté :** le pouce cache l'information au moment de décider, et l'aimantation de la rangée basse déborde de 6 px. Je préfère un **bouton APPEL** à la place du bouton SURGE actuel.
+- **Format 390×700 :** le jeu est réduit à 83 %. Il faut 58 px de haut dans le jeu pour obtenir 48 px réels.
+- **PURGE maintenue puis glissée, rejetée :** le trajet du dock au haut de la grille est trop long pour un pouce.
+- **Poussée pendant un tracé :** attendre le relâchement, **600 ms maximum**, et déduire ce retard de l'intervalle suivant. Garder le doigt posé ne rapporte rien.
+- **Taps perdus :** les entrées sont ignorées pendant l'animation du Vortex (environ 320 ms). Il faut mémoriser un tap.
+- **Performance :** `boardCam` redessine la zone du plateau avec une seconde caméra quand une boucle est fermable, et chaque coup crée des objets `Text`. Ce sont deux suspects à profiler, pas des coupables prouvés.
+
+## 4.3 Le JSON ment en partie
+
+- **Clés sans effet :** `gestures.*`, `overdrive.gainPerLoop`, `overdrive.durationMs`, `sectors[].colors`.
+- **Zéros ignorés :** avec `valeur || défaut`, `pushResetRatio: 0` redevient 0,45.
+- **À vérifier d'abord :** le fichier fourni ne contient que le placeholder. Il faut confirmer que `window.SURGE_CONFIG` est bien injecté.
+
+---
+
+# 5. Plan strict
+
+## Passe `balance` : 0 token Claude, jouable tout de suite
+
+A propose un tableur, alors que le JSON permet déjà un vrai test :
+
+- `rushIntervalMs`, `reshuffleIntervalMs`, `waveIntervalMs`, `freezeChance`, `autoBonusChance`, `overchargeChance` : **0** partout.
+- `lockChance` : 0 / 0,06 / 0,08 / 0,09 / 0,10.
+- `pushIntervalBaseMs` : 5400 / 4800 / 4200 / 3600 / 3200, avec `pushIntervalMinMs` identique.
+- `game.color4UnlockScore` : 800, à ajouter.
+- `breathing.minVortexNodes` : 99.
+- `purge.scorePerTile` et `clean.scorePerCran` : 1 ; `clean.pointsPerNotch` : 0, à ajouter.
+
+**Question du test :** sans le bruit, Nicolas subit-il encore ? Si oui, les suspects restants sont la rangée aveugle et la poussée sous le doigt.
+
+## Lot dev 1 : « Futur et mise »
+
+1. File NEXT déterministe avec graine.
+2. Bande NEXT de 40 px.
+3. Poussée hors tracé et tempo par rangées.
+4. Vortex avec proie obligatoire, nouveaux dégâts des verrous.
+5. Bouton APPEL et mise ×1 à ×4, retrait du combo temporel.
+6. Retrait des gestes, de l'Atelier et de Panic.
+
+**Gate :** si NEXT et APPEL ne rendent pas le jeu meilleur, on arrête.
+
+## Lot dev 2 : « Pouvoirs et bombe »
+
+1. Réserve commune de 4 crans.
+2. PURGE ciblée en deux taps.
+3. SURGE à durée variable.
+4. Surcharge à mèche et explosion.
+5. Dock à 3 boutons, aide déplacée hors des cartes.
+6. Suppression du code et des clés morts, guide réécrit.
+
+## Lot dev 3 : « Preuve et performance »
+
+1. Profilage sur Android physique.
+2. Correction des coûts confirmés.
+3. Traces locales : appels, mises encaissées, causes de mort.
+4. Tests sur 10 graines aux deux formats.
+
+**Signaux d'échec :**
+- Toujours appeler jusqu'au maximum bat le jeu adaptatif. Un plateau dense facilite aussi les boucles : **c'est le principal risque de mon design**.
+- Plus de 60 % des dépenses vont au même pouvoir.
+- La partie médiane d'un débutant dure moins de 45 s.
+
+---
+
+# 6. Trois arbitrages pour Nicolas
+
+| # | Question | Ma recommandation |
+|---|---|---|
+| 1 | Le carré 2×2 perd-il son explosion ? | **Oui.** Sans cela, aucune stratégie ne tient. Le jeu sera plus exigeant, d'où le départ à 5,4 s |
+| 2 | Passe-t-on de 4 pouvoirs à 2 ? | **Oui.** FREIN rejoint SURGE, CLEAN rejoint PURGE |
+| 3 | Sprint de 90 s ou survie accélérée ? | **Survie accélérée**, avec une fin naturelle vers 3 min maximum |
+
+**À A pour le Round 3 :** défends le carré 2×2 à 16 tuiles, ou retire « conservation intégrale ». Et recalcule ta réserve avec ton propre expert.
