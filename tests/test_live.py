@@ -54,11 +54,11 @@ class PilotContract(unittest.TestCase):
 
     def test_only_known_history(self):
         rows = [dict(id=i, status="completed", run_attempt=1, path=".github/workflows/"+path)
-                for i,path in [(51269949166,"studio.yml"),(51319568111,"surge-pilot.yml"),(51320529748,"surge-pilot.yml")]]
-        live.check_history(dict(total_count=3, workflow_runs=rows), 9)
+                for i,path in [(51269949166,"studio.yml"),(51319568111,"surge-pilot.yml"),(51320529748,"surge-pilot.yml"),(51321602143,"surge-pilot.yml")]]
+        live.check_history(dict(total_count=4, workflow_runs=rows), 9)
         rows[0]["run_attempt"] = 2
         with self.assertRaises(Blocked):
-            live.check_history(dict(total_count=3, workflow_runs=rows), 9)
+            live.check_history(dict(total_count=4, workflow_runs=rows), 9)
 
     def test_retry_preserves_first_holds_and_refuses_replay(self):
         plan, held = live.estimate_plan(fixture.DAY, 1000000, 2000)
@@ -173,3 +173,24 @@ class ReviewRecovery(unittest.TestCase):
         self.assertEqual(len(report["usage"]), 2)
         self.assertIn("3 FOIS", (self.root / "candidate.diff").read_text())
         self.assertTrue(all(r["actual"] is None for r in self.store.read()[1]["entries"].values()))
+
+
+class SingleCall(unittest.TestCase):
+    setUp = fixture.Budget.setUp
+    writer = fixture.Budget.writer
+
+    def test_patch_only_no_replay(self):
+        plan, _ = live.estimate_plan(fixture.DAY, 1000000, 2000)
+        for key in (live.FIRST_ID,live.PILOT_ID):
+            live.reserve_pair(self.store,key,list(plan.values()),fixture.today)
+        calls = []
+        def invoke(stage, prompt):
+            calls.append(stage)
+            return json.dumps(["3 FOIS +1 FREIN","STOP","Attends","Tape ici"]),200,50
+        args = (self.store,repr(live.LABELS),1000000,2000,self.root,fixture.today,invoke)
+        live.recover_patch(*args)
+        with self.assertRaises(Blocked):
+            live.recover_patch(*args)
+        self.assertEqual(calls,["patch"])
+        self.assertTrue((self.root/"candidate.diff").exists())
+        self.assertTrue(json.loads((self.root/"review.json").read_text())["settled"])

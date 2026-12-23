@@ -20,21 +20,20 @@ jobs:
       TAX_BPS: '2000'
     steps:
       - uses: actions/checkout@v4
-      - name: Verify known runs before V4 attempt 2
+      - name: Verify prior runs before single OpenAI call
         run: python3 studio_live.py --check
       - uses: actions/checkout@v4
         with:
           ref: 00b2436d74d9325d13cd7a2482e02e3d319285ed
           path: v4
           persist-credentials: false
-      - name: Retain first holds and reserve one bounded retry
+      - name: Recover V4 labels with one OpenAI call
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           git config user.name "SURGE Pilot"
           git config user.email "pilot@users.noreply.github.com"
-          python3 studio_live.py --pilot
+          python3 studio_live.py --patch-only
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('pilot-output/candidate.diff') != ''
         with:

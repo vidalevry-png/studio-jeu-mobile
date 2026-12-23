@@ -11,7 +11,7 @@ import unicodedata
 from pathlib import Path
 
 from studio_budget import (REF, day_at, now_paris, number, GitLedger, PIN,
-                           require, reserve_pair, reconcile, PARIS, PROVIDERS)
+                           require, reserve, reserve_pair, reconcile, PARIS, PROVIDERS)
 from studio_pilot import BRIEF, LIMIT, PILOT_ID as FIRST_ID, RATES, STEPS, estimate_plan
 
 REPO = "vidalevry-png/studio-jeu-mobile"
@@ -60,7 +60,7 @@ def request(host, path, headers, body=None):
 
 
 PILOT_ID = "v4.bonus.pilot.2"
-PRIOR_HEAD = "172d8bbb26add71974e8c3e35ecfb3ab61ae3a5c"
+PRIOR_HEAD = "3bf753ff06e299c6c06827b24ed6d1dcc6da3e96"
 
 
 def resume_once(directory, day, prior=PRIOR_HEAD):
@@ -85,8 +85,8 @@ def check_history(payload, current):
         if r["path"].endswith(("/studio.yml", "/surge-pilot.yml")) and r["id"] != current:
             require(r["status"] == "completed" and r["run_attempt"] == 1)
             seen.add(r["id"])
-    # Known cycle, preflight failure and first attempt with unresolved holds.
-    require(seen == {51269949166, 51319568111, 51320529748})
+    # Known cycle, preflight failure and both attempts with unresolved holds.
+    require(seen == {51269949166, 51319568111, 51320529748, 51321602143})
 
 
 def preflight():
@@ -236,6 +236,40 @@ def pilot(store, source, fx, tax, clock=now_paris, invoke=call, *, directory=Non
     return patch, report
 
 
+def recover_patch(store, source, fx, tax, directory, clock=now_paris, invoke=call):
+    run_id = "v4.bonus.recover.1"
+    day = day_at(clock)
+    plan, held = estimate_plan(day, fx, tax)
+    with trace("reserve", "openai"):
+        entries = store.read()[1]["entries"]
+        prior = sum(entries[x+":openai"]["maximum"] for x in (FIRST_ID, PILOT_ID))
+        require(prior + held["openai"] <= LIMIT)
+        require(reserve(store, run_id, [plan["patch"]], clock) == {"openai":held["openai"]})
+    prompt = (BRIEF + " 3 touches en 3 s, validation au terme, 2 ou 4 échouent. "
+              "Réécris uniquement les quatre libellés de FREIN, dans cet ordre : "
+              + json.dumps(LABELS, ensure_ascii=False) +
+              ". Renvoie un tableau JSON de 4 chaînes en français, sans commentaire. "
+              "Longueurs maximales " + str(list(map(len,LABELS))) +
+              ". Premier libellé avec 3 et FREIN. Garde le sens et le gain +1. "
+              "Lettres, chiffres, espaces et ! + . , : … ’ - uniquement. Change au moins un libellé.")
+    with trace("patch", "openai"):
+        require(day_at(clock) == day and clock().astimezone(PARIS).hour < 23)
+        answer, i, o = invoke("patch", prompt)
+    model, ri, ro = RATES["openai"]
+    cost = ((i*ri+o*ro)*fx*(10000+tax)*115+10**12-1)//10**12
+    require(0 < cost <= held["openai"])
+    with trace("validate_patch", "openai"):
+        diff = make_patch(source, answer)
+    report = dict(status="review_pending", review=None, settled=False,
+                  usage=[dict(stage="patch",model=model,input_tokens=i,output_tokens=o)],
+                  estimated_micro_eur={"openai":cost})
+    save_candidate(directory, diff, report)
+    with trace("settle", "openai"):
+        reconcile(store, run_id+":openai", lambda *_: cost, clock)
+    report["settled"] = True
+    save_candidate(directory, diff, report)
+
+
 if __name__ == "__main__":
     try:
         with trace("preflight", "github"):
@@ -243,14 +277,14 @@ if __name__ == "__main__":
         if sys.argv[1:] == ["--check"]:
             sys.exit(0)
         with trace("credentials"):
-            require(sys.argv[1:] == ["--pilot"])
-            require(os.getenv("ANTHROPIC_API_KEY") and os.getenv("OPENAI_API_KEY"))
+            require(sys.argv[1:] == ["--patch-only"])
+            require(os.getenv("OPENAI_API_KEY"))
         with trace("source"):
             raw = Path("v4/index.html").read_bytes()
             require(hashlib.sha256(raw).hexdigest() == V4)
         with trace("ledger"):
             store = resume_once(".", day)
-        pilot(store, raw.decode(), int(os.environ["FX_PPM"]), int(os.environ["TAX_BPS"]),
+        recover_patch(store, raw.decode(), int(os.environ["FX_PPM"]), int(os.environ["TAX_BPS"]),
               directory=Path("pilot-output"))
     except Exception as exc:
         event("pilot", "studio", "aborted", error=type(exc).__name__)
