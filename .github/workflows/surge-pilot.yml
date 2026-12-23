@@ -1,0 +1,67 @@
+name: SURGE 04.2 bonus studio
+on:
+  push:
+    branches: ['surge/budget/offline-ledger']
+    paths: ['.github/surge-pilot-request.txt']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: surge-pilot-v4
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.repository == 'vidalevry-png/studio-jeu-mobile' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_READ: ${{ github.token }}
+      FX_PPM: '1000000'
+      TAX_BPS: '2000'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify new cycle and prior runs
+        run: python3 studio_live.py --check
+      - uses: actions/checkout@v4
+        with:
+          ref: e6b92309c836a7b61cbd3cde376a5f8550dc8a24
+          path: v4
+          persist-credentials: false
+      - name: Check test branch and prepare mobile QA before spending
+        run: |
+          test "$(git ls-remote origin refs/heads/surge/qa/vortex-01 | cut -f1)" = "e6b92309c836a7b61cbd3cde376a5f8550dc8a24"
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright
+          "$RUNNER_TEMP/qa/bin/playwright" install --with-deps chromium
+          curl -fsSL --retry 2 https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js -o phaser.js
+          git config user.name "SURGE Studio"
+          git config user.email "studio@users.noreply.github.com"
+      - name: Claude design, OpenAI candidate, Claude review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python3 studio_bonus.py
+      - name: Test actual candidate at both mobile sizes
+        run: '"$RUNNER_TEMP/qa/bin/python" bonus_mobile.py'
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('pilot-output/review.json') != ''
+        with:
+          name: surge-04-2-review-${{ github.run_id }}
+          retention-days: 7
+          path: pilot-output/
+      - name: Update index only on unchanged test branch
+        if: success()
+        run: |
+          set -eu
+          base=e6b92309c836a7b61cbd3cde376a5f8550dc8a24
+          target=refs/heads/surge/qa/vortex-01
+          git fetch --no-tags origin "$target"
+          test "$(git rev-parse FETCH_HEAD)" = "$base"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/candidate-index"
+          git read-tree "$base"
+          blob=$(git hash-object -w pilot-output/index.html)
+          git update-index --cacheinfo "100644,$blob,index.html"
+          tree=$(git write-tree)
+          test "$(git diff --name-only "$base" "$tree")" = index.html
+          commit=$(git commit-tree "$tree" -p "$base" -m 'SURGE 04.2 - contextual bonus guide and live stock')
+          git push origin "$commit:$target"

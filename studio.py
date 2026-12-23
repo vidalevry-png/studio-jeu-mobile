@@ -1,4 +1,9 @@
 import os
+from studio_budget import Blocked, require_live_budget
+from studio_metrics import attempt
+
+if __name__ == "__main__":
+    require_live_budget()
 import re
 import json
 import shutil
@@ -40,8 +45,8 @@ CONFIG_BLOCK_RE = re.compile(
 os.makedirs("docs", exist_ok=True)
 os.makedirs("rapports", exist_ok=True)
 
-openai_client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
-claude_client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+openai_client = OpenAI(max_retries=0, api_key=os.environ["OPENAI_API_KEY"])
+claude_client = anthropic.Anthropic(max_retries=0, api_key=os.environ["ANTHROPIC_API_KEY"])
 
 
 # ============================================================================
@@ -276,8 +281,11 @@ def ask_claude(prompt, system_prompt, thinking_budget=CLAUDE_THINKING_DEV, use_w
     if use_web_search:
         kwargs["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}]
 
-    with claude_client.messages.stream(**kwargs) as stream:
-        resp = stream.get_final_message()
+    with attempt("claude", "patch" if system_prompt == SYSTEM_DEV else MODE, kwargs) as log:
+        require_live_budget()
+        with claude_client.messages.stream(**kwargs) as stream:
+            resp = stream.get_final_message()
+            log(resp)
 
     text_parts = [block.text for block in resp.content if block.type == "text"]
     u = getattr(resp, "usage", None)
@@ -300,7 +308,10 @@ def ask_openai(prompt, system_prompt, model, max_output_tokens, use_web_search=F
     if use_reasoning and is_reasoning_model(model):
         kwargs["reasoning"] = {"effort": OPENAI_REASONING_EFFORT}
 
-    resp = openai_client.responses.create(**kwargs)
+    with attempt("openai", MODE, kwargs) as log:
+        require_live_budget()
+        resp = openai_client.responses.create(**kwargs)
+        log(resp)
     return resp.output_text
 
 

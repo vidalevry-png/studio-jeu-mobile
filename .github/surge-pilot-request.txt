@@ -1,0 +1,1 @@
+04.2 retry 3 - reuse reviewed design notes, OpenAI 6000 output, independent Claude review and mobile QA

@@ -1,3 +1,5 @@
+from studio_budget import Blocked, require_live_budget
+from studio_metrics import attempt
 import base64
 import json
 import os
@@ -5,7 +7,7 @@ import re
 import subprocess
 from openai import OpenAI
 
-client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+client = OpenAI(max_retries=0, api_key=os.environ.get("OPENAI_API_KEY"))
 
 DESIGN_MODEL_ENV = os.environ.get("OPENAI_DESIGN_MODEL", "auto").strip()
 VISION_MODEL_ENV = os.environ.get("OPENAI_VISION_MODEL", "auto").strip()
@@ -194,13 +196,19 @@ def _call_openai(env_model, preference_list, instructions, user_input, max_outpu
             kwargs["reasoning"] = {"effort": REASONING_EFFORT}
 
         try:
-            resp = client.responses.create(**kwargs)
+            role = "vision" if preference_list is VISION_PREFERENCE else "design"
+            with attempt("openai", role, kwargs) as log:
+                require_live_budget()
+                resp = client.responses.create(**kwargs)
+                log(resp)
             text = (getattr(resp, "output_text", None) or "").strip()
             if not text:
                 status = getattr(resp, "status", "?")
                 details = getattr(resp, "incomplete_details", None)
                 raise RuntimeError(f"Réponse vide (status={status}, details={details})")
             return text, model, fallbacks, top_avail
+        except Blocked:
+            raise
         except Exception as e:
             err_name = type(e).__name__
             err_msg = str(e)[:140]
