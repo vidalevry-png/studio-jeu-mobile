@@ -16,34 +16,35 @@ SYSTEM_DESIGN_PATH = "docs/SYSTEM_DESIGN.md"
 CONFIG_JSON_PATH = "docs/game_config.json"
 
 NEO_BRUTALISM_CHARTER = """
-CHARTE VISUELLE "ARCADE TACTILE / ENERGY-POP" (NON NÉGOCIABLE) :
-- Surface jouable : fond ardoise-indigo profond (#0B1020 -> #121933) et plateau encaissé (#0E1426).
-  INTERDIT de répéter des bordures épaisses blanches #F5F5F0 3px ou ombres dures sur les 48 tuiles.
-- Tuiles : keycaps 3D glossy procéduraux (par défaut, visual.useExternalSprites=false, 0 requête 404)
-  ou sprites assets/sprites/ uniquement si visual.useExternalSprites=true.
-- Palette anti-daltoniens : C1 #FF4F6D (△), C2 #3B82FF (□), C3 #B8FF2E (◇), C4 #A855F7 (○).
-- Lumière & nervosité : ZERO postFX.addGlow() sur les 48 nœuds, MAIS BlendModes.ADD réservé aux VFX d'action
-  (arcs de chaîne, Vortex spirale 3 temps, éclairs Purge, vague Frein, laser Clean, ondes de choc).
-- UI/HUD/Dock : compact, lisible en 1s sans tuto, zéro troncature sur 390x700 comme 390x844.
+CHARTE VISUELLE "STREET-POP / CEL-SHADING" (NON NÉGOCIABLE) :
+- Style : comic urbain / stickers graffiti (contours encre noire #0D0D12 épais, aplats saturés,
+  ombres dures 2 tons, accents halftone discrets). FINI le look dashboard sombre et les formes △ □ ◇ ○.
+- 4 pièces iconiques (sprites assets/sprites/ quand visual.useExternalSprites=true) :
+  C1 Crâne en flammes (#FF4F38), C2 Éclair (#2B7FFF), C3 Étoile narquoise (#B8FF2E), C4 Couronne-œil (#A855F7).
+- Arène : cadre tôle rivetée taguée (bg_arena.jpg), centre ardoise sombre calme (#101522 -> #171F33).
+- Événements & nervosité : gros slams comic inclinés (0.35-0.45s puis repli compact / décompte translucide),
+  éclairs en zigzag sur la chaîne, ZERO postFX.addGlow() permanent sur les 48 pièces.
+- Dock stickers : PURGE (crâne flamme), FREIN (chrono/pause givré, PAS d'aimant), CLEAN (bombe peinture).
+- Zéro troncature sur 390x700 comme 390x844 ; zéro erreur console 404.
 """
 
 CONFIG_SCHEMA_GUIDE = """
 STRUCTURE JSON ATTENDUE POUR GAME_CONFIG_JSON (conserve ces clés racines) :
 {
-  "version": "v2.2",
+  "version": "v3.0-streetpop",
   "palette": {
-    "bg": "#0B1020", "panel": "#0E1426", "gridLine": "#1A2340",
-    "stroke": "#F3F6FF", "shadowUi": "#00F0FF", "shadowAccent": "#B8FF2E",
-    "ctaBg": "#FF2DAA", "ctaText": "#0B1020",
-    "nodes": ["#FF4F6D", "#3B82FF", "#B8FF2E", "#A855F7"],
-    "lockIntact": "#3B82FF", "lockFissured": "#FF9900",
-    "bonusDouble": "#FFFFFF", "bonusVolt": "#00F0FF", "bonusShock": "#FF2DAA",
-    "malusRush": "#FF0040", "malusFreeze": "#5CE1E6",
-    "textPrimary": "#F3F6FF", "textSecondary": "#AAB7D8"
+    "bg": "#101522", "panel": "#171F33", "gridLine": "#24304A",
+    "stroke": "#0D0D12", "shadowUi": "#00E0FF", "shadowAccent": "#FFD600",
+    "ctaBg": "#FF2DAA", "ctaText": "#0D0D12",
+    "nodes": ["#FF4F38", "#2B7FFF", "#B8FF2E", "#A855F7"],
+    "lockIntact": "#00E0FF", "lockFissured": "#FF9900",
+    "bonusDouble": "#FFD600", "bonusVolt": "#00F0FF", "bonusShock": "#FF2DAA",
+    "malusRush": "#FF1744", "malusFreeze": "#5CE1E6",
+    "textPrimary": "#F7F7F2", "textSecondary": "#B8C4DF"
   },
   "visual": {
-    "strokePx": 2, "shadowOffset": 0, "gridLinePx": 1,
-    "dockCardHeightPx": 104, "hudFontPx": 28, "hudSubFontPx": 13,
+    "strokePx": 3, "shadowOffset": 3, "gridLinePx": 1,
+    "dockCardHeightPx": 106, "hudFontPx": 26, "hudSubFontPx": 13,
     "zeroGlow": true, "useExternalSprites": false
   },
   "hud": {
@@ -63,8 +64,8 @@ STRUCTURE JSON ATTENDUE POUR GAME_CONFIG_JSON (conserve ces clés racines) :
   },
   "malus": {
     "overchargeStartTicks": 5, "rushTempoMs": 4000, "rushSpeedMult": 1.75,
-    "rushBanner": "SURTENSION 4s", "reshuffleAlertMs": 800,
-    "reshuffleBanner": "TASSEMENT", "freezeTileEnabledSector": 4
+    "rushBanner": "SURTENSION!", "reshuffleAlertMs": 800,
+    "reshuffleBanner": "TASSEMENT!", "freezeTileEnabledSector": 4
   },
   "sectors": [
     {"id": 1, "code": "SEC-01", "minScore": 0, "maxScore": 800, "colors": 3, "pushIntervalBaseMs": 5600, "pushIntervalMinMs": 4800, "lockChance": 0, "overchargeChance": 0, "rushIntervalMs": 0, "reshuffleIntervalMs": 0, "freezeChance": 0, "banner": "SEC-01"},
@@ -75,8 +76,8 @@ STRUCTURE JSON ATTENDUE POUR GAME_CONFIG_JSON (conserve ces clés racines) :
   ],
   "breathing": {"minVortexNodes": 5, "pushResetRatio": 0.45, "sectorChangeResetRatio": 0.6},
   "qa": {
-    "qa1": {"score": 2000, "sector": 2, "purgeProgress": 2, "purgeStacks": 0, "freezeProgress": 0, "freezeStacks": 1, "cleanProgress": 0, "cleanStacks": 0, "autoBonus": "double"},
-    "qaMalus": {"score": 3800, "sector": 4, "activeMalus": "rush", "banner": "SURTENSION 4s", "overchargeTicks": 1, "showFreezeTile": true}
+    "qa1": {"score": 1500, "sector": 2, "purgeProgress": 2, "purgeStacks": 0, "freezeProgress": 0, "freezeStacks": 1, "cleanProgress": 0, "cleanStacks": 0, "autoBonus": "double"},
+    "qaMalus": {"score": 3800, "sector": 4, "activeMalus": "rush", "banner": "SURTENSION!", "overchargeTicks": 1, "showFreezeTile": true}
   }
 }
 """
@@ -268,9 +269,9 @@ def run_upstream_gd(instructions, index_html, balance_only=False):
     ])
 
     sys_msg = (
-        "Tu es Principal System Designer & Équilibreur mobile (puzzle arcade 6x8, Arcade Tactile). "
+        "Tu es Principal System Designer & Équilibreur mobile (puzzle arcade 6x8, Street-Pop / Cel-Shading). "
         "Tu possèdes la data du jeu via GAME_CONFIG_JSON pour que le dev Claude dépense "
-        "le minimum de tokens. Zéro règle cachée, cause->effet limpide en 1s. "
+        "le minimum de tokens. Zéro règle cachée, punch arcade lisible en 1s. "
         "Sois sec et chiffré. Réponds en français."
     )
 
@@ -311,6 +312,7 @@ def run_upstream_gd(instructions, index_html, balance_only=False):
     if not spec_body and not balance_only:
         spec_body = raw[:2500]
 
+    spec_body = "\n".join(spec_body.splitlines()[:8])
     effort_used = REASONING_EFFORT if _is_reasoning_model(used_model) else "standard"
     avail_preview = ", ".join(top_avail[:8]) if top_avail else "non listés"
     meta_lines = [
@@ -374,9 +376,9 @@ def run_visual_qa(cycle, now_str):
             "Livre un audit chirurgical :\n"
             "1. Note visuelle /10 + Note Compréhension Bonus & Malus sans tuto /10.\n"
             "2. Verdict Avant/Après (progrès et régressions vs cycle précédent).\n"
-            "3. Audit Arcade Tactile & ergonomie pouce (relief, contraste à 48 px, palette daltoniens, dock, 390x700).\n"
+            "3. Audit Street-Pop / Cel-Shading & ergonomie pouce (personnalité des pièces, punch des événements, dock stickers, 390x700).\n"
             "4. Top 3 correctifs précis (précise si réglable via game_config.json ou code JS).\n"
-            "5. Alertes runtime (console, has_surge_config, perf)."
+            "5. Alertes runtime (console, has_surge_config, render_mode, perf)."
         ),
     ])
 
@@ -393,9 +395,9 @@ def run_visual_qa(cycle, now_str):
             })
 
     sys_msg = (
-        "Tu es Directeur Artistique Arcade Tactile & UX Mobile senior, exigeant et sans langue de bois. "
-        "Tu juges uniquement sur pièce (captures fournies) et tu sépares ce qui se règle en JSON "
-        "(game_config.json) de ce qui demande du code JS. Réponds en français."
+        "Tu es Directeur Artistique Street-Pop / Cel-Shading & UX Mobile senior, exigeant et sans langue de bois. "
+        "Sanctionne tout retour aux formes géométriques plates ou aux bandeaux 'fiche technique'. "
+        "Tu juges uniquement sur pièce et tu sépares ce qui se règle en JSON de ce qui demande du code JS. Réponds en français."
     )
 
     report, used_model, fallbacks, _ = _call_openai(
