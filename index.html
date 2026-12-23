@@ -66,10 +66,6 @@
 <script id="surge-config">
 window.SURGE_CONFIG = {
   "version": "v3.0-streetpop",
-  "game": {
-    "columns": 6,
-    "rows": 8
-  },
   "palette": {
     "bg": "#101522",
     "panel": "#171F33",
@@ -146,11 +142,6 @@ window.SURGE_CONFIG = {
       "shockLineClear": 1,
       "spawnChanceBase": 0.06,
       "spawnChanceMax": 0.14,
-      "weights": {
-        "double": 0.5,
-        "volt": 0.3,
-        "shock": 0.2
-      },
       "labels": {
         "double": "×2",
         "volt": "⚡",
@@ -195,6 +186,7 @@ window.SURGE_CONFIG = {
     "reshuffleAlertMs": 800,
     "reshuffleBanner": "TASSEMENT!",
     "reshuffleExtraGravityTicks": 1,
+    "reshuffleIntervalMs": 0,
     "freezeTileEnabledSector": 4,
     "freezeTileDurationMs": 4000,
     "freezeTileBlocksSelection": true,
@@ -248,7 +240,7 @@ window.SURGE_CONFIG = {
       "lockChance": 0.18,
       "overchargeChance": 0.14,
       "autoBonusChance": 0.1,
-      "rushIntervalMs": 22000,
+      "rushIntervalMs": 18000,
       "reshuffleIntervalMs": 0,
       "freezeChance": 0,
       "waveIntervalMs": 0,
@@ -280,7 +272,7 @@ window.SURGE_CONFIG = {
       "pushIntervalBaseMs": 3500,
       "pushIntervalMinMs": 3200,
       "lockChance": 0.24,
-      "overchargeChance": 0.18,
+      "overchargeChance": 0.14,
       "autoBonusChance": 0.14,
       "rushIntervalMs": 15000,
       "reshuffleIntervalMs": 26000,
@@ -292,8 +284,7 @@ window.SURGE_CONFIG = {
   "breathing": {
     "minVortexNodes": 5,
     "pushResetRatio": 0.45,
-    "sectorChangeResetRatio": 0.6,
-    "overdriveEndResetRatio": 0.25
+    "sectorChangeResetRatio": 0.6
   },
   "qa": {
     "qa1": {
@@ -509,6 +500,9 @@ const QA_PARAM = window.location.search;
 const IS_QA1    = QA_PARAM.includes('qa=1');
 const IS_QA_MAL = QA_PARAM.includes('qa=malus');
 const IS_QA     = IS_QA1 || IS_QA_MAL;
+// SLAM par défaut ; les URL QA historiques sans mode restent sur V3
+const MODE_PARAM = new URLSearchParams(QA_PARAM).get('mode');
+const IS_SLAM   = MODE_PARAM ? MODE_PARAM !== 'v3' : !IS_QA;
 const saveData = {
   getItem(key){try{return window.localStorage.getItem('trial04_'+key)}catch{return null}},
   setItem(key,v){try{window.localStorage.setItem('trial04_'+key,v)}catch{}}
@@ -799,12 +793,13 @@ class BootScene extends Phaser.Scene{
   window.__SURGE_SCENE__='BootScene';
   // 'sprites' uniquement si les 16 textures sont réellement disponibles
   window.__SURGE_RENDER_MODE__=SPRITES.every(k=>this.textures.exists(k))?'sprites':'procedural';
-  if(IS_QA&&!_qaSceneStarted){_qaSceneStarted=true;this.scene.start('GameScene');return;}
+  if(IS_QA&&!_qaSceneStarted){_qaSceneStarted=true;this.scene.start(IS_SLAM?'SlamScene':'GameScene');return;}
   backdrop(this);
   bakeCaps.call(this);
   const title=(x,y,c)=>txt4(this,x,y,'SURGE',88,c).setFontStyle('bold italic').setScale(.99,1.08);
   title(201,131,'#FF408D');title(195,125,'#C8FF00');
   txt4(this,195,198,'RUN 30   /   LE MEILLEUR SCORE',15);
+  if(IS_SLAM){slamHome(this);return;}
   const g=this.add.graphics().setDepth(1);
   const points=[[195,249],[277,331],[195,413],[113,331]];
   for(let i=0;i<4;i++){
@@ -831,6 +826,7 @@ class BootScene extends Phaser.Scene{
   txt4(this,195,548,'RECORD    '+(saveData.getItem(V3.enabled?'v3_best':'surge_best')||0)+'  PTS',14,'#B3BACF');
   choice(this,609,'JOUER   →',lime,()=>{SFX.init();this.scene.start('GameScene')});
   if(!V3.enabled)choice(this,690,'ATELIER DES GESTES',0x22232F,()=>this.scene.start('Lab'));
+  else choice(this,780,'JOUER SLAM   →',0x22232F,()=>{SFX.init();this.scene.start('SlamScene')});
   if(V3.enabled)txt4(this,195,705,'APPEL fait monter NEXT en or.\nVortex passant par l’or = score ×2.',15,'#FFD600');
   else txt4(this,195,773,'TAPE     /     GLISSE     /     MAINTIENS',13,'#4EEAFF');
  }
@@ -958,7 +954,7 @@ class Lab extends Phaser.Scene{
 }
 
 class GameScene extends Phaser.Scene {
-  constructor() { super({ key:'GameScene' }); }
+  constructor(key='GameScene') { super({ key }); }
 
   create() {
     window.__SURGE_SCENE__ = 'GameScene';
@@ -3660,18 +3656,21 @@ class RunScene extends GameScene {
     };
     o.add(this.add.rectangle(0,0,W,H,PAL.BG,0.95).setOrigin(0).setInteractive());
 
-    const past=this.registry.get('v3Grid'), prev=past?.seed===this.seed?past.best:null;
-    this.registry.set('v3Grid',{seed:this.seed,best:Math.max(prev??0,this.score)});
+    const gridKey=this.slam?'slamGrid':'v3Grid';
+    const past=this.registry.get(gridKey), prev=past?.seed===this.seed?past.best:null;
+    this.registry.set(gridKey,{seed:this.seed,best:Math.max(prev??0,this.score)});
     const first=this.firstVortexMs===null?'—':(this.firstVortexMs/1000).toFixed(1).replace('.',',')+' s';
 
     put(125,this.won?'RUN 30 TERMINÉ':'DÉBORDEMENT',34,this.won?'#C8FF00':'#FF4F6D');
     put(210,String(this.score),56,'#FFD600');
     put(265,'RECORD '+this.bestScore,16);
     put(294,'GRILLE #'+this.seed+(prev===null?'':'  •  MEILLEUR AVANT : '+prev),14,'#B8C4DF');
-    put(346,`RANGÉES ${this.introduced}/${V3.rows}  •  VORTEX ${this.loopsClosedRun}\n`+
+    put(346,this.slam
+      ?`RANGÉES ${this.introduced}/${V3.rows}  •  PIÈCES ${this.cleared}\nPLUS LONGUE CASCADE : ${this.bestWave}`
+      :`RANGÉES ${this.introduced}/${V3.rows}  •  VORTEX ${this.loopsClosedRun}\n`+
       `APPELS RÉUSSIS ${this.appelWins}/${this.appelCount}  •  1er VORTEX ${first}`,14,'#D4D6E4');
 
-    if (IS_QA&&!this.won&&!this.continueUsed)
+    if (IS_QA&&!this.slam&&!this.won&&!this.continueUsed)
       button(440,'📺 +1 CHANCE (−3 LIGNES)',PAL.GOLD,()=>this.playSimulatedAd());
     button(530,'REJOUER CETTE GRILLE',lime,()=>this.scene.restart({seed:this.seed}));
     button(612,'NOUVELLE GRILLE',0x4EEAFF,()=>this.scene.restart({seed:randomSeed()}));
@@ -3710,6 +3709,251 @@ class RunScene extends GameScene {
   }
 }
 
+// ── SLAM : NEXT rotatif, poussée au relâchement, cascades orthogonales ──
+const SLAM={autoMs:3500,riseMs:150,hitMs:100,fallMs:80,points:10,maxMult:4};
+
+// Pièces des composantes orthogonales de 3+ contenant au moins une pièce de hot
+function slamGroups(rows,hot) {
+  const seen=new Set(), out=[];
+  rows.forEach((row,r)=>row.forEach((n,c)=>{
+    if (!n||seen.has(n)) return;
+    const group=[], stack=[[c,r]];
+    seen.add(n);
+    while (stack.length) {
+      const [x,y]=stack.pop();
+      group.push(rows[y][x]);
+      for (const [i,j] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]]) {
+        const k=rows[j]?.[i];
+        if (k&&k.type===n.type&&!seen.has(k)) { seen.add(k); stack.push([i,j]); }
+      }
+    }
+    if (group.length>2&&group.some(m=>hot.has(m))) out.push(...group);
+  }));
+  return out;
+}
+
+function slamHome(s) {
+  const tile=(c,y,t)=>s.add.image(85+c*44,y,s.textures.exists('tile_c'+(t+1))?'tile_c'+(t+1):'cap'+t)
+    .setDisplaySize(43,43).setDepth(2);
+  [[2,1,2,0,2,0],[1,0,1,2,1,0]].forEach((row,r)=>row.forEach((t,c)=>tile(c,275+r*44,t)));
+  const next=s.add.container(0,0,[0,1,0,2,1,0].map((t,c)=>tile(c,388,t))).setDepth(3);
+  next.add(s.add.circle(195,420,11,0xFFFFFF).setStrokeStyle(3,dark));
+  s.tweens.chain({targets:next,loop:-1,tweens:[
+    {x:44,duration:550,delay:350,ease:'Sine.easeInOut'},
+    {y:-25,duration:120,delay:200,ease:'Cubic.easeIn'},
+    {y:0,duration:200,delay:550},
+    {x:0,duration:300}
+  ]});
+  txt4(s,195,488,'Glisse NEXT, lâche : SLAM !\n3 identiques côte à côte explosent.',17);
+  txt4(s,195,548,'RECORD    '+(saveData.getItem('slam_best')||0)+'  PTS',14,'#B3BACF');
+  choice(s,609,'JOUER SLAM   →',lime,()=>{SFX.init();s.scene.start('SlamScene')});
+  choice(s,695,'JOUER V3  ·  TRACÉ ET VORTEX',0x22232F,()=>{SFX.init();s.scene.start('GameScene')});
+  txt4(s,195,775,'Les pièces qui tombent relancent la cascade.\n×2, ×3, ×4 !',15,'#FFD600');
+}
+
+class SlamScene extends RunScene {
+  constructor() { super('SlamScene'); }
+
+  init(data) {
+    super.init(data);
+    this.slam=true;
+    for (const row of this.rows) for (const spec of row) spec.kind=null; // ni verrou ni surcharge
+    this.intervalMs=SLAM.autoMs;
+    this.shift=0; this.drag=null;
+    this.over=Array(CFG.game.columns).fill(null); // dépassement temporaire, ligne -1
+    this.cleared=0; this.bestWave=0;
+  }
+
+  // ── INTERFACE ──
+  createHUD() {
+    super.createHUD();
+    this.overCaps=[];
+    this.bestScore=parseInt(saveData.getItem('slam_best')||'0',10);
+  }
+
+  createBonusDock() {
+    const x=this.gridX, y=this.dockY, w=this.gridW, cx=this.W/2;
+    const g=this.add.graphics().setDepth(13);
+    g.fillStyle(0x0D0D12,1).fillRoundedRect(x,y,w,100,16);
+    g.fillStyle(PAL.GOLD,1).fillRoundedRect(x+4,y+4,w-8,90,12);
+    txt4(this,cx,y+34,'←  GLISSE NEXT  →',27,'#0D0D12',15);
+    txt4(this,cx,y+70,'LÂCHE = SLAM !',20,'#0D0D12',15);
+    txt4(this,cx,y+122,'3+ identiques côte à côte explosent',14,'#C9D4F0',13);
+    this.hint=this.add.circle(cx-this.cellSize,this.nextY+26,11,0xFFFFFF).setStrokeStyle(3,0x0D0D12).setDepth(16);
+    this.tweens.add({targets:this.hint,x:cx+this.cellSize,duration:750,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+  }
+
+  startGhostTutorial() { this.ghostActive=false; }
+  _syncAppel() {}
+  _renderLoopPreview() {}
+  updateHUD() { super.updateHUD(); this.noMove=false; }
+
+  // Bande NEXT + aperçu du premier impact, sans toucher à la grille
+  _drawNext() {
+    super._drawNext();
+    this._prey=[];
+    if (!this.nextRow||this.isAnimating) return;
+    const next=this.nextRow.map((spec,c)=>{
+      const n=this._nodeFrom(spec,c,0);
+      n.y=this.nextY;
+      return n;
+    });
+    this._prey=slamGroups([...this.grid,next],new Set(next));
+  }
+
+  renderGrid(time) {
+    super.renderGrid(time);
+    const board=this.caps;
+    let used=0;
+    this.caps=this.overCaps;
+    for (const n of this.over) if (n) used=this._drawNode(this.nodeGfx,n,n.x,n.y,this.cellSize,time,used);
+    for (let i=used;i<this.overCaps.length;i++) this.overCaps[i].setVisible(false);
+    this.caps=board;
+  }
+
+  // ── GESTE ──
+  _turn(shift) {
+    const row=this.rows[this.introduced], n=this.COLS;
+    this.shift=shift;
+    this.nextRow=row.map((_,c)=>row[(c-shift+n)%n]);
+    this._drawNext();
+  }
+
+  _grab(p) {
+    SFX.init();
+    this.hint.setVisible(false);
+    this.drag={id:p.id,x:p.x};
+    this.clock=0;
+  }
+
+  onPointerDown(p) {
+    if (this.isGameOver||this.drag||p.y<this.gridY+this.gridH) return;
+    if (this.isAnimating) { this._heldDown=p; return; } // repris à la fin de la résolution
+    this._grab(p);
+  }
+
+  onPointerMove(p) {
+    if (!this.drag||p.id!==this.drag.id) return;
+    const n=this.COLS, step=Math.round((p.x-this.drag.x)/this.cellSize);
+    const shift=((step%n)+n)%n;
+    if (shift===this.shift) return;
+    this.clock=0;
+    this._turn(shift);
+    SFX.tick(1); vibrate(8);
+  }
+
+  onPointerUp(p) {
+    if (!this.drag||p.id!==this.drag.id) return;
+    if (p.event?.type?.includes('cancel')) { this.drag=null; this._turn(0); return; }
+    this.onPointerMove(p);
+    this._slam();
+  }
+
+  // ── INJECTION : seul point d'entrée, relâchement ou échéance ──
+  _tickClock(ms) {
+    if (this.isGameOver||this.isAnimating||(IS_QA&&!this.firstSnapDone)) return;
+    this.clock+=ms;
+    if (this.clock>=this.intervalMs) this._slam();
+  }
+
+  _slam() {
+    if (this.isAnimating||this.isGameOver||!this.nextRow) return;
+    this.isAnimating=true; this.firstSnapDone=true;
+    this.drag=null; this._heldDown=null; this.clock=0; // le geste en cours est périmé
+    const fresh=this.nextRow.map((spec,c)=>{
+      const n=this._nodeFrom(spec,c,this.ROWS-1);
+      n.y=this.nextY;
+      return n;
+    });
+    this.over=this.grid.shift();
+    this.grid.push(fresh);
+    this.introduced++;
+    this.shift=0;
+    this.nextRow=this.rows[this.introduced]||null;
+    this._place(SLAM.riseMs,'Cubic.easeOut');
+    this._drawNext(); this.updateHUD();
+    SFX.pushRow(); vibrate(12);
+    this.time.delayedCall(SLAM.riseMs,()=>this._wave(new Set(fresh),1));
+  }
+
+  _place(ms,ease) {
+    [this.over,...this.grid].forEach((row,i)=>row.forEach((n,c)=>{
+      if (!n) return;
+      n.row=i-1;
+      const y=this.cellCenter(c,i-1).y;
+      if (n.y===y) return;
+      this.tweens.killTweensOf(n);
+      this.tweens.add({targets:n,y,duration:ms,ease});
+    }));
+  }
+
+  // ── CASCADES ──
+  _wave(hot,wave) {
+    const rows=[this.over,...this.grid], hit=slamGroups(rows,hot);
+    if (!hit.length) { this._settled(); return; }
+    const mult=Math.min(wave,SLAM.maxMult), gained=hit.length*SLAM.points*mult;
+    this.score+=gained;
+    this.cleared+=hit.length;
+    this.bestWave=Math.max(this.bestWave,wave);
+    if (this.score>this.bestScore) {
+      this.bestScore=this.score;
+      if (!IS_QA) saveData.setItem('slam_best',String(this.bestScore));
+    }
+    this._prey=hit;
+    const cx=hit.reduce((a,n)=>a+n.x,0)/hit.length, cy=hit.reduce((a,n)=>a+n.y,0)/hit.length;
+    this._callout(cx,cy,(mult>1?'×'+mult+'  ':'')+'+'+gained,mult>1?'#FFD600':'#FFFFFF');
+    SFX.snap(hit.length,wave); vibrate(15*mult);
+    this.cameras.main.shake(90,0.003*mult);
+    this.updateHUD();
+    this.time.delayedCall(SLAM.hitMs,()=>{
+      for (const n of hit) {
+        this.spawnBurst(n.x,n.y,NODE_COLORS[n.type]||PAL.WHITE,6,null);
+        rows[n.row+1][n.col]=null;
+      }
+      this._prey=[];
+      const fallen=new Set();
+      for (let c=0;c<this.COLS;c++) {
+        let w=this.ROWS;
+        for (let r=this.ROWS;r>=0;r--) {
+          const n=rows[r][c];
+          if (!n) continue;
+          if (r!==w) { rows[w][c]=n; rows[r][c]=null; fallen.add(n); }
+          w--;
+        }
+      }
+      this._place(SLAM.fallMs,'Quad.easeIn');
+      this.time.delayedCall(SLAM.fallMs,()=>this._wave(fallen,wave+1));
+    });
+  }
+
+  _settled() {
+    this.isAnimating=false; this.clock=0;
+    this.updateHUD();
+    const lost=this.over.filter(Boolean);
+    if (lost.length) { this._prey=lost; this._endRun(false); return; }
+    if (!this.nextRow) { this._endRun(true); return; }
+    this._drawNext();
+    const p=this._heldDown;
+    this._heldDown=null;
+    if (p?.isDown) this._grab(p);
+  }
+
+  // ── QA (?mode=slam&qa=1 / ?mode=slam&qa=malus) ──
+  _qaBoard(board,next) {
+    const parse=s=>[...s].map(k=>({type:'RBV'.indexOf(k),kind:null}));
+    this.grid=this.grid.map((_,r)=>parse(board[r-this.ROWS+board.length]||'......')
+      .map((spec,c)=>spec.type<0?null:this._nodeFrom(spec,c,r)));
+    this.rows[this.introduced]=parse(next);
+    this._turn(0); this.updateHUD();
+  }
+  // Référence : 0 cran = 30, 1 à droite = 110, 2 à gauche = 0
+  _applyQA1() { this._qaBoard(['VBVRVR','BRBVBR'],'RBRVBR'); }
+  // Plafond : 0 cran = débordement, 1 à droite = sauvé avec 60
+  _applyQAMalus() {
+    this._qaBoard(['V.....','B.....','V.....','B.....','V.....','B.....','V.....','RRBVBV'],'BBVBVR');
+  }
+}
+
 const surgeGame=new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game-container',
@@ -3720,7 +3964,7 @@ const surgeGame=new Phaser.Game({
     width: CFG.game.canvasWidth||390,
     height: CFG.game.canvasHeight||844
   },
-  scene: [BootScene, V3.enabled ? RunScene : GameScene, Lab]
+  scene: [BootScene, V3.enabled ? RunScene : GameScene, SlamScene, Lab]
 });
 // Chrome mobile modifie la hauteur disponible lorsque la barre se rétracte.
 const container=document.getElementById('game-container');

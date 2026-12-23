@@ -1,9 +1,5 @@
 {
   "version": "v3.0-streetpop",
-  "game": {
-    "columns": 6,
-    "rows": 8
-  },
   "palette": {
     "bg": "#101522",
     "panel": "#171F33",
@@ -80,11 +76,6 @@
       "shockLineClear": 1,
       "spawnChanceBase": 0.06,
       "spawnChanceMax": 0.14,
-      "weights": {
-        "double": 0.5,
-        "volt": 0.3,
-        "shock": 0.2
-      },
       "labels": {
         "double": "×2",
         "volt": "⚡",
@@ -129,6 +120,7 @@
     "reshuffleAlertMs": 800,
     "reshuffleBanner": "TASSEMENT!",
     "reshuffleExtraGravityTicks": 1,
+    "reshuffleIntervalMs": 0,
     "freezeTileEnabledSector": 4,
     "freezeTileDurationMs": 4000,
     "freezeTileBlocksSelection": true,
@@ -182,7 +174,7 @@
       "lockChance": 0.18,
       "overchargeChance": 0.14,
       "autoBonusChance": 0.1,
-      "rushIntervalMs": 22000,
+      "rushIntervalMs": 18000,
       "reshuffleIntervalMs": 0,
       "freezeChance": 0,
       "waveIntervalMs": 0,
@@ -214,7 +206,7 @@
       "pushIntervalBaseMs": 3500,
       "pushIntervalMinMs": 3200,
       "lockChance": 0.24,
-      "overchargeChance": 0.18,
+      "overchargeChance": 0.14,
       "autoBonusChance": 0.14,
       "rushIntervalMs": 15000,
       "reshuffleIntervalMs": 26000,
@@ -226,8 +218,7 @@
   "breathing": {
     "minVortexNodes": 5,
     "pushResetRatio": 0.45,
-    "sectorChangeResetRatio": 0.6,
-    "overdriveEndResetRatio": 0.25
+    "sectorChangeResetRatio": 0.6
   },
   "qa": {
     "qa1": {

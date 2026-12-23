@@ -6130,3 +6130,28 @@ Même extrait pour les deux joueurs (V vert, B bleu, R rouge) :
 **Filtre avant prototype :** simuler SLAM avec un robot glouton et un robot anticipant deux coups, sur les mêmes graines. Si l'anticipation n'apporte pas d'avantage net, abandon.
 
 **Ma position :** SLAM favori, ALL-IN rééquilibré en second. DOMINO ne survit que si sa cascade est lisible avant le lâcher. Astra doit répondre à ceci : **pourquoi garder le geste qui ennuie ?**
+
+
+---
+## Cycle #39 [DEV] (2026-12-23 19:37)
+✅ `index.html` mis à jour (`patch (10 bloc(s))`, syntaxe OK).
+
+*(Modèle GD exécuté : `gpt-6.3-astra` | effort=`high`)*
+*(Config JSON : OK (docs/game_config.json mis à jour))*
+*(Top modèles détectés : `gpt-6.3-astra, gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gpt-6.1-sol, gpt-6-sol, gpt-6-luna, gpt-6-astra`)*
+
+### Spec
+1. Patch minimal index.html : isoler SLAM par branche de mode, défaut SLAM, choix visible SLAM/V3 et ?mode=v3 ; préserver config, sprites, réglages et hooks QA.
+2. Réutiliser grille, rendu Street-Pop, graine et séquence RUN 30 ; neutraliser uniquement dans SLAM les mécaniques historiques et leurs interfaces.
+3. Transformer NEXT en bande tactile rotative modulo 6 ; cran d’une cellule, aperçu du premier impact sans mutation ni tirage, consigne gestuelle permanente.
+4. Centraliser relâchement et échéance d’inactivité 3 500 ms dans une injection atomique ; invalider les gestes périmés, suspendre le chrono durant la résolution.
+5. Ajouter un résolveur orthogonal par composantes ≥3, filtrées par identités injectées puis réellement tombées ; effacement simultané, gravité et répétition jusqu’à stabilité.
+6. Conserver le dépassement temporaire, vérifier la défaite après cascades puis la victoire à 30 ; relance strictement identique par graine.
+7. Afficher impacts ≈180 ms/vague, gains 10 × pièces × vague plafonnée à ×4 ; remplacer le dock SLAM par NEXT sans toucher au rendu V3.
+8. Vérifier 30/110/0 points, auto sans doublon, plafond sauvé/perdu, fin, replay, accès V3, dock 390×700/844, console et 404 ; rapport court distinguant tests exécutés et non exécutés.
+
+### Claude (patch (10 bloc(s)))
+**Résumé**
+1. SLAM est isolé dans `SlamScene`, qui hérite de `RunScene`. Les réglages V3 sont inchangés ; seul son écran de fin reçoit une branche SLAM.
+2. SLAM est le mode par défaut. V3 s'ouvre par `?mode=v3` ou par le bouton de l'accueil, et `?qa=1` / `?qa=malus` sans `mode` restent sur V3 pour préserver les hooks.
+3. Fixtures SLAM : `?mode=slam&qa=1` charge la grille de référence, `?mode=slam&qa=malus` charge le cas plafond.

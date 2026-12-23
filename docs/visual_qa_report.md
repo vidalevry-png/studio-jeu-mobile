@@ -1,477 +1,748 @@
-# Audit Visuel & UX — Cycle #37 (2026-12-23 18:41)
+# Audit Visuel & UX — Cycle #39 (2026-12-23 19:37)
 
 *(Modèle Vision exécuté : `gpt-6.3-astra` | effort=`high`)*
 
-# SURGE — Audit DA & UX Mobile · Cycle #37
+# SURGE — Audit DA & UX Mobile · Cycle #39
 
-**Verdict : meilleure hiérarchie de jeu, mais régression de l’identité Street-Pop sur les interfaces.** Le plateau possède une vraie personnalité. L’écran titre, le bouton APPEL et la communication des événements ne sont pas encore au niveau de cette promesse.
+## 🚨 Contrôle préalable des captures
 
-## 0. Contrôle préalable des captures
-
-| Capture | Contrôle | Verdict |
+| Capture | Vérification | Verdict |
 |---|---|---|
-| `02_gameplay.png` | Grille 6 colonnes × 8 rangées, dont 4 occupées et 4 libres | ✅ Conforme |
-| `04_malus.png` | Crâne en L5/C3 encadré de rouge, compteur « 1 », marquage danger | ✅ Malus visuellement présent |
-| `05_short_390x700.png` | Plateau, NEXT, APPEL et consigne inférieure intégralement visibles | ✅ Sans troncature |
-| Dock PURGE / FREIN / CLEAN | Absent du gameplay actuel, y compris en grand format | 🔴 Non conforme à la charte |
+| `02_gameplay.png` | Grille de 6 colonnes × 8 rangées, dont une rangée de danger. Six pièces NEXT correctement alignées. | ✅ Conforme visuellement |
+| `04_malus.png` | Crâne entouré de rouge, compteur « 1 », marqueur de danger et pièce verrouillée dans NEXT. | ✅ Malus visuellement présent, effet incompris |
+| `05_short_390x700.png` | Arène entière, NEXT visible, bouton APPEL entier, mais texte inférieur sur la tôle et dock de bonus absent. | 🔴 **BLOQUANT** |
 
-**Pas d’alerte bloquante de cadrage. En revanche, alerte bloquante de conformité : le dock stickers demandé a disparu.** Ce n’est pas un problème de viewport court.
+### 🔴 ALERTE BLOQUANTE — Le gameplay capturé ne correspond pas au System Design attendu
 
-Le malus est représenté graphiquement, mais son activation logique et son effet ne peuvent pas être certifiés par une image fixe.
+L'écran titre présente **SLAM comme mode principal** et V3 comme mode secondaire. Pourtant, toutes les captures de gameplay montrent encore :
 
----
+- Le bouton **APPEL**.
+- La mécanique **VORTEX**.
+- Un tracé entre les pièces de la grille.
+- Un chrono affichant **5,4 s**, incompatible avec les 3,5 s attendues si ce compteur représente l'inactivité SLAM.
+- Aucun dock PURGE / FREIN / CLEAN.
+- Aucune consigne « ↔ GLISSE • LÂCHE POUR POUSSER ».
 
-## 1. Notation stricte
+**Diagnostic probable : le scénario QA ouvre encore le gameplay V3 historique au lieu du nouveau mode SLAM.**
 
-| Critère | Note |
-|---|---:|
-| Personnalité des pièces | **8,5/10** |
-| Arène et cohérence chromatique | **8/10** |
-| Hiérarchie du HUD | **7/10** |
-| Écran titre | **4,5/10** |
-| Feedback de tracé et nervosité | **5,5/10** |
-| Dock et commandes | **5/10** |
-| Adaptation 390×700 | **7/10** |
-| Compréhension du bonus APPEL | **5,5/10** |
-| Compréhension du malus | **2,5/10** |
+La télémétrie `GameScene` et `v3.0-streetpop` renforce ce soupçon sans le démontrer à elle seule.
 
-### Notes globales
-
-- **Note visuelle : 6,6/10**
-- **Compréhension Bonus & Malus sans tuto : 4/10**
-
-Ces notes évaluent les captures, pas les résultats d'un test utilisateur.
-
-**Statut : prototype avancé, pas prêt Play Store / TikTok.** L’écart avec les 8,5/10 vient principalement des interfaces et du feedback, pas des sprites.
+Ce n'est donc pas seulement un problème de finition graphique : **la validation du cycle porte vraisemblablement sur le mauvais mode de jeu.**
 
 ---
 
-## 2. Verdict Avant / Après
+# 1. Notation stricte
 
-| Élément | Cycle précédent | Cycle #37 | Évolution |
+| Critère | Note | Appréciation |
+|---|---:|---|
+| Personnalité des pièces | **8,8/10** | Excellente identité, immédiatement reconnaissable |
+| Arène Street-Pop | **8,1/10** | Cohérente, solide, encore un peu sage |
+| Écran titre | **7,1/10** | Bonne signature, hiérarchie perfectible |
+| HUD et lisibilité | **6,9/10** | Fonctionnel, mais manque de cohérence avec SLAM |
+| Feedback du geste | **5,5/10** | Trop discret et surtout mauvais geste présenté |
+| Mise en scène des malus | **5,0/10** | État perceptible, conséquence indéchiffrable |
+| Dock stickers | **0/10** | Absent des captures |
+| Adaptation 390×700 | **6,3/10** | Contenu principal conservé au prix d'une réduction globale |
+| Cohérence du parcours titre → jeu | **3,5/10** | Deux promesses de gameplay différentes |
+
+## Notes finales
+
+### 🎨 Note visuelle : **7,0/10**
+
+### 🧠 Compréhension Bonus & Malus sans tuto : **3,0/10**
+
+### 🚦 Verdict publication : **NO-GO**
+
+Le jeu possède désormais de vrais assets de jeu commercial. En revanche, son interface ne permet pas encore de comprendre et de maîtriser naturellement les mécaniques présentées.
+
+**Les sprites sont proches du niveau Play Store. L'expérience globale ne l'est pas.**
+
+---
+
+# 2. Verdict Avant / Après
+
+## Gameplay précédent vs Cycle #39
+
+Les deuxième et troisième images sont, à l'inspection visuelle, **indiscernables**.
+
+| Élément | Cycle précédent | Cycle #39 | Évolution |
 |---|---|---|---|
-| Objectif principal | VORTEX 0/3, SEC-02 | RUN 0/30 | 🟢 Plus direct |
-| Hiérarchie du score | Plusieurs informations concurrentes | Score et progression dominants | 🟢 |
-| Anticipation | Poussée peu matérialisée | NEXT avec les six futures pièces | 🟢 Très bon |
-| Chrono | Logique de jauge SURGE | Décompte numérique associé à NEXT | 🟢 |
-| Action principale | Trois commandes concurrentes | Un gros bouton APPEL | 🟢 Ergonomie |
-| Richesse graphique du dock | Trois stickers illustrés | Rectangle jaune générique | 🔴 Forte régression |
-| Compréhension des effets | FREIN prêt, effet et durée explicités | Malus rouge avec « 1 » | 🔴 |
-| Densité d’information | Trop de statistiques et de stocks | Interface simplifiée | 🟢 |
-| Identité arcade | Présente jusque dans les commandes | Concentrée sur le plateau | 🔴 |
+| Score | 1500 | 1500 | = |
+| RUN | 0/30 | 0/30 | = |
+| Grille | #37 | #37 | = |
+| Répartition des pièces | Identique | Identique | = |
+| Pièces verrouillées | Identiques | Identiques | = |
+| Zone danger | Identique | Identique | = |
+| NEXT | Identique | Identique | = |
+| Chrono | 5,4 s | 5,4 s | = |
+| Bouton APPEL | Présent | Présent | = |
+| Consigne VORTEX | Présente | Présente | = |
+| Dock stickers | Absent | Absent | = |
 
-### Ce qu’il faut absolument conserver
+### 🟢 Progrès constatables
 
-La suppression du panneau SURGE avec ses pourcentages et ses explications façon fiche technique est une bonne décision. L’ancienne interface demandait trop de lecture.
+L'écran titre actuel introduit une direction intéressante :
 
-NEXT est également un vrai progrès : le joueur peut anticiper la prochaine rangée et prendre une décision.
+- Le logo lime et rose possède une vraie signature.
+- Le CTA principal SLAM est clairement prioritaire.
+- La démonstration utilise les véritables pièces du jeu.
+- La notion de cascade et les multiplicateurs sont annoncés.
+- Aucun retour aux formes géométriques abstraites.
 
-### Ce qu’il ne fallait pas sacrifier
+Impossible néanmoins d'attribuer ces éléments à un progrès par rapport au titre précédent, celui-ci n'étant pas fourni.
 
-**Simplifier l’interface ne signifie pas supprimer sa direction artistique.**
+### 🟠 Stagnation
 
-L’ancien dock était surchargé, mais possédait une signature graphique. Le nouveau bouton APPEL est fonctionnel, cependant il pourrait appartenir à n’importe quel jeu mobile.
+Aucun progrès graphique identifiable sur le gameplay principal capturé.
 
-Il faut récupérer la personnalité graphique de l’ancien dock, sans récupérer sa surcharge informationnelle.
+### 🔴 Régression fonctionnelle apparente
 
----
+La nouvelle promesse SLAM accentue la contradiction avec le gameplay affiché.
 
-## 3. Audit Street-Pop / Cel-Shading & ergonomie
+Le joueur lit :
 
-### 3.1. Écran titre — 🔴 Rupture artistique majeure
+> Glisse NEXT, lâche : SLAM !
 
-C’est la plus mauvaise surprise du cycle.
+Puis découvre :
 
-Le logo SURGE citron avec décalage rose fonctionne. La diagonale typographique et le contraste sont efficaces. Le bouton JOUER est immédiatement identifiable.
+> APPEL — NEXT monte · Vortex avec l'or = ×2
 
-Mais juste en dessous :
+Ce sont deux modèles mentaux différents.
 
-- Quatre tuiles rouges avec des **triangles géométriques**.
-- Un traitement brillant de puzzle générique.
-- Un symbole central abstrait.
-- Aucun des personnages emblématiques du jeu.
-- Aucune continuité avec l’arène industrielle taguée.
-
-**La charte interdit explicitement ce retour aux formes géométriques.**
-
-Plus grave : la démonstration du Vortex représente une boucle autour d’un symbole abstrait, et non autour d’une véritable pièce capturable.
-
-Or, dans le système actuel, une boucle vide ne produit pas de Vortex. L’illustration risque donc d’enseigner le mauvais modèle mental.
-
-**Direction artistique recommandée :**
-
-Une boucle de huit crânes enflammés autour d’une étoile verte, avec un contour électrique qui se ferme et un impact comic **« VORTEX ! +130 »**.
-
-Le joueur doit découvrir sur le titre exactement le geste qu’il reproduira en partie.
+**Le risque majeur n'est plus que le joueur trouve le jeu amateur. C'est qu'il ne sache pas à quel jeu il joue.**
 
 ---
 
-### 3.2. Pièces — 🟢 Le meilleur asset du jeu
+# 3. Audit Street-Pop / Cel-Shading & ergonomie
 
-Les sprites sont largement au-dessus du reste de l’interface.
+## 3.1. Pièces — **8,8/10**
 
-| Pièce | Diagnostic |
-|---|---|
-| 💀 Crâne en flammes | Excellente silhouette, expression agressive, belle séparation des flammes |
-| ⚡ Éclair | Lecture instantanée, même à petite taille |
-| ⭐ Étoile narquoise | Très forte personnalité, potentielle mascotte |
-| 👑 Couronne-œil | Bonne silhouette distinctive, visible dans NEXT sur la capture malus |
-| 🔒 Verrou intact | Très identifiable grâce au cadenas et aux deux témoins cyan |
-| 🔓 Verrou fissuré | Bonne différenciation grâce aux fissures orange |
+C'est le meilleur actif du projet.
 
-Les contours noirs, les aplats saturés et les ombres franches fonctionnent ensemble.
+| Pièce | Verdict DA | Note |
+|---|---|---:|
+| 🔥 Crâne en flammes | Silhouette expressive, belle énergie, excellente présence | 9,2 |
+| ⚡ Éclair | Très lisible, forme distinctive, légèrement moins incarné | 8,2 |
+| ⭐ Étoile narquoise | Véritable mascotte potentielle, expression mémorable | 9,3 |
+| 👑 Couronne-œil | Très bonne silhouette, violet nettement différencié | 8,6 |
 
-Petit défaut : les détails du crâne et des cadres métalliques deviennent légèrement brouillons dans le petit format. À surveiller, sans redessiner les sprites.
+### Ce qui fonctionne
 
-**Ne pas lancer un nouveau chantier graphique sur les quatre pièces. Elles sont déjà au niveau attendu.**
+- Contours noirs francs.
+- Couleurs saturées.
+- Ombres découpées.
+- Différenciation par silhouette autant que par couleur.
+- Bonne densité des pièces dans les cellules.
+- Pas de halo permanent visuellement envahissant.
+- Pas de retour aux △ □ ◇ ○.
 
----
+Les crânes et les étoiles pourraient réellement devenir des stickers promotionnels du jeu.
 
-### 3.3. Arène et HUD — 🟢 Solides, encore perfectibles
+### Ce qui reste à améliorer
 
-Le cadre industriel, les rivets, les bandes de danger et les projections de peinture installent correctement l’univers.
+L'éclair ressemble davantage à un symbole qu'à un personnage, contrairement aux trois autres pièces.
 
-Le centre sombre fait bien ressortir les stickers sans provoquer de fatigue visuelle immédiate.
+Les états verrouillés accumulent beaucoup de petits détails métalliques : rivets, cadenas, voyants, fissures. Sur le format court, ils commencent à perdre leur lisibilité.
 
-Le score blanc et RUN vert acide sont lisibles en moins d’une seconde.
-
-En revanche :
-
-- `GRILLE #37` occupe une place qui pourrait servir à communiquer un état de jeu.
-- `BEST 0` est secondaire et pourrait être davantage discrétisé.
-- La ligne de danger ressemble encore à une séparation d’interface.
-- Le chrono `5,4 s` manque de poids visuel pour une mécanique centrale.
-
-La zone danger devrait devenir physiquement menaçante à l’approche du débordement : hachures, impacts, vibration visuelle localisée. Pas de glow permanent.
+**Recommandation :** ne pas refaire les quatre sprites. Conserver cette direction et simplifier uniquement les surcouches d'état.
 
 ---
 
-### 3.4. Tracé en action — 🟠 Manque de punch
+## 3.2. Arène — **8,1/10**
 
-La capture du glissé montre effectivement :
+La tôle, les rivets, les bandes industrielles et les marques de peinture fonctionnent bien ensemble.
 
-- Une pièce sélectionnée.
-- Un cadre blanc arrondi.
-- Un filament électrique rouge en zigzag.
+Le centre sombre laisse respirer les pièces saturées. C'est exactement ce qu'il faut conserver : **la décoration doit encadrer l'action, pas la concurrencer.**
 
-Le problème est son **épaisseur et son contraste**.
+### Points faibles
 
-Le filament paraît fragile face aux énormes silhouettes des sprites. Le cadre blanc ressemble davantage à un focus de sélection d’interface qu’à une pièce chargée d’énergie.
+- La zone danger ressemble encore à une information de dashboard.
+- Le libellé est assez petit et peu dramatique.
+- Le quadrillage vide est très discret.
+- La partie supérieure semble relativement inerte.
+- La tôle inférieure interfère avec la consigne VORTEX.
 
-Je recommande :
+Je ne rajouterais pas davantage de décoration permanente.
 
-- Sous-trait noir de **6 à 8 px**.
-- Trait énergétique coloré de **4 à 5 px**.
-- Cœur blanc de **1,5 à 2 px**.
-- Petit impact étoilé à chaque nouvelle pièce validée.
-- Agrandissement très bref de la pièce sélectionnée, environ **108 %**.
+Je réserverais plutôt l'agressivité visuelle aux événements :
 
-Différencier aussi la liaison déjà validée du segment provisoire allant vers le doigt.
+- Approche du plafond.
+- Injection.
+- Destruction.
+- Cascade.
+- Déclenchement d'un malus.
 
-La capture ne permet pas d’évaluer la fermeture complète d’une boucle, les explosions, ni la durée des slams. **Je ne valide donc pas ces animations.**
-
----
-
-### 3.5. APPEL — 🟠 Très accessible, insuffisamment explicite
-
-Le bouton jaune est impossible à manquer. C’est positif.
-
-À 390×844, il représente approximativement **360×85 px CSS**. La cible tactile est généreuse et accessible aux deux pouces.
-
-Mais le texte actuel :
-
-> NEXT monte · Vortex avec l’or = ×2
-
-ne répond pas suffisamment aux questions :
-
-- Pourquoi faire monter une rangée volontairement ?
-- Où apparaîtra l’or ?
-- Faut-il capturer la pièce dorée ou la relier ?
-- Combien de temps le bonus reste-t-il disponible ?
-
-La nuance est fondamentale : **l’or doit appartenir au contour du véritable Vortex.**
-
-Je proposerais une commande sticker inclinée, avec une rangée dorée et une flèche ascendante illustrées :
-
-**APPEL ↑ +1 RANGÉE**  
-**ENCERCLER AVEC L’OR = ×2**
-
-Après utilisation, remplacer la commande active par un état illustré, par exemple :
-
-**OR ACTIF ×2**  
-**Ferme une boucle avec l’or !**
-
-Avec un décompte synchronisé sur la poussée automatique, sans créer de nouveau chrono logique.
-
-Aucune capture ne montre actuellement l’APPEL activé : impossible de juger le marquage doré après gravité.
+C'est cette alternance entre calme et impact qui donnera du rythme au jeu.
 
 ---
 
-### 3.6. Malus actif — 🔴 Compréhension insuffisante
+## 3.3. Écran titre — **7,1/10**
 
-C’est le point faible principal du gameplay.
+### Points forts
 
-Sur `04_malus.png`, on distingue un crâne rouge entouré de rouge avec un petit « 1 » et un marquage de chantier.
+Le logo **SURGE** fonctionne bien en miniature. Le décalage rose donne du mouvement sans nécessiter de glow.
 
-Sans connaissance préalable, ce « 1 » pourrait signifier :
+Le bouton principal est grand, contrasté et correctement positionné pour le pouce.
 
-- Un point de vie.
-- Un tour restant.
-- Une seconde avant explosion.
-- Une pièce spéciale.
-- Un objectif de capture.
+### Points faibles
 
-Rien n’indique clairement l’effet, son échéance ou la manière de le neutraliser.
+**1. Le titre promet davantage de nervosité que l'interface située dessous.**
 
-Le rouge sur le rouge du crâne dégrade également sa détection périphérique.
+Le logo est dynamique. Le reste est majoritairement organisé en lignes de texte centrées et boutons rectangulaires.
 
-**Le joueur voit une anomalie. Il ne comprend pas la menace.**
+**2. La démonstration reste ambiguë sur une image fixe.**
 
-Il faut un événement comic au déclenchement, puis un marqueur compact persistant :
+La rangée décalée et le point blanc suggèrent une interaction, mais on ne voit ni le sens circulaire du mouvement ni le résultat de l'injection.
 
-- Slam incliné **« SURCHARGE ! »**, durant 350 à 450 ms si c’est bien le type de malus représenté.
-- Pictogramme danger jaune/noir suffisamment distinct du sprite.
-- Compteur avec une unité ou un symbole compréhensible.
-- Courte indication de contre-jeu correspondant à la règle réelle.
+**3. Le choix entre SLAM et V3 arrive trop tôt.**
 
-Ne pas inventer une conséquence graphique qui n’existerait pas dans le moteur métier.
+Un nouvel utilisateur ne sait pas ce que signifie « V3 · TRACÉ ET VORTEX ». C'est du vocabulaire de développement, pas une proposition commerciale.
 
----
+**4. La règle est approximative.**
 
-### 3.7. Dock stickers — 🔴 Non conforme
+« 3 identiques côte à côte explosent » peut laisser comprendre qu'il faut former une ligne droite alors que le système accepte les composantes orthogonales, y compris les formes en L.
 
-L’ancien dock présentait bien les trois familles visuelles attendues :
-
-- PURGE : crâne enflammé.
-- FREIN : chrono givré.
-- CLEAN : bombe de peinture.
-
-Le cycle actuel n’en montre aucune.
-
-Il existe donc une contradiction entre la charte visuelle fournie et l’interface du nouveau système APPEL.
-
-**À arbitrer avant le prochain cycle :**
-
-- Si les trois pouvoirs restent jouables, rétablir leurs stickers dans un dock compact.
-- S’ils sont volontairement retirés du nouveau système métier, actualiser la charte et appliquer le traitement sticker à APPEL.
-
-Je déconseille de réintroduire les anciennes cartes avec stocks, objectifs, barres de progression et bandeau explicatif. Ce serait rétablir le problème précédent.
-
----
-
-### 3.8. Viewport court 390×700 — 🟠 Conforme mais sous-exploité
-
-La télémétrie confirme :
+### Direction recommandée
 
 ```text
-Viewport : 390 × 700
-Canvas   : 323 × 700
-Bottom   : 700
+             SURGE
+
+       30 RANGÉES. TON RECORD.
+
+        [ DÉMO JOUABLE ]
+         ↔ GLISSE NEXT
+         ↑ LÂCHE • SLAM !
+
+      CONNECTE 3 IDENTIQUES
+
+        [ JOUER SLAM → ]
+
+          MODE CLASSIQUE
+
+         RECORD  0 PTS
 ```
 
-Le jeu conserve son ratio vertical par réduction uniforme.
-
-Conséquences :
-
-- Environ **33,5 px de marge de chaque côté**.
-- Seulement **82,8 % de la largeur disponible** exploitée.
-- Cellules d’environ 51 px au lieu de 62 px.
-- Bouton APPEL toujours largement utilisable.
-- Texte secondaire nettement plus petit.
-
-La grille et NEXT restent lisibles. Les cibles de jeu restent raisonnables pour le pouce.
-
-En revanche, le texte inférieur :
-
-> VORTEX = boucle autour d’au moins une pièce
-
-est posé sur la traverse métallique et ses rivets. Le contraste est médiocre sur les deux formats.
-
-**Ce n’est pas tronqué, mais ce n’est pas propre.**
-
-Je recommande un layout compact spécifique aux écrans courts, plutôt qu’une simple réduction homothétique de toute la scène.
+Le mode secondaire doit rester accessible, mais ne pas rivaliser avec la promesse principale.
 
 ---
 
-## 4. Top 3 correctifs prioritaires — Cycle #38
+## 3.4. Gameplay en action — **5,5/10**
 
-### P0 — Unifier le titre, APPEL et le dock avec les sprites Street-Pop
+La capture du glissement montre :
 
-**Impact : identité visuelle, onboarding, première impression.**
+- Un contour blanc autour d'un crâne.
+- Un éclair rouge très fin.
+- Une trajectoire diagonale sur la grille.
+- Un NEXT apparemment inchangé.
 
-- Supprimer définitivement les tuiles à triangles du titre.
-- Réutiliser les sprites réels du plateau.
-- Montrer une vraie capture intérieure.
-- Transformer APPEL en sticker illustré, avec contour encre et ombre dure décalée.
-- Arbitrer explicitement la présence des trois pouvoirs historiques.
+### Problème fondamental
 
-| Intervention | Technologie |
+Ce feedback communique :
+
+> Je sélectionne une pièce et je trace une connexion.
+
+Il ne communique pas :
+
+> Je fais tourner la prochaine rangée pour préparer mon injection.
+
+C'est cohérent avec V3, mais pas avec SLAM.
+
+### Punch Street-Pop
+
+L'éclair est trop fin et trop peu contrasté pour constituer un événement spectaculaire sur téléphone.
+
+Sur une vidéo TikTok compressée, il risque de pratiquement disparaître.
+
+### Feedback attendu pour SLAM
+
+| Action | Feedback recommandé |
 |---|---|
-| Couleurs, échelle, inclinaison, épaisseur | `game_config.json` si exposés |
-| Remplacement de la démonstration géométrique | **JS — TitleScene** |
-| Démonstration animée du Vortex | **JS — TitleScene** |
-| Construction du dock et états interactifs | **JS — GameScene / HUD** |
-| Illustration dédiée APPEL | Asset graphique |
+| Contact sur NEXT | Soulèvement visuel de 2–3 px et contour encre |
+| Passage d'un cran | Déplacement sec avec petit rebond |
+| Rotation circulaire | Réapparition visible de la pièce à l'autre extrémité |
+| Match prévisible | Contour sticker exclusivement sur les futures pièces détruites |
+| Relâchement | Poussée verticale franche et impact graphique |
+| Vague 1 | `SLAM! +30` |
+| Vague 2 | `CHAIN ×2 +80` |
+| Vague 3+ | Zigzags, éclats d'encre et multiplicateur renforcé |
 
-**Critère d’acceptation :** aucune tuile géométrique héritée, ni sur le titre ni en partie.
+Les effets doivent être **courts, localisés et lisibles**, jamais permanents.
+
+Une capture fixe ne permet pas de vérifier les animations de 180 ms ni les slams de 350–450 ms. Ils restent donc non validés, pas automatiquement absents.
 
 ---
 
-### P0 — Rendre le pari APPEL et les malus compréhensibles sans lecture préalable
+## 3.5. Bonus & malus — **3,0/10**
 
-**Impact : compréhension immédiate et profondeur de jeu perçue.**
+### Ce que je comprends sans explication
 
-Implémenter des états visuels distincts :
-
-| État | Retour attendu |
+| Élément | Interprétation spontanée |
 |---|---|
-| APPEL disponible | Sticker jaune, flèche ascendante, +1 rangée |
-| APPEL utilisé | Pièces dorées identifiables et état OR ACTIF |
-| Vortex éligible | Contour électrique doré et indication ×2 |
-| Bonus consommé | Slam de réussite ×2 |
-| Bonus expiré | Extinction rapide de l’or |
-| Malus déclenché | Slam comic explicite |
-| Malus persistant | Pictogramme et compteur lisibles |
-| APPEL interdit | État désactivé clairement distinct |
+| Cadenas métallique | Cette pièce est bloquée |
+| Cadre fissuré | Cette pièce est endommagée ou libérable |
+| Contour rouge | Cette pièce est dangereuse |
+| Chiffre rouge « 1 » | Il reste probablement une unité |
+| Couronne violette | Nouvelle famille de pièces |
 
-| Intervention | Technologie |
-|---|---|
-| Palette, textes, tailles et durées des slams | `game_config.json` si exposés |
-| Détection des états métier | **JS** |
-| Suivi de l’identité des pièces dorées | **JS** |
-| Synchronisation avec l’horloge unique | **JS** |
-| Animations et repli compact | **JS** |
+### Ce que je ne comprends pas
 
-**Critère d’acceptation :** sans son, un observateur doit pouvoir expliquer pourquoi une pièce est dorée et ce que signifie une pièce dangereuse.
+- Quel événement a déclenché le malus ?
+- Quelle est sa conséquence ?
+- Le « 1 » représente-t-il une seconde, une injection ou un point de résistance ?
+- Dois-je détruire la pièce ou l'éviter ?
+- Comment supprimer le verrou ?
+- Quelle différence entre le cadenas et le cadre fissuré ?
+- Comment obtenir un bonus ?
+- Où activer PURGE, FREIN et CLEAN ?
+
+Le système présente des **états graphiques**, mais pas leurs conséquences.
+
+Le joueur ne doit pas avoir besoin de perdre une partie pour découvrir ce que signifiait le petit chiffre rouge.
+
+### Traitement recommandé
+
+À l'apparition d'un malus :
+
+1. Slam incliné pendant environ 400 ms.
+2. Nom court et conséquence explicite.
+3. Repli vers un badge compact.
+4. Décompte avec unité réelle.
+5. Signal visuel immédiat lorsque le malus disparaît.
+
+Exemple de traitement, à adapter à la mécanique réelle :
+
+```text
+       🔒 VERROU !
+       PIÈCE BLOQUÉE
+
+             ↓
+
+       🔒 1 TOUR
+```
+
+Pas de bandeau rectangulaire permanent façon fiche technique. Un sticker incliné, détouré à l'encre, avec une petite ombre dure.
 
 ---
 
-### P1 — Renforcer le tracé et créer un véritable layout compact
+## 3.6. Dock stickers — **0/10**
 
-**Impact : sensation tactile, lisibilité, finition mobile.**
+Il n'est pas visible.
 
-- Renforcer le zigzag électrique avec une construction en trois couches.
-- Remplacer le cadre de sélection blanc générique par un impact sticker.
-- Dégager le texte inférieur de la traverse métallique.
-- Agrandir le chrono.
-- Réorganiser les espacements verticaux pour 390×700.
-- Préserver des cellules tactiles d’au moins 48 px CSS.
-- Maintenir une marge de sécurité inférieure compatible avec les gestes système.
+L'immense bouton jaune APPEL occupe précisément l'espace qui pourrait accueillir les trois pouvoirs.
 
-Paramètres cibles proposés, **à ajouter au schéma de configuration s’ils n’existent pas déjà** :
+Ce bouton est contrasté et confortable à toucher, mais visuellement générique. Il ressemble davantage à un bouton d'interface classique qu'à un élément du monde de SURGE.
+
+### Dock cible
+
+| PURGE | FREIN | CLEAN |
+|---|---|---|
+| Crâne en flammes | Chrono givré / pause | Bombe de peinture |
+| Rouge incandescent | Bleu glacier | Vert acide ou violet |
+| Impact offensif | Contrôle du temps | Nettoyage |
+| Compteur visible | Compteur visible | Compteur visible |
+
+**FREIN : aucun aimant.**
+
+Chaque pouvoir doit posséder :
+
+- Une silhouette identifiable.
+- Un nom court et lisible.
+- Une quantité disponible.
+- Un état indisponible explicite.
+- Un feedback de pression.
+- Une zone tactile réelle d'au moins 48 × 48 px CSS.
+- Une distinction claire entre disponible, actif et épuisé.
+
+Les effets précis des trois pouvoirs doivent être confirmés par leur implémentation, et non supposés à partir de leur nom.
+
+---
+
+## 3.7. Ergonomie pouce — 390×844
+
+La disposition actuelle possède une bonne base anatomique :
+
+- NEXT se trouve approximativement entre **620 et 675 px** de hauteur.
+- Le bouton APPEL se trouve approximativement entre **695 et 780 px**.
+- L'action principale est accessible sans remonter le pouce vers le centre de l'écran.
+
+La zone basse est donc bien exploitée **en surface**, mais mal exploitée **en fonction**.
+
+Pour SLAM, NEXT doit devenir la star de l'interaction.
+
+Aujourd'hui, la hiérarchie visuelle dit :
+
+> Regarde la grille, puis appuie sur le gros bouton jaune.
+
+Elle devrait dire :
+
+> Manipule cette rangée et relâche-la.
+
+### Recommandation
+
+- NEXT légèrement incliné graphiquement, sans désaligner les colonnes.
+- Poignées latérales ou chevrons `↔`.
+- Contour encre plus affirmé.
+- Consigne immédiatement associée à la rangée.
+- Dock secondaire en dessous, moins dominant que NEXT.
+- Aucun bouton supplémentaire nécessaire pour injecter en mode SLAM.
+
+---
+
+## 3.8. Format court 390×700 — **6,3/10**
+
+### Données objectives
+
+```text
+Viewport disponible : 390 × 700
+Canvas affiché      : 323 × 700
+Largeur inutilisée  : 67 px
+Réduction           : 17,2 %
+Marges latérales    : ~33,5 px par côté
+```
+
+Le moteur semble conserver le ratio du grand format en réduisant uniformément la surface de jeu.
+
+### Ce qui fonctionne
+
+- Les huit rangées restent visibles.
+- Les six colonnes restent visibles.
+- NEXT reste complet.
+- Le bouton APPEL n'est pas coupé.
+- Les sprites principaux conservent une bonne distinction.
+
+### Ce qui échoue
+
+- Les textes secondaires deviennent petits.
+- Les détails des verrous se dégradent.
+- La consigne VORTEX est superposée à la tôle.
+- La largeur disponible est sous-exploitée.
+- Le dock stickers ne peut pas être validé puisqu'il est absent.
+
+**`bottom: 700` ne signifie pas que l'interface est ergonomiquement conforme.** Cela démontre uniquement que le canvas se termine au bord du viewport.
+
+### Layout cible proposé
+
+Budget indicatif en pixels CSS, à adapter aux safe areas :
+
+| Zone | 390×844 | 390×700 |
+|---|---:|---:|
+| HUD | 80 px | 62 px |
+| Arène 6×8 | 496 px | 424 px |
+| NEXT + chrono | 80 px | 66 px |
+| Consigne | 28 px | 24 px |
+| Dock stickers | 112 px | 92 px |
+| Marges et sécurité | 48 px | 32 px |
+| **Total** | **844 px** | **700 px** |
+
+Le format court peut conserver des cellules carrées d'environ 53 px et utiliser davantage la largeur disponible pour le HUD et les commandes.
+
+Il faut une **recomposition responsive**, pas uniquement une réduction photographique de toute l'interface.
+
+---
+
+# 4. Top 3 correctifs prioritaires
+
+## 🥇 P0 — Corriger le routage QA et présenter réellement SLAM
+
+**Impact : critique — Code JS obligatoire**
+
+C'est la priorité absolue. Ne pas engager une nouvelle passe de polish sur V3 avant ce contrôle.
+
+### Correctifs
+
+- Faire démarrer le mode SLAM par défaut sur `?qa=1`.
+- Conserver V3 accessible explicitement par un scénario distinct.
+- Faire hériter `?qa=malus` du mode réellement testé.
+- Exposer le mode actif dans la télémétrie.
+- Capturer le glissement sur NEXT, pas sur une pièce de l'arène.
+- Neutraliser les éléments APPEL/VORTEX dans SLAM.
+- Tester le chemin normal depuis le bouton « JOUER SLAM ».
+
+### Télémétrie attendue
+
+Exemple de contrat QA à ajouter, pas de champs actuellement confirmés :
 
 ```json
 {
-  "visual": {
-    "chain": {
-      "inkWidth": 7,
-      "colorWidth": 4.5,
-      "coreWidth": 1.8,
-      "selectedScale": 1.08
-    },
-    "events": {
-      "slamDurationMs": 400,
-      "slamAngleDeg": -8
-    },
-    "compact": {
-      "maxViewportHeight": 740,
-      "minCellSize": 48,
-      "minSecondaryFontSize": 12,
-      "bottomPadding": 12
-    }
+  "active_mode": "slam",
+  "grid_cols": 6,
+  "grid_rows": 8,
+  "next_count": 6,
+  "idle_timeout_ms": 3500,
+  "rotation_offset": 1,
+  "input_locked": false,
+  "legacy_vortex_visible": false,
+  "legacy_appel_visible": false
+}
+```
+
+### Critères d'acceptation
+
+- Décalage 0 : 30 points.
+- Décalage +1 : 110 points.
+- Décalage +4 : 0 point.
+- Six orientations circulaires.
+- Injection automatique après 3 500 ms sans cran effectif.
+- Relâchement sans décalage fonctionnel.
+- Aucune double injection.
+- Aucune 31e rangée.
+
+**Réglage JSON seul : non.**
+
+Le délai peut être configurable. Le routage, les entrées, la résolution et le verrouillage relèvent du code.
+
+---
+
+## 🥈 P0 — Remplacer APPEL par un véritable dock stickers responsive dans SLAM
+
+**Impact : compréhension, identité graphique et ergonomie — JS + assets + JSON**
+
+### À implémenter en JS
+
+- Création des trois commandes interactives.
+- Gestion des stocks et états.
+- Gestion des zones tactiles.
+- Positionnement selon la hauteur disponible.
+- Respect des safe areas.
+- Séparation stricte entre manipulation de NEXT et activation d'un bonus.
+- Suppression des superpositions avec la tôle.
+
+### À régler dans `game_config.json`
+
+Sous réserve que ces paramètres existent ou soient ajoutés au schéma, exemple de configuration cible :
+
+```json
+{
+  "dock": {
+    "enabled": true,
+    "height": 112,
+    "compactHeight": 92,
+    "compactBreakpoint": 740,
+    "minHitSize": 48,
+    "gap": 8,
+    "labelSize": 15,
+    "compactLabelSize": 13,
+    "iconSize": 58,
+    "compactIconSize": 48,
+    "strokeColor": "#0D0D12",
+    "strokeWidth": 4
   }
 }
 ```
 
-Ce JSON est une proposition de réglages, pas une confirmation des clés actuellement reconnues par `v3.0-streetpop`.
+Ce JSON est une proposition de paramètres, pas une affirmation sur la structure actuelle du fichier.
 
-Le dessin multicouche du tracé, le recalcul des coordonnées et le layout responsive nécessitent du **code JS**.
+### Assets nécessaires
+
+```text
+assets/sprites/bonus_purge.png
+assets/sprites/bonus_frein.png
+assets/sprites/bonus_clean.png
+```
+
+### Critère d'acceptation
+
+Sur les deux formats, les trois icônes, leurs libellés et leurs compteurs sont visibles en entier sans masquer NEXT ni l'arène.
 
 ---
 
-## 5. Alertes runtime et télémétrie
+## 🥉 P1 — Donner du punch et surtout du sens aux événements
 
-| Indicateur | Valeur | Diagnostic |
-|---|---:|---|
+**Impact : compréhension instantanée et potentiel TikTok — JS + JSON**
+
+Le jeu n'a pas besoin de davantage de glow. Il a besoin de meilleurs événements.
+
+### Réglages visuels proposés
+
+```json
+{
+  "feedback": {
+    "waveDurationMs": 180,
+    "eventSlamMs": 400,
+    "eventRotationDeg": -7,
+    "impactScale": 1.16,
+    "previewStrokePx": 3,
+    "chainBoltWidthPx": 5,
+    "chainInkWidthPx": 8,
+    "permanentGlow": false
+  }
+}
+```
+
+Là encore, paramètres proposés à raccorder au code si nécessaire.
+
+### Travail JS indispensable
+
+- Calcul exact du groupe admissible au premier impact.
+- Surbrillance exclusive des pièces réellement éliminables.
+- Présentation des gains par vague.
+- Affichage du multiplicateur.
+- Déclenchement et repli des slams.
+- Décompte explicite des malus.
+- Synchronisation des effets avec les événements de gameplay.
+
+### Résultat cible
+
+```text
+        SLAM!
+        +30
+
+          ↓
+
+      CHAIN ×2
+        +80
+
+          ↓
+
+      TOTAL +110
+```
+
+Le joueur doit comprendre pourquoi il a marqué 110 points, et pas seulement constater que son score a augmenté.
+
+---
+
+## Synthèse JSON vs JS
+
+| Correctif | JSON | JS | Assets |
+|---|:---:|:---:|:---:|
+| Routage SLAM / V3 | Possible | ✅ | — |
+| Délai d'inactivité | ✅ | ✅ | — |
+| Rotation de NEXT | — | ✅ | — |
+| Résolution des cascades | — | ✅ | — |
+| Taille des stickers | ✅ | ✅ | — |
+| Illustrations des pouvoirs | — | Intégration | ✅ |
+| Dock responsive | Paramètres | ✅ | — |
+| Couleurs et épaisseurs | ✅ | Rendu | — |
+| Slams et décomptes | Paramètres | ✅ | Facultatif |
+| Prévisualisation exacte | — | ✅ | — |
+| Instrumentation QA | — | ✅ | — |
+
+---
+
+# 5. Alertes runtime
+
+## État technique transmis
+
+| Indicateur | Valeur | Verdict |
+|---|---|---|
 | `capture_ok` | `true` | 🟢 |
-| `error_count` | `0` | 🟢 Aucune erreur remontée |
-| `has_surge_config` | `true` | 🟢 Configuration présente |
-| `surge_config_version` | `v3.0-streetpop` | 🟢 Version attendue |
-| `render_mode` | `sprites` | 🟢 Cohérent avec les captures gameplay |
-| `scene` | `GameScene` | 🟢 |
-| `malus_scene` | `GameScene` | 🟢 Pas de bascule de scène inattendue |
+| `error_count` | `0` | 🟢 |
+| Console JS | Aucune erreur détectée | 🟢 |
+| `has_surge_config` | `true` | 🟢 |
+| `surge_config_version` | `v3.0-streetpop` | 🟠 Vérifier le mode effectivement chargé |
+| `render_mode` | `sprites` | 🟢 |
 | Canvas standard | 390×844 | 🟢 |
-| Canvas court | 323×700 | 🟠 Réduction proportionnelle |
-| FPS estimés | 40 | 🟠 À investiguer |
+| Canvas court | 323×700 | 🟠 Réduction excessive de l'UI |
+| `scene` | `GameScene` | 🟠 Mode SLAM non identifié |
+| `malus_scene` | `GameScene` | 🟠 État logique non confirmé |
+| `fps_estimate` | 31 FPS | 🔴 Performance à investiguer |
+| Réseau / 404 | Non documenté séparément | ⚪ Non validé |
 
-### Performance : attention aux 40 FPS
+## 🔴 Performance : 31 FPS estimés
 
-40 FPS correspondent à environ **25 ms par image**, contre 16,7 ms pour une cible à 60 FPS.
+Pour un puzzle mobile 2D de 48 cellules, c'est insuffisant comme résultat de référence si cette mesure reflète la cadence réelle sur l'appareil cible.
 
-Pour un puzzle à glissé continu, ce n’est pas anodin : le tracé doit donner l’impression d’être collé au doigt.
+| Cadence | Budget par image |
+|---|---:|
+| 60 FPS | 16,7 ms |
+| 45 FPS | 22,2 ms |
+| 31 FPS | 32,3 ms |
 
-La mesure reste une estimation dans l’environnement de capture, pas un benchmark sur smartphone physique.
+À 31 FPS, une vague de 180 ms dispose d'environ **5 à 6 images** pour communiquer la destruction, le mouvement et le résultat.
 
-À contrôler en priorité :
+C'est peu pour obtenir une sensation arcade nerveuse.
 
-1. Absence de `postFX.addGlow()` permanent sur les pièces.
-2. Absence de recréation systématique des sprites ou textes dans `update()`.
-3. Réutilisation des objets graphiques du tracé.
-4. Pooling des particules et impacts.
-5. Coût des animations pendant un Vortex et une poussée simultanés.
-6. Profilage sur Android milieu de gamme.
+### Vérifications prioritaires
 
-Le mode `sprites` est confirmé, mais il ne prouve ni l’absence de postFX permanents ni le chargement de tous les assets externes.
+1. Vérifier si l'environnement de capture est plafonné autour de 30 FPS.
+2. Mesurer sur un téléphone réel de milieu de gamme.
+3. Contrôler les objets graphiques recréés à chaque frame.
+4. Vérifier l'absence de `postFX.addGlow()` permanent sur les pièces.
+5. Mettre en cache les éléments statiques de l'arène.
+6. Réutiliser les particules, textes flottants et effets d'impact.
+7. Éviter les recalculs de prévisualisation tant que l'orientation de NEXT ne change pas.
 
-Aucune erreur console n’est signalée. L’absence exhaustive de 404 reste à vérifier dans les traces réseau.
+Les captures ne permettent pas d'identifier la cause exacte de cette cadence.
 
----
+### Cible de validation
 
-## 6. Gate QA avant validation
-
-Les captures ne permettent pas de valider les règles métier. Pour le prochain passage, demander ces preuves déterministes :
-
-| Test | Résultat attendu |
-|---|---|
-| Boucle vide de quatre pièces | 40 points, aucune explosion Vortex |
-| Contour 8 + capture libre 1 | 130 points |
-| Même contour avec pièce appelée éligible | 260 points |
-| Pièce dorée uniquement à l’intérieur | Pas de ×2 |
-| Chaîne normale avec pièce dorée | Pari conservé |
-| Verrou encerclé intact | Deux crans détruits, sans double impact |
-| APPEL à moins de 1 200 ms | Refus hors suspension |
-| Poussée automatique | Expiration du pari |
-| Grâce tactile | Maximum 450 ms, déduite de l’intervalle suivant |
-| 30e rangée automatique | Fenêtre finale de 3 600 ms |
-| 30e rangée appelée | Temps courant restant uniquement |
-
-Il manque également quatre captures décisives :
-
-- APPEL juste après insertion, pièces dorées visibles.
-- Vortex fermé avant résolution.
-- Impact de réussite ×2 avec score.
-- Malus pendant son slam initial, puis après repli.
-
-**Aucune validation métier revendiquée sur ce cycle.**
+- 60 FPS visés au repos et pendant le glissement.
+- Au moins 50 FPS soutenus pendant les cascades sur l'appareil de référence.
+- Aucun blocage perceptible lors de l'injection.
+- Aucun cumul d'effets après plusieurs parties.
 
 ---
 
-## Décision de direction artistique
+# 6. Conformité au System Design SLAM
 
-| Gate | Décision |
+| Exigence | État Cycle #39 |
 |---|---|
-| Qualité des sprites | ✅ GO |
-| Identité de l’arène | ✅ GO |
-| Nouvelle hiérarchie RUN / NEXT | ✅ GO |
-| Cadrage mobile | ✅ GO sous réserve de finition |
-| Écran titre Street-Pop | ❌ NO GO |
-| Dock conforme à la charte | ❌ NO GO |
-| Compréhension autonome des malus | ❌ NO GO |
-| Performance mobile finale | 🟠 À mesurer |
-| Publication Play Store / TikTok | ❌ NO GO |
+| Grille 6×8 | ✅ Visible |
+| Six pièces NEXT alignées | ✅ Visible |
+| Quatre familles de sprites | ✅ Visibles sur l'ensemble des captures |
+| Rotation circulaire par crans | ⚪ Non démontrée |
+| Prévisualisation exclusive | ⚪ Non démontrée |
+| Relâchement sur NEXT | ⚪ Non démontré |
+| Chrono d'inactivité 3 500 ms | 🔴 Affichage incompatible à investiguer |
+| Injection unique | ⚪ Non testée |
+| Verrouillage des entrées | ⚪ Non testé |
+| Gestion du dépassement du plafond | ⚪ Non testée |
+| Composantes orthogonales admissibles | ⚪ Non testées |
+| Gravité et identités descendues | ⚪ Non testées |
+| Absence de destruction spontanée | ⚪ Non testée |
+| Score par vague ×1 à ×4 | ⚪ Non testé |
+| Références 30 / 110 / 0 | ⚪ Non testées |
+| Victoire immédiate à 30 | ⚪ Non testée |
+| Défaite après stabilisation | ⚪ Non testée |
+| Consigne SLAM en gameplay | 🔴 Absente |
+| Dock PURGE / FREIN / CLEAN | 🔴 Absent |
+| Malus identifiable visuellement | 🟠 Partiellement |
+| Animation des vagues | ⚪ Non vérifiable |
+| Aucun glow permanent | 🟢 Pas de glow envahissant visible |
+| Console sans erreur | ✅ Télémétrie conforme |
+| Réseau sans 404 | ⚪ Non validé |
+| Compréhension autonome ≤3 s | ⚪ Gate humain non exécuté |
+| Envie de rejouer la même grille | ⚪ Gate humain non exécuté |
 
-**Ma recommandation pour le cycle #38 : ne pas ajouter une seule mécanique.** Consacrer le cycle à la cohérence artistique, à la compréhension du pari et à la satisfaction du geste.
+---
 
-SURGE possède déjà de bons personnages, une arène crédible et une mécanique centrale potentiellement intéressante. Il lui manque maintenant la capacité de faire comprendre et ressentir cette mécanique en trois secondes, sans son et sans fiche explicative.
+# 7. Gate de sortie recommandé pour le Cycle #40
 
-**Note finale du cycle #37 : 6,6/10.** Le potentiel visuel est à 8,5+, mais l’expérience présentée n’y est pas encore.
+Je demanderais les captures suivantes **avant toute nouvelle notation définitive** :
+
+| Capture | Preuve attendue |
+|---|---|
+| `01_title.png` | SLAM clairement prioritaire |
+| `02_slam_idle.png` | Grille, NEXT, 3,5 s, consigne et dock |
+| `03_slam_drag.png` | Rotation +1 et prévisualisation exacte |
+| `04_slam_wave1.png` | Trois rouges, +30 |
+| `05_slam_wave2.png` | Quatre bleus, ×2, +80 |
+| `06_slam_malus.png` | Nom, conséquence et durée du malus |
+| `07_slam_bonus.png` | PURGE, FREIN et CLEAN exploitables |
+| `08_short_390x700.png` | Dock entier, aucun chevauchement |
+| `09_slam_win.png` | RUN 30/30, score et rejouer |
+| `10_v3_regression.png` | Ancien mode toujours fonctionnel |
+
+Ajouter une vidéo courte de 8 à 12 secondes permettrait enfin de juger le rythme, la rotation, les impacts et les cascades.
+
+---
+
+# Verdict du directeur artistique
+
+> **SURGE a trouvé ses personnages. Il doit maintenant trouver une interface à leur hauteur.**
+
+Les sprites sont suffisamment forts pour porter une vraie identité de marque. Le cadre métallique fonctionne. La palette fonctionne. Le logo fonctionne.
+
+Il ne faut surtout pas repartir dans une refonte graphique complète.
+
+En revanche, je refuse de valider un nouveau cycle qui présenterait encore le gameplay V3 sous une nouvelle promesse SLAM, ou un bouton APPEL à la place du dock attendu.
+
+| Indicateur | Cycle #39 | Objectif prochain cycle |
+|---|---:|---:|
+| Qualité visuelle | **7,0/10** | 8,5+/10 |
+| Compréhension bonus/malus | **3,0/10** | 8+/10 |
+| Personnalité des pièces | **8,8/10** | Maintenir |
+| Performance estimée | **31 FPS** | 60 FPS visés |
+| Publication | 🔴 NO-GO | Gate QA + humain |
+
+**Priorité absolue du Cycle #40 : capturer le bon jeu, rendre NEXT irrésistible à manipuler et faire comprendre chaque pouvoir sans ouvrir un tutoriel.**

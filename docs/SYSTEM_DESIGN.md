@@ -1,37 +1,36 @@
 # SURGE — System Design & Économie (Modèle : gpt-6.3-astra)
 
-# SURGE V3 — Lot 1 · Fair Puzzle & APPEL · RUN 30
-Périmètre exclusif : tester le puzzle sans pouvoirs. Aucun lot 2 ou 3 avant playtest.
-Configuration : JSON de référence reconstitué depuis les extraits ; conserver les fichiers et le bloc injecté existants, sans réinjection.
-Prototype V3 : règles métier isolées en JS ; CFG reste la source commune de configuration et de présentation.
-PURGE, FREIN, CLEAN, jauges, stocks, gestes, Panic, auto-bonus, énergie et SURGE : inactifs, code conservé.
-Rush, Tassement, Gel, double poussée, événements sectoriels et respirations historiques : inactifs.
-Grille 6×8, huit directions, gravité quadratique, poussée par le bas, reprise pub −3 lignes.
-RUN 30 : 4 rangées initiales + 30 rangées introduites = 24 + 180 = 204 pièces proposées.
-Terrain initial et séquence déterministes à graine identique ; aucun tirage métier dépendant des animations.
-NEXT : six pièces exactes, obstacles compris, alignées sur les colonnes ; insertion sans nouveau tirage.
-Progression selon n = nombre de rangées introduites, jamais selon le score.
-n 0–5 : 5 400 ms, 3 couleurs, aucune menace.
-n 6–13 : 4 800 ms, 4 couleurs, un verrou toutes les trois rangées.
-n 14–23 : 4 200 ms, 4 couleurs, cycle verrou / neutre / surcharge / neutre.
-n 24–29 : 3 600 ms, 4 couleurs, deux rangées menacées sur trois.
-n 30 : NEXT = FINISH ; aucune 31e rangée ; victoire à la prochaine échéance résolue.
-Chaîne : ≥3 pièces libres identiques ; boucle vide = chaîne normale, sans explosion ni prime.
-Vortex : boucle fermée avec proie valide strictement intérieure ; contour et captures disjoints.
-Effacement du contour et des captures libres uniquement ; aucun nettoyage extérieur automatique.
-Verrou intact → fissuré → libéré ; encerclé : −2 crans, plafonné aux crans restants, sans double impact.
-Score : 10/tracé + 20/capture libre + 30/Vortex + 10/cran détruit + 30/surcharge capturée.
-PURGE direct : 0 ; aucun bonus de survie, conversion finale ou multiplicateur historique.
-Références calculées : carré vide 4 = 40 ; contour 8 + capture 1 = 130 ; même Vortex appelé = 260.
-APPEL : TAP, insertion immédiate de NEXT, +1 rangée, une utilisation maximum par intervalle automatique.
-Pièces appelées marquées en or par identité persistante après gravité ; aucune modification du chrono courant.
-×2 sur tout le coup uniquement si vrai Vortex avec au moins une pièce appelée sur le contour.
-Chaîne ou Vortex non éligible : ×1, pari conservé ; réussite : consommation unique ; poussée automatique : expiration.
-APPEL interdit pendant tracé, résolution, animation, FINISH, plateau saturé ou dernières 1 200 ms hors suspension.
-Horloge unique : grâce tactile ≤450 ms ; relâchement ou validation forcée du tracé légal, sinon annulation.
-Résolution logique puis gravité puis poussée de 150 ms ; grâce consommée déduite du prochain intervalle.
-Débordement automatique = défaite ; absence de coup seule ≠ défaite ; aucune régénération gratuite.
-30e automatique : fenêtre finale de 3 600 ms ; 30e appelée : temps courant restant uniquement.
-HUD Street-Pop : score, RUN n/30, chrono, NEXT, APPEL et consigne « ENCERCLER AVEC L’OR = ×2 ».
-QA non exécutée : vérifier les deux formats, traces métier et console ; aucune validation revendiquée.
-Gate humain sans son : compréhension en 3 s, premier Vortex, score rejoué, relance volontaire ; arrêt si intérêt insuffisant.
+SURGE — Cycle 39 : prototype SLAM seul, comparaison directe avec V3.
+Configuration injectée existante prioritaire et intangible ; JSON ci-dessus reconstitué depuis les extraits incomplets, ne pas remplacer l’injection en production.
+SLAM par défaut ; V3 intacte via ?mode=v3 et sélecteur visible à l’accueil.
+Objectif : survivre à 30 injections et maximiser les cascades par placement horizontal.
+Grille 6×8 ; 4 rangées initiales + 30 injections = 204 pièces proposées.
+Graine déterministe ; terrain et séquence identiques à chaque relance de la même grille.
+Conserver la progression chromatique existante : 3 couleurs au départ, 4 dès n=6.
+SLAM : pièces de couleur simples uniquement ; aucun verrou, surcharge, Gel ou obstacle.
+Aucun tracé, Vortex, APPEL, pari doré, Panic ou énergie SURGE.
+PURGE, FREIN, CLEAN : jauges, stocks, gestes et dock bonus inactifs ; configuration historique conservée.
+Auto-bonus DOUBLE, VOLT, SHOCK : apparition et activation nulles.
+Malus sectoriels, Rush, Tassement et double poussée : inactifs.
+Respiration unique : horloge suspendue pendant toute résolution, sans accélération sectorielle.
+NEXT : six pièces exactes alignées sous les colonnes, sans nouveau tirage à l’injection.
+Glissement horizontal : rotation circulaire par crans d’une cellule, six orientations possibles.
+Prévisualisation : surbrillance exclusive des pièces éliminables au premier impact.
+Relâchement sur NEXT : injection immédiate de l’orientation affichée, même sans décalage.
+Inactivité de 3 500 ms : injection automatique ; un cran effectif réinitialise l’inactivité, pas un maintien immobile.
+Une injection maximum par rangée ; verrouillage des entrées jusqu’à stabilisation.
+Poussée verticale d’une case ; conserver temporairement toutes les pièces dépassant le plafond.
+Vague 1 : composantes orthogonales de ≥3 pièces identiques contenant au moins une pièce injectée.
+Effacement simultané de toutes les composantes admissibles, sans double comptage.
+Gravité verticale compacte ; mémoriser uniquement les identités ayant réellement descendu.
+Vagues suivantes : même règle, avec au moins une pièce tombée pendant la gravité précédente.
+Aucune destruction spontanée d’un groupe ancien immobile ; aucune diagonale.
+Score par vague = 10 × pièces détruites × min(numéro de vague, 4) ; remise à ×1 à chaque injection.
+Zéro destruction = zéro point ; aucune prime de survie ou de fin.
+Animation ≈180 ms par vague ; multiplicateur et gain lisibles, impacts Street-Pop sans glow permanent.
+Après stabilisation : débordement persistant = défaite ; sinon n=30 = victoire immédiate, jamais de 31e rangée.
+HUD : SCORE, RUN n/30, chrono, NEXT ; consigne « ↔ GLISSE • LÂCHE POUR POUSSER ».
+Référence calculée VBVRVR / BRBVBR / RBRVBR : décalage 0 = 3 rouges = 30 points.
+Décalage +1 droite : 3 rouges puis 4 bleus = 30 + 80 = 110 points ; +4 droite = 0 point.
+QA runtime non exécutée : références, automatisme, débordement, fin, déterminisme, V3, dock, console et réseau aux deux formats.
+Gate humain non exécuté : compréhension autonome sans son en ≤3 s et envie de rejouer la même grille.
