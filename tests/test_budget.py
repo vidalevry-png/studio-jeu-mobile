@@ -179,3 +179,68 @@ class Budget(unittest.TestCase):
         with self.assertRaises(Blocked):
             self.simulate([C, Q], calls, {})
         self.assertEqual(calls, [])
+
+
+class StudioCycle(unittest.TestCase):
+    writer = Budget.writer
+
+    def setUp(self):
+        from studio_cycle import Fixture
+        Budget.setUp(self)
+        self.items = {
+            "design": Fixture(C, "Afficher le stock", (100000,)),
+            "patch": Fixture(replace(Q, attempts=2),
+                             "--- a/index.html\n+++ b/index.html\n@@ -1 +1 @@\n-FREIN\n+FREIN x1\n",
+                             (50000, 200000)),
+            "review": Fixture(C, "approve", (80000,)),
+        }
+
+    def run_cycle(self, qa=lambda patch: True):
+        from studio_cycle import rehearse
+        return rehearse(self.store, "offline.1", "Stock lisible", self.items, qa, today)
+
+    def test_role_order_retry_and_restart(self):
+        def apply_and_check(patch):
+            target = self.root / "index.html"
+            target.write_text("FREIN\n")
+            subprocess.run(["git", "apply", "-"], cwd=self.root, input=patch,
+                           check=True, text=True)
+            return target.read_text() == "FREIN x1\n"
+        result = self.run_cycle(apply_and_check)
+        self.assertEqual([x[:2] for x in result["trace"]],
+                         [("design", "claude"), ("patch", "openai"),
+                          ("qa", True), ("review", "claude")])
+        self.assertEqual(result["status"], "director_review")
+        self.assertEqual(result["reserved"], {"claude": 2000000, "openai": 2000000})
+        spent = totals(self.writer("restart").read()[1]["entries"], DAY)
+        self.assertEqual(spent, {"claude": 180000, "openai": 250000})
+
+    def test_no_substitution(self):
+        self.items["design"] = self.items["patch"]
+        with self.assertRaises(Blocked):
+            self.run_cycle()
+        self.assertEqual(self.store.read()[1]["entries"], {})
+
+    def test_failed_qa_overrides_approval(self):
+        self.assertEqual(self.run_cycle(lambda patch: False)["status"], "revise")
+
+    def test_independent_veto(self):
+        self.items["review"] = replace(self.items["review"], result="reject")
+        self.assertEqual(self.run_cycle()["status"], "revise")
+
+    def test_review_reserved_up_front(self):
+        reserve(self.store, "manual", [C]*4, today)
+        with self.assertRaises(Blocked):
+            self.run_cycle(lambda _: self.fail("unexpected QA"))
+        self.assertNotIn("offline.1:openai", self.store.read()[1]["entries"])
+
+    def test_missing_receipt_keeps_holds(self):
+        self.items["review"] = replace(self.items["review"], costs=(None,))
+        with self.assertRaises(Blocked):
+            self.run_cycle()
+        self.assertTrue(all(r["actual"] is None for r in self.store.read()[1]["entries"].values()))
+
+    def test_full_rewrite_stops_before_qa(self):
+        self.items["patch"] = replace(self.items["patch"], result="<html></html>")
+        with self.assertRaises(Blocked):
+            self.run_cycle(lambda _: self.fail("unexpected QA"))
