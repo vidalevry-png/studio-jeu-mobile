@@ -2,14 +2,15 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SURGE — V2.4</title>
+<title>SURGE 29 • Arcade Tactile</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    background: #0E0E12;
+    overscroll-behavior: none;
+    background: #0B1020;
     width: 100%; height: 100%;
     overflow: hidden;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -17,14 +18,49 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  #game-container {
-    width: 100vw; height: 100vh;
-    display: flex; justify-content: center; align-items: center;
+  body {
+    height:100vh; height:100dvh;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
+  #game-container {
+    width:100%; height:100%;
+    display: block; /* Phaser autoCenter owns both axes. */
+  }
+  #guide {background:#121219;color:#f5f5f0;border:2px solid #f5f5f0;border-radius:12px;width:min(94vw,390px);max-height:92dvh;margin:auto;padding:18px;touch-action:pan-y;overflow:auto;line-height:1.35;font-size:15px}
+  #guide::backdrop{background:#07070ce8}
+  #guide h2{font-size:21px}
+  #guide h3{font-size:16px;margin:12px 0 2px}
+  #guide p{color:#d5d7e3;margin:4px 0}
+  #guide b{color:#fff}
+  #guide button{width:100%;padding:12px;font-weight:900;background:#c8ff00;color:#111;border-radius:6px;border:2px solid white;margin-top:12px;font-size:16px}
   canvas { display: block; touch-action: none; }
-</style>
+#guide{box-sizing:border-box;padding:16px;background:#14141f}
+  #guide h2{margin:0 0 12px;font-size:15px;letter-spacing:1px}
+  #guide nav{display:flex;gap:6px}
+  #guide nav button{margin:0;padding:10px 0;background:#252534;color:var(--ink);border:1px solid var(--ink);font-size:14px}
+  #guide nav button[aria-pressed=true]{background:var(--ink);color:#101019}
+  #guide section{border-top:1px solid #47475b;margin-top:12px}
+  #guide section b{display:block;color:var(--ink);font-size:12px;letter-spacing:1px;margin-top:10px}
+  #guide section p{color:#f5f5ff;overflow-wrap:anywhere;line-height:1.28}
+  #guide output{display:block;padding:10px 0;color:var(--ink);font-weight:bold;font-size:14px}
+  #guide progress{width:100%;height:8px;display:block;accent-color:var(--ink)}
+  #guide details{font-size:13px;margin-top:12px;color:#c7c7db}
+  #guide summary{padding:7px 0;cursor:pointer}
+  </style>
 </head>
 <body>
+<dialog id="guide" aria-labelledby="guide-title">
+<h2 id="guide-title">BONUS  /  PAUSE</h2><nav><button style="--ink:#ff79ba" data-tab="purge">PURGE</button><button style="--ink:#50edff" data-tab="frein">FREIN</button><button style="--ink:#c8ff00" data-tab="clean">CLEAN</button></nav><section hidden style="--ink:#ff79ba" data-bonus="purge"><output></output><progress></progress><b>EFFET</b><p>Efface la couleur dominante. Stock, charge et verrou affichés.</p><b>POUR EN GAGNER</b><p>Charge : 3 combos (coups à &lt; 3 s). À ×3 ou chaque 5e coup, glisser dans le sens de la flèche rose.</p><b>GESTE BONUS</b><p>Geste SURGE facultatif : dès qu’une place se libère, +1 utilisation en stock, sans activer le bonus ; 10 s entre événements.</p><b>ASTUCE SCORE</b><p>Astuce : enchaîner vite les coups pour les combos, puis suivre la flèche rose.</p></section><section hidden style="--ink:#50edff" data-bonus="frein"><output></output><progress></progress><b>EFFET</b><p>Ralentit la montée 5 s. Stock, charge et verrou affichés.</p><b>POUR EN GAGNER</b><p>Charge : 2 Vortex ou apparition d’étoile Panic.</p><b>GESTE BONUS</b><p>Geste SURGE facultatif : dès qu’une place se libère, +1 utilisation en stock, sans activer le bonus ; 10 s entre événements.</p><b>ASTUCE SCORE</b><p>Cible bleue : au 1er Vortex puis tous les 2 Vortex, 3 touches en 3 s exactement ; la 4e annule.</p></section><section hidden style="--ink:#c8ff00" data-bonus="clean"><output></output><progress></progress><b>EFFET</b><p>Secteur 2 : vide tout sauf les cadenas, même fissurés.</p><b>POUR EN GAGNER</b><p>Stock, charge et verrou affichés. Charge : 4 impacts : chaîne près du cadenas ou Vortex autour.</p><b>GESTE BONUS</b><p>Geste SURGE facultatif : dès qu’une place se libère, +1 utilisation en stock, sans activer le bonus ; 10 s entre événements.</p><b>ASTUCE SCORE</b><p>Au 1er impact de jauge, maintenir la bande citron et relâcher dans le vert.</p></section><button onclick="this.parentNode.close()">REPRENDRE</button><details><summary>Règles complètes et jetons spéciaux</summary><p>Les gestes sont facultatifs et espacés de 10 s minimum. Chaque jauge remplie ajoute <b>1 utilisation</b> au stock. Touche le bouton coloré pour en dépenser une.</p>
+<h3 style="color:#ff65af">PURGE <span id="stock-purge"></span></h3>
+<p>Enchaîne deux coups à moins de 3 s d’intervalle pour gagner un cran. <b>3 crans</b> donnent une Purge. Elle efface la couleur dominante. À ×3 de combo ou tous les 5 coups, glisse dans le sens indiqué sur la bande rose pour en gagner une de plus.</p>
+<h3 style="color:#48eeff">FREIN <span id="stock-frein"></span></h3>
+<p>Ferme <b>2 Vortex</b> ou fais apparaître une étoile Panic. La cible bleue apparaît après le premier Vortex puis tous les deux Vortex. Tape 3 fois en 3 s, puis rejoue sur la grille. Une quatrième touche annule le gain. Le Frein ralentit la montée pendant <b>5 s</b>.</p>
+<h3 style="color:#c8ff00">CLEAN <span id="stock-clean"></span></h3>
+<p>Dès le secteur 2, fais une chaîne près d’un cadenas ou entoure-le avec un Vortex. <b>4 impacts</b> suffisent. CLEAN vide la grille <b>sauf les cadenas</b>, même fissurés. Au premier impact de chaque jauge, maintiens la bande citron puis relâche dans le vert.</p>
+<h3>SURGE</h3><p>Chaque Vortex charge 22 % de la jauge. À 100 %, touche ACTIVER pour stopper la montée pendant 3,5 s. Elle accélère brièvement ensuite.</p><h3>JETONS SPÉCIAUX</h3>
+<p>Relie un jeton spécial à ta chaîne pour activer son effet immédiatement. Il ne va pas dans le stock.</p>
+</details>
+</dialog>
 <div id="game-container"></div>
 <script id="surge-config">
 window.SURGE_CONFIG = {
@@ -405,6 +441,10 @@ const QA_PARAM = window.location.search;
 const IS_QA1    = QA_PARAM.includes('qa=1');
 const IS_QA_MAL = QA_PARAM.includes('qa=malus');
 const IS_QA     = IS_QA1 || IS_QA_MAL;
+const saveData = {
+  getItem(key){try{return window.localStorage.getItem('trial04_'+key)}catch{return null}},
+  setItem(key,v){try{window.localStorage.setItem('trial04_'+key,v)}catch{}}
+};
 let _qaSceneStarted = false;
 
 // ── PALETTE depuis CFG ────────────────────────────────────────
@@ -431,13 +471,14 @@ const PAL = {
   DANGER:       0xFF1744,
   OVERCHARGE:   0xFF6600,
   // nodes
-  N0: hexToInt(P.nodes[0]),
-  N1: hexToInt(P.nodes[1]),
-  N2: hexToInt(P.nodes[2]),
-  N3: hexToInt(P.nodes[3]),
+  N0: 0xFF4F6D,
+  N1: 0x3B82FF,
+  N2: 0xB8FF2E,
+  N3: 0xA855F7,
 };
 
 // Node shapes anti-daltoniens
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
 const NODE_SHAPES = ['triangle','square','diamond','circle'];
 const NODE_COLORS = [PAL.N0, PAL.N1, PAL.N2, PAL.N3];
 
@@ -491,7 +532,7 @@ function findInteriorNodes(grid,loopNodes) {
   }
   return interior;
 }
-function vibrate(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e){} }
+function vibrate(pattern) { try { if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(pattern); } catch(e){} }
 
 // ── AUDIO ────────────────────────────────────────────────────
 const SFX = {
@@ -552,109 +593,229 @@ const SFX = {
 // ============================================================================
 // BOOT SCENE
 // ============================================================================
-class BootScene extends Phaser.Scene {
-  constructor() { super({ key:'BootScene' }); }
-
-  create() {
-    window.__SURGE_SCENE__ = 'BootScene';
-    if (IS_QA && !_qaSceneStarted) {
-      _qaSceneStarted = true;
-      this.scene.start('GameScene');
-      return;
+const lime=0xC8FF00, paper=0xF5F5F0, dark=0x0E0E12;
+const tone={frein:0x4EEAFF,purge:0xFF559F,clean:lime};
+const colors4={frein:'#4EEAFF',purge:'#FF559F',clean:'#C8FF00'};
+const title4={frein:'FREIN',purge:'PURGE',clean:'CLEAN'};
+const gestures=['frein','purge','clean'];
+function txt4(s,x,y,t,n,c='#F5F5F0',depth=4){
+  return s.add.text(x,y,t,{fontFamily:'Arial, sans-serif',fontSize:n+'px',fontStyle:'bold',align:'center',color:c,lineSpacing:4}).setOrigin(.5).setDepth(depth);
+}
+function choice(s,y,text,col,cb){
+ const g=s.add.graphics().setDepth(3);
+ g.fillStyle(col===lime?0xFF4098:0x55546B,1).fillRoundedRect(30,y-24,338,59,9);
+ g.fillStyle(col).fillRoundedRect(26,y-29,338,59,9);
+ g.lineStyle(2,paper).strokeRoundedRect(26,y-29,338,59,9);
+ txt4(s,195,y,text,19,col===lime?'#101015':'#F5F5F0');
+ s.add.rectangle(195,y,338,59,0,0).setDepth(6).setInteractive({useHandCursor:true}).on('pointerup',cb);
+}
+function backdrop(s){
+ const g=s.add.graphics();
+ g.fillStyle(dark).fillRect(0,0,390,844);
+ for(let y=16;y<840;y+=18)for(let x=15;x<390;x+=18)g.fillStyle(0x444450,.5).fillCircle(x,y,1);
+ for(let k=0;k<6;k++){
+   g.fillStyle(lime).fillTriangle(16+k*11,18,23+k*11,18,16+k*11,30);
+ }
+ txt4(s,312,24,'29  /  ARCADE',13,'#C8FF00');
+}
+function bake(key,w,h,scale,paint){
+      if(this.textures.exists(key))return;
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);
+      const ctx=canvas.getContext('2d');
+      ctx.scale(canvas.width/w,canvas.height/h);
+      paint(ctx);
+      this.textures.addCanvas(key,canvas);
+    };
+const rect=(ctx,x,y,w,h,r,color)=>{
+      ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=color;ctx.fill();
+    };
+function bakeCaps(){
+    NODE_COLORS.forEach((value,i)=>bake.call(this,'cap'+i,60,60,2,ctx=>{
+      const color='#'+value.toString(16).padStart(6,'0');
+      rect(ctx,4,8,52,49,13,'#070d1d');
+      rect(ctx,4,7,52,48,13,color);
+      rect(ctx,4,7,52,48,13,'#0a0c3280');
+      rect(ctx,4,3,52,48,13,color);
+      const light=ctx.createLinearGradient(0,3,0,51);
+      light.addColorStop(0,'#ffffff60');light.addColorStop(.38,'#ffffff00');
+      light.addColorStop(.85,'#17063616');light.addColorStop(1,'#ffffff28');
+      rect(ctx,4,3,52,48,13,light);
+      ctx.beginPath();ctx.moveTo(8,15);ctx.quadraticCurveTo(9,6,18,6);
+      ctx.lineTo(42,6);ctx.quadraticCurveTo(50,6,52,14);
+      ctx.strokeStyle='#ffffff91';ctx.lineWidth=1.6;ctx.stroke();
+      ctx.translate(30,27);ctx.lineJoin='round';ctx.lineWidth=4;
+      for(const lift of [1.5,0]){
+        ctx.save();ctx.translate(0,lift);ctx.beginPath();
+        if(i===0){ctx.moveTo(0,-11);ctx.lineTo(11,9);ctx.lineTo(-11,9);ctx.closePath();}
+        if(i===1)ctx.roundRect(-9,-9,18,18,2);
+        if(i===2){ctx.moveTo(0,-12);ctx.lineTo(12,0);ctx.lineTo(0,12);ctx.lineTo(-12,0);ctx.closePath();}
+        if(i===3)ctx.arc(0,0,10,0,Math.PI*2);
+        ctx.strokeStyle=lift?'#ffffff66':'#111634';ctx.stroke();ctx.restore();
+      }
+    }));
+}
+class BootScene extends Phaser.Scene{
+ constructor(){super({key:'BootScene'});}
+ create(){
+  window.__SURGE_SCENE__='BootScene';
+  if(IS_QA&&!_qaSceneStarted){_qaSceneStarted=true;this.scene.start('GameScene');return;}
+  backdrop(this);
+  bakeCaps.call(this);
+  const title=(x,y,c)=>txt4(this,x,y,'SURGE',88,c).setFontStyle('bold italic').setScale(.99,1.08);
+  title(201,131,'#FF408D');title(195,125,'#C8FF00');
+  txt4(this,195,198,'3 VORTEX   /   UNE SEULE PARTIE',15);
+  const g=this.add.graphics().setDepth(1);
+  const points=[[195,249],[277,331],[195,413],[113,331]];
+  for(let i=0;i<4;i++){
+    const [x,y]=points[i], [u,v]=points[(i+1)%4];
+    g.lineStyle(8,0xF5F5F0).lineBetween(x,y,u,v);
+  }
+  for(const [x,y] of points){
+    this.add.image(x,y,'cap0').setScale(.5).setDepth(2);
+  }
+  const rotor=this.add.graphics().setDepth(3).setPosition(195,331);
+  for(let i=0;i<3;i++){
+    const a=2*Math.PI*i/3;
+    rotor.lineStyle(6,[lime,0x4EEAFF,0xFF559F][i]).beginPath();
+    for(let j=0;j<=32;j++){
+      const b=a+j*.067, r=8+j*.9;
+      rotor[j?'lineTo':'moveTo'](Math.cos(b)*r,Math.sin(b)*r);
     }
-
-    const W=this.scale.width, H=this.scale.height;
-    this.add.rectangle(0,0,W,H,PAL.BG,1).setOrigin(0);
-
-    const tbW=Math.floor(W*0.78), tbH=Math.floor(H*0.17);
-    const tbX=(W-tbW)/2, tbY=H*0.28;
-    const btnW=Math.floor(W*0.68), btnH=76;
-    const btnX=(W-btnW)/2, btnY=H*0.68;
-
-    // Panel SURGE
-    const panGfx=this.add.graphics().setDepth(1);
-    panGfx.fillStyle(PAL.SHADOW_UI,1); panGfx.fillRoundedRect(tbX+5,tbY+5,tbW,tbH,8);
-    panGfx.fillStyle(PAL.SHADOW_ACC,1); panGfx.fillRoundedRect(tbX,tbY,tbW,tbH,8);
-    panGfx.lineStyle(3,PAL.CREAM,1); panGfx.strokeRoundedRect(tbX,tbY,tbW,tbH,8);
-
-    this.add.text(W/2,tbY+tbH/2,CFG.hud.title,{
-      fontFamily:'"Segoe UI",system-ui,sans-serif', fontStyle:'bold',
-      fontSize:Math.floor(W*0.17)+'px', color: P.ctaText
-    }).setOrigin(0.5).setDepth(2);
-
-    this.add.text(W/2,tbY+tbH+22,'BOUCLE · VORTEX · ⚡ · OVERDRIVE',{
-      fontFamily:'"Segoe UI",system-ui,sans-serif',
-      fontSize:Math.floor(W*0.030)+'px', color:'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'),
-      stroke:P.bg, strokeThickness:3
-    }).setOrigin(0.5).setDepth(2);
-
-    if (IS_QA) {
-      this.add.text(W/2,tbY+tbH+54,'🔧 MODE QA',{
-        fontFamily:'"Segoe UI",system-ui,sans-serif', fontStyle:'bold',
-        fontSize:Math.floor(W*0.028)+'px', color:'#FF1744',
-        backgroundColor:P.bg, padding:{x:8,y:4}
-      }).setOrigin(0.5).setDepth(2);
-    }
-
-    // Bouton JOUER
-    const btnGfx=this.add.graphics().setDepth(2);
-    btnGfx.fillStyle(PAL.SHADOW_UI,1); btnGfx.fillRoundedRect(btnX+5,btnY+5,btnW,btnH,10);
-    btnGfx.fillStyle(PAL.CTA_BG,1); btnGfx.fillRoundedRect(btnX,btnY,btnW,btnH,10);
-    btnGfx.lineStyle(3,PAL.CREAM,1); btnGfx.strokeRoundedRect(btnX,btnY,btnW,btnH,10);
-
-    const btnHit=this.add.rectangle(btnX,btnY,btnW,btnH,0,0).setOrigin(0).setInteractive({useHandCursor:true}).setDepth(3);
-    this.add.text(btnX+btnW/2,btnY+btnH/2,'▶  '+CFG.hud.playLabel,{
-      fontFamily:'"Segoe UI",system-ui,sans-serif', fontStyle:'bold',
-      fontSize:Math.floor(W*0.072)+'px', color:P.ctaText
-    }).setOrigin(0.5).setDepth(4);
-
-    this.tweens.add({targets:btnGfx,scaleX:1.03,scaleY:1.03,duration:520,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
-    btnHit.on('pointerdown',()=>{ SFX.init(); this.tweens.killAll(); this.scene.start('GameScene'); });
-
-    // Jetons flottants
-    this._floatTokens=[];
-    const tokenDefs=[
-      {x:W*0.10,y:H*0.78,size:36,col:NODE_COLORS[0],shape:'triangle',speed:0.9},
-      {x:W*0.88,y:H*0.60,size:30,col:NODE_COLORS[1],shape:'square',speed:1.1},
-      {x:W*0.14,y:H*0.17,size:26,col:NODE_COLORS[2],shape:'diamond',speed:0.7},
-      {x:W*0.84,y:H*0.86,size:32,col:NODE_COLORS[3],shape:'circle',speed:1.3},
-      {x:W*0.92,y:H*0.22,size:22,col:PAL.SHADOW_ACC,shape:'triangle',speed:0.8},
-    ];
-    for (const td of tokenDefs)
-      this._floatTokens.push({...td,baseY:td.y,t:Math.random()*Math.PI*2});
-    this.tokenGfx=this.add.graphics().setDepth(0);
-    this._t=0;
+    rotor.strokePath();
   }
-
-  update(time,delta) {
-    if (!this.tokenGfx||!this._floatTokens) return;
-    this._t+=delta/1000;
-    const g=this.tokenGfx; g.clear();
-    for (const tk of this._floatTokens) {
-      const dy=Math.sin(this._t*tk.speed+tk.t)*10;
-      const cx=tk.x, cy=tk.baseY+dy, sz=tk.size;
-      g.fillStyle(PAL.SHADOW,0.80); this._drawShape(g,tk.shape,cx+4,cy+4,sz*0.5);
-      g.fillStyle(tk.col,0.90); this._drawShape(g,tk.shape,cx,cy,sz*0.5);
-      g.lineStyle(3,PAL.CREAM,0.85); this._strokeShape(g,tk.shape,cx,cy,sz*0.5);
-    }
+  this.tweens.add({targets:rotor,angle:360,duration:4500,repeat:-1});
+  const bead=this.add.circle(195,249,8,lime).setStrokeStyle(3,dark).setDepth(6);
+  this.tweens.chain({targets:bead,loop:-1,tweens:[...points.slice(1),points[0]].map(([x,y])=>({x,y,duration:410,ease:'Sine.easeInOut'}))});
+  txt4(this,195,488,'Relie 3 jetons de même couleur.\nÀ partir de 4, reviens au premier.',17);
+  txt4(this,195,548,'RECORD    '+(saveData.getItem('surge_best')||0)+'  PTS',14,'#B3BACF');
+  choice(this,609,'JOUER   →',lime,()=>{SFX.init();this.scene.start('GameScene')});
+  choice(this,690,'ATELIER DES GESTES',0x22232F,()=>this.scene.start('Lab'));
+  txt4(this,195,773,'TAPE     /     GLISSE     /     MAINTIENS',13,'#4EEAFF');
+ }
+}
+// Shared gesture recognition in the game and the practice room.
+class ReflexPad {
+ constructor(scene,y,key,dir,end,training=false){
+  this.s=scene;this.y=y;this.key=key;this.dir=dir;this.end=end;
+  this.total=key==='purge'?2700:3000;
+  this.waiting=training;this.left=this.total;this.n=0;this.held=null;this.done=false;
+  this.bg=scene.add.rectangle(195,y,358,67,tone[key]).setStrokeStyle(2,paper).setDepth(33).setInteractive();
+  this.g=scene.add.graphics().setDepth(34);
+  this.head=txt4(scene,195,y-16,'',16,'#101015',35);
+  this.sub=txt4(scene,195,y+4,'',14,'#101015',35);
+  this.bg.on('pointerdown',p=>{
+    if(this.done||this.held||scene.isDragging||scene.isGameOver)return;
+    this.waiting=false;this.tried=true;
+    if(this.key==='frein'&&this.n===3){this.n++;this.finish(false,'Une touche en trop');return;}
+    this.held={id:p.id,x:p.x,y:p.y,at:this.left};
+    this.draw();
+  });
+  this.draw();
+ }
+ move(p){
+  let h=this.held;
+  if(!h||h.id!==p.id)return;
+  if(Math.abs(p.y-h.y)>38||(this.key!=='purge'&&Math.hypot(p.x-h.x,p.y-h.y)>20))h.cancel=true;
+ }
+ up(p){
+  let h=this.held;
+  if(!h||h.id!==p.id||this.done)return;
+  this.move(p);this.held=null;
+  if(h.cancel||p.event?.type?.includes('cancel')){this.draw();return;}
+  if(this.key==='frein'){
+   this.n++;
+   if(this.n>3)this.finish(false,'Une touche en trop');
+   else this.draw();
+  }else if(this.key==='purge'){
+   const dx=(p.x-h.x)*this.dir;
+   if(dx>=75)this.finish(true);
+   else if(dx<=-24)this.finish(false,'Sens inversé');
+   else this.draw();
+  }else{
+   const ms=h.at-this.left;
+   this.finish(ms>=600&&ms<=1100,ms<600?'Trop tôt':'Trop tard');
   }
-  _drawShape(g,shape,cx,cy,r) {
-    if (shape==='circle') g.fillCircle(cx,cy,r);
-    else if (shape==='square') g.fillRoundedRect(cx-r,cy-r,r*2,r*2,4);
-    else if (shape==='triangle') g.fillTriangle(cx,cy-r,cx+r*0.87,cy+r*0.5,cx-r*0.87,cy+r*0.5);
-    else if (shape==='diamond') g.fillPoints([{x:cx,y:cy-r},{x:cx+r,y:cy},{x:cx,y:cy+r},{x:cx-r,y:cy}],true);
+ }
+ tick(delta){
+  if(this.done||this.waiting)return;
+  this.left=Math.max(0,this.left-delta);
+  if(this.left<=0){this.finish(this.key==='frein'&&this.n===3,this.n?'Pas assez de touches':'Temps écoulé');return;}
+  this.draw();
+ }
+ draw(){
+  const k=this.key,g=this.g;g.clear();
+  const elapsed=this.held?this.held.at-this.left:0;
+  let a='',b='';
+  if(k==='frein'){
+   a=this.n===3?'STOP ! RETOUR À LA GRILLE':'3 TOUCHES EN 3 S  •  +1 FREIN';
+   b=this.n+' / 3    •    '+(this.n===3?'4e touche = échec':'Tape ici, 3 fois pile');
+  }else if(k==='purge'){
+   a=this.dir===1?'GLISSE À DROITE    +1 PURGE':'GLISSE À GAUCHE    +1 PURGE';
+   b=this.dir===1?'→    →    →    →    →    →    →':'←    ←    ←    ←    ←    ←    ←';
+  }else{
+   a='MAINTIENS PUIS RELÂCHE    +1 CLEAN';
+   b=!this.held?'Vise le vert':elapsed<600?'Encore un peu…':elapsed<=1100?'RELÂCHE !':'Trop tard';
+   g.fillStyle(0x191926).fillRoundedRect(36,this.y+14,318,9,3);
+   g.fillStyle(0x21D776).fillRect(36+120,this.y+14,100,9);
+   g.lineStyle(2,dark,.72);
+   for(let x=156;x<=248;x+=10)g.lineBetween(x,this.y+22,x+7,this.y+14);
+   g.fillStyle(0xffffff).fillRect(34+Math.min(315,elapsed/5),this.y+11,5,14);
   }
-  _strokeShape(g,shape,cx,cy,r) {
-    if (shape==='circle') g.strokeCircle(cx,cy,r);
-    else if (shape==='square') g.strokeRoundedRect(cx-r,cy-r,r*2,r*2,4);
-    else if (shape==='triangle') g.strokePoints([{x:cx,y:cy-r},{x:cx+r*0.87,y:cy+r*0.5},{x:cx-r*0.87,y:cy+r*0.5}],true);
-    else if (shape==='diamond') g.strokePoints([{x:cx,y:cy-r},{x:cx+r,y:cy},{x:cx,y:cy+r},{x:cx-r,y:cy}],true);
-  }
+  this.head.setText(a);this.sub.setText(b);
+  g.fillStyle(dark,.2).fillRect(23,this.y+27,344,4);
+  g.fillStyle(dark).fillRect(23,this.y+27,344*this.left/this.total,4);
+ }
+ finish(ok,reason){
+  if(this.done)return;
+  this.done=true;this.held=null;this.g.clear();
+  this.bg.disableInteractive().setFillStyle(ok?lime:0x323445);
+  this.head.setColor(ok?'#101015':'#F5F5F0').setText(ok?'RÉUSSI   •   '+title4[this.key]+' +1':reason.toUpperCase());
+  this.sub.setColor(ok?'#101015':'#CDD1E0').setText(ok?'Geste validé':'Aucun bonus perdu');
+  this.end(ok,this);
+ }
+ destroy(){for(const o of [this.g,this.bg,this.head,this.sub])o.destroy()}
+}
+class Lab extends Phaser.Scene{
+ constructor(){super({key:'Lab'});}
+ create(){
+  backdrop(this);this.index=0;this.wins=[false,false,false];this.dir=1;
+  txt4(this,195,90,'ATELIER',45,'#C8FF00');
+  txt4(this,195,135,'Sans pression   /   Aucun point en jeu',15);
+  this.buttons=gestures.map((k,i)=>{
+    const x=73+i*122;
+    const r=this.add.rectangle(x,205,112,54,0x242530).setStrokeStyle(2,tone[k]).setInteractive();
+    r.on('pointerup',()=>{if(!this.pad?.held)this.select(i)});
+    return txt4(this,x,205,title4[k],16,colors4[k]);
+  });
+  this.caption=txt4(this,195,281,'',21);
+  this.explain=txt4(this,195,354,'',16);
+  this.record=txt4(this,195,425,'',14,'#C8FF00');
+  txt4(this,195,470,'Le premier contact lance le chrono.',14,'#BFC4D7');
+  choice(this,650,'JOUER   →',lime,()=>this.scene.start('GameScene'));
+  choice(this,734,'MENU',0x242530,()=>this.scene.start('BootScene'));
+  this.input.on('pointermove',p=>this.pad?.move(p));
+  this.input.on('pointerup',p=>this.pad?.up(p));
+  this.input.on('pointerupoutside',p=>this.pad?.up(p));
+  this.select(0);
+ }
+ select(i){
+  this.index=i;this.pad?.destroy();const k=gestures[i];
+  this.buttons.forEach((b,j)=>b.setAlpha(i===j?1:.56));
+  this.caption.setText(['01   /   Trois touches','02   /   Glissé','03   /   Précision'][i]).setColor(colors4[k]);
+  this.explain.setText(['Tape trois fois et arrête-toi.\nUne quatrième touche annule le gain.\nLe Frein ralentit la montée pendant 5 s.','Suis la flèche d’un seul geste.\nLa Purge efface la couleur dominante.','Garde le doigt sur la bande.\nRelâche quand le curseur est dans le vert.\nClean efface tout sauf les cadenas.'][i]);
+  this.record.setText(this.wins.filter(Boolean).length+' / 3 GESTES MAÎTRISÉS');
+  this.pad=new ReflexPad(this,535,k,this.dir,(ok,pad)=>{
+    if(ok)this.wins[i]=true;
+    if(i===1)this.dir*=-1;
+    this.record.setText(this.wins.filter(Boolean).length+' / 3 GESTES MAÎTRISÉS');
+    pad.sub.setText(ok?'Bien joué !':'Essaie encore');
+    this.time.delayedCall(1200,()=>{if(this.pad===pad)this.select(ok?(i+1)%3:i)});
+  },true);
+ }
+ update(t,delta){this.pad?.tick(delta)}
 }
 
-// ============================================================================
-// GAME SCENE
-// ============================================================================
 class GameScene extends Phaser.Scene {
   constructor() { super({ key:'GameScene' }); }
 
@@ -666,9 +827,9 @@ class GameScene extends Phaser.Scene {
     // Layout
     const COLS=CFG.game.columns, ROWS=CFG.game.rows;
     const dockCardH = CFG.visual.dockCardHeightPx || 120;
-    this.headerH = Math.floor(this.H*0.13);
+    this.headerH = 84;
     this.dockH   = dockCardH + 16;
-    this.footerH = Math.floor(this.H*0.06) + this.dockH;
+    this.footerH = this.dockH + 144;
     const availH = this.H - this.headerH - this.footerH;
     const availW = this.W * 0.96;
     this.cellSize = Math.floor(Math.min(availW/COLS, availH/ROWS));
@@ -682,10 +843,12 @@ class GameScene extends Phaser.Scene {
     // État jeu
     this.grid = Array.from({length:ROWS},()=>Array(COLS).fill(null));
     this.score=0; this.displayScore=0;
-    this.bestScore=parseInt(localStorage.getItem('surge_best')||'0',10);
+    this.bestScore=parseInt(saveData.getItem('surge_best')||'0',10);
     this.activeColorCount=3;
     this.rowsSpawned=0;
     this.firstSnapDone=false;
+    this.queue=[];this.pad=null;this.cooldown=0;this.swipeDir=-1;
+    this.attempts=0;this.hits=0;this.gesturesWon=new Set();this.moves=0;this.dragId=null;
     this.currentSector=SECTORS[0];
 
     this.combo=0; this.comboTimer=0; this.maxComboRun=0;
@@ -722,7 +885,7 @@ class GameScene extends Phaser.Scene {
     this._freezeTiles=new Set(); // Set de nodes gelées
 
     // Couches graphiques
-    this.bgGfx         = this.add.graphics();
+
     this.rushStripeGfx = this.add.graphics().setDepth(2); // stries rush bords
     this.loopPrevGfx   = this.add.graphics().setDepth(5);
     this.nodeGfx       = this.add.graphics().setDepth(10);
@@ -738,11 +901,13 @@ class GameScene extends Phaser.Scene {
 
     this.isAnimating=false;
 
+    // Only expose test state on explicit QA URLs.
+    if (IS_QA) window.__SURGE_QA__ = this;
     // QA modes
     if (IS_QA1)   this._applyQA1();
     if (IS_QA_MAL) this._applyQAMalus();
 
-    if (!IS_QA && !localStorage.getItem('surge_v11_played')) this.startGhostTutorial();
+    if (!IS_QA && !saveData.getItem('loopLearned')) this.startGhostTutorial();
     else this.ghostActive=false;
 
     this.input.on('pointerdown',     this.onPointerDown,this);
@@ -755,6 +920,7 @@ class GameScene extends Phaser.Scene {
   _applyQA1() {
     const qa=CFG.qa.qa1;
     this.score=qa.score; this.displayScore=qa.score;
+    this.scoreText.setText(String(this.score)); this.scoreShadow.setText(String(this.score));
     this.activeColorCount=4;
     this.currentSector=SECTORS.find(s=>s.id===qa.sector)||SECTORS[1];
     // Verrou intact (0,5) crans=2
@@ -768,6 +934,7 @@ class GameScene extends Phaser.Scene {
     this.bonusStacks.frein=qa.freezeStacks||1;
     this.bonusStacks.clean=qa.cleanStacks||0;
     this.bonusStacks.purge=qa.purgeStacks||0;
+    this._drawSectorBadge();
     this._syncAllOverchargeTexts();
     this._updateDockHUD();
     this.updateHUD();
@@ -778,6 +945,7 @@ class GameScene extends Phaser.Scene {
   _applyQAMalus() {
     const qa=CFG.qa.qaMalus;
     this.score=qa.score; this.displayScore=qa.score;
+    this.scoreText.setText(String(this.score)); this.scoreShadow.setText(String(this.score));
     this.activeColorCount=4;
     this.currentSector=SECTORS.find(s=>s.id===qa.sector)||SECTORS[3];
     // Rush maintenu visuellement
@@ -814,30 +982,27 @@ class GameScene extends Phaser.Scene {
     const r=Math.floor((py-this.gridY)/this.cellSize);
     if (c<0||c>=this.COLS||r<0||r>=this.ROWS) return null;
     const center=this.cellCenter(c,r);
-    if (Phaser.Math.Distance.Between(px,py,center.x,center.y)>this.cellSize*0.46) return null;
+    if (Phaser.Math.Distance.Between(px,py,center.x,center.y)>this.cellSize*0.60) return null;
     return {col:c,row:r};
   }
 
   // ── BACKGROUND ───────────────────────────────────────────
   drawStaticBackground() {
-    const g=this.bgGfx; g.clear();
-    g.fillStyle(PAL.BG,1); g.fillRect(0,0,this.W,this.H);
-    // Plateau
-    g.fillStyle(PAL.SHADOW_ACC,1); g.fillRoundedRect(this.gridX+5,this.gridY+5,this.gridW,this.gridH,8);
-    g.fillStyle(PAL.GRID_BG,1); g.fillRoundedRect(this.gridX,this.gridY,this.gridW,this.gridH,8);
-    g.lineStyle(CFG.visual.strokePx,PAL.CREAM,1); g.strokeRoundedRect(this.gridX,this.gridY,this.gridW,this.gridH,8);
-    // Zone danger top
-    g.fillStyle(0x1E0A14,0.72); g.fillRect(this.gridX+2,this.gridY+2,this.gridW-4,this.cellSize-2);
-    // Lignes de grille
-    g.lineStyle(CFG.visual.gridLinePx,PAL.GRID_LINE,0.55);
-    for (let c=1;c<this.COLS;c++) {
-      const x=this.gridX+c*this.cellSize;
-      g.lineBetween(x,this.gridY,x,this.gridY+this.gridH);
-    }
-    for (let r=1;r<this.ROWS;r++) {
-      const y=this.gridY+r*this.cellSize;
-      g.lineBetween(this.gridX,y,this.gridX+this.gridW,y);
-    }
+    const {W,H,gridX:x,gridY:y,gridW:w,gridH:h,cellSize:d}=this;
+    const bg='plate-'+[W,H,x,y,d,DPR].join('-');
+    bake.call(this,bg,W,H,DPR,ctx=>{
+      const grad=ctx.createLinearGradient(0,0,0,H);
+      grad.addColorStop(0,'#0B1020');grad.addColorStop(1,'#121933');
+      ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+      rect(ctx,x-4,y-4,w+8,h+8,18,'#283554');
+      rect(ctx,x-3,y-3,w+6,h+6,17,'#0E1426');
+      for(let j=0;j<this.ROWS;j++)for(let i=0;i<this.COLS;i++){
+        rect(ctx,x+i*d+2,y+j*d+2,d-4,d-4,13,j?'#172039':'#281A30');
+      }
+    });
+    this.add.image(0,0,bg).setOrigin(0).setDisplaySize(W,H).setDepth(-1);
+    this.caps=[];
+    bakeCaps.call(this);
   }
 
   // ── RUSH STRIPES — bords écran striés rouge net ───────────
@@ -876,10 +1041,10 @@ class GameScene extends Phaser.Scene {
     const fsSec=Math.floor(W*0.028)+'px';
 
     // Score shadow + score (grand, blanc/crème)
-    this.scoreShadow=this.add.text(this.gridX+4,hH*0.06+4,'0',{
+    this.scoreShadow=this.add.text(this.gridX+1,hH*0.06+2,'0',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
       fontSize:fsBig, color:'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0')
-    }).setAlpha(1.0);
+    }).setAlpha(0.35);
     this.scoreText=this.add.text(this.gridX,hH*0.06,'0',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
       fontSize:fsBig, color:P.textPrimary
@@ -894,13 +1059,17 @@ class GameScene extends Phaser.Scene {
     this._drawSectorBadge();
 
     // BEST
-    this.bestText=this.add.text(this.gridX,hH*0.72,`BEST ${this.bestScore}`,{
+    this.bestText=this.add.text(this.gridX,53,`BEST ${this.bestScore}`,{
       fontFamily:'"Segoe UI",system-ui,sans-serif',
-      fontSize:fsSec, color:'#3A4060'
+      fontSize:fsSec, color:'#A6B3D0'
     });
 
+    this.goalText=this.add.text(W/2,25,'VORTEX  0/3',{
+      fontFamily:'Arial, sans-serif',fontStyle:'bold',fontSize:'16px',color:'#C8FF00'
+    }).setOrigin(0.5).setDepth(12);
+    this.goalDots=[-1,0,1].map(i=>this.add.rectangle(W/2+i*21,52,11,11,0x272737).setStrokeStyle(2,lime).setRotation(Math.PI/4).setDepth(10));
     // Combo
-    this.comboText=this.add.text(this.gridX+this.gridW,hH*0.08,'',{
+    this.comboText=this.add.text(this.gridX+this.gridW,41,'',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
       fontSize:Math.floor(W*0.050)+'px', color:'#FFD600',
       stroke:P.bg, strokeThickness:3
@@ -909,47 +1078,22 @@ class GameScene extends Phaser.Scene {
     this.comboBarFg=this.add.graphics().setAlpha(0);
     this._comboBarW=Math.floor(this.gridW*0.34);
     this._comboBarX=this.gridX+this.gridW-this._comboBarW;
-    this._comboBarY=hH*0.88;
+    this._comboBarY=73;
 
     // ── Jauge SURGE (Overdrive) ──
-    const odY=this.gridY+this.gridH+20;
-    // Shadow + fond
-    this.add.rectangle(this.gridX+4,odY+4,this.gridW,10,PAL.SHADOW_ACC,1).setOrigin(0,0.5);
-    this.odBarBg=this.add.rectangle(this.gridX,odY,this.gridW,10,PAL.GRID_LINE,1).setOrigin(0,0.5);
-    this.odBarFill=this.add.rectangle(this.gridX,odY,2,10,PAL.OVERDRIVE,1).setOrigin(0,0.5);
-    this.add.rectangle(this.gridX,odY,this.gridW,10,0,0).setOrigin(0,0.5).setStrokeStyle(2,PAL.CREAM,0.60);
-    // Graduation 50%
-    const odG=this.add.graphics().setDepth(2);
-    odG.lineStyle(1,PAL.CREAM,0.40);
-    odG.lineBetween(this.gridX+this.gridW*0.5,odY-6,this.gridX+this.gridW*0.5,odY+6);
-
-    // Label SURGE + sous-label
-    this.odLabel=this.add.text(this.gridX,odY-16,CFG.hud.overdriveLabel,{
-      fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
-      fontSize:Math.floor(W*0.024)+'px', color:'#'+PAL.OVERDRIVE.toString(16).padStart(6,'0'),
-      stroke:P.bg, strokeThickness:3
-    }).setAlpha(0.90);
-    this.odSubLabel=this.add.text(this.gridX+this.gridW,odY-16,CFG.hud.overdriveSub||'',{
-      fontFamily:'"Segoe UI",system-ui,sans-serif',
-      fontSize:Math.floor(W*0.019)+'px', color:P.textSecondary
-    }).setOrigin(1,1).setAlpha(0.75);
-
-    // Bouton SURGE
-    const btnW2=Math.floor(this.gridW*0.32), btnH2=22;
-    const btnX2=this.gridX+this.gridW-btnW2;
-    this.odBtnGfx=this.add.graphics().setDepth(2);
-    this.odBtn=this.add.rectangle(btnX2,odY-btnH2/2,btnW2,btnH2,PAL.OVERDRIVE,0.12)
-      .setOrigin(0).setInteractive({useHandCursor:true}).setDepth(3);
-    this.odBtnTxt=this.add.text(btnX2+btnW2/2,odY,'SURGE ⚡',{
-      fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
-      fontSize:Math.floor(W*0.022)+'px', color:'#'+PAL.OVERDRIVE.toString(16).padStart(6,'0'),
-      stroke:P.bg, strokeThickness:3
-    }).setOrigin(0.5).setAlpha(0.42).setDepth(4);
-    this.odBtn.on('pointerdown',()=>this.triggerOverdrive());
-
+    const odY=615;
+    this.add.graphics().fillStyle(0x182441,1).fillRoundedRect(15,odY-34,360,68,13);
+    txt4(this,87,602,'SURGE',14,'#4EEAFF');
+    this.odBarFill=this.add.rectangle(31,628,2,9,PAL.OVERDRIVE).setOrigin(0,.5).setDepth(4);
+    this.add.rectangle(31,628,189,9,0x414254).setOrigin(0,.5);
+    this.odBtn=this.add.rectangle(296,615,121,48,0x263855).setInteractive().setDepth(4);
+    this.odBtnTxt=txt4(this,296,615,'ACTIVER',15,'#4EEAFF',5);
+    this.odBtn.on('pointerdown',()=>{if(!this.pad&&!this.isDragging)this.triggerOverdrive()});
+    txt4(this,125,642,'+22 % PAR VORTEX',11,'#B3BACF');
+    this.odPct=txt4(this,183,602,'0 %',14,'#F5F5F0');
     // Barre poussée
     const pbY=this.gridY+this.gridH+6;
-    this.add.rectangle(this.gridX+3,pbY+3,this.gridW,5,PAL.SHADOW_ACC,1).setOrigin(0,0.5);
+
     this.pushBarBg=this.add.rectangle(this.gridX,pbY,this.gridW,5,PAL.GRID_LINE,1).setOrigin(0,0.5);
     this.pushBarFill=this.add.rectangle(this.gridX,pbY,0,5,0x2D7BFF,1).setOrigin(0,0.5);
     this.add.rectangle(this.gridX,pbY,this.gridW,5,0,0).setOrigin(0,0.5).setStrokeStyle(1,PAL.CREAM,0.35);
@@ -1006,13 +1150,8 @@ class GameScene extends Phaser.Scene {
     const g=this.sectorBadgeGfx; g.clear();
     const bW=100, bH=30;
     const bX=this.gridX+this.gridW-bW;
-    const bY=Math.floor(this.headerH*0.08)-4;
-    // Shadow lime
-    g.fillStyle(PAL.SHADOW_ACC,1); g.fillRoundedRect(bX+4,bY+4,bW,bH,5);
-    // Aplat lime
-    g.fillStyle(PAL.SHADOW_ACC,1); g.fillRoundedRect(bX,bY,bW,bH,5);
-    // Stroke cream
-    g.lineStyle(3,PAL.CREAM,1); g.strokeRoundedRect(bX,bY,bW,bH,5);
+    const bY=Math.floor(this.headerH*0.08)+4;
+    g.fillStyle(PAL.SHADOW_ACC,1).fillRoundedRect(bX,bY,bW,bH,12);
     this.sectorText.setPosition(bX+bW/2,bY+bH/2).setOrigin(0.5);
   }
 
@@ -1033,8 +1172,8 @@ class GameScene extends Phaser.Scene {
   // ── DOCK BONUS ACTIFS — 3 cartes hauteur dockCardHeightPx ──
   createBonusDock() {
     const dockCardH=CFG.visual.dockCardHeightPx||120;
-    const dockY=this.gridY+this.gridH+40;
-    const margin=5;
+    const dockY=this.gridY+this.gridH+97;
+    const margin=7;
     const slotW=Math.floor((this.gridW-margin*2)/3);
 
     const BA=CFG.bonuses.active;
@@ -1064,38 +1203,48 @@ class GameScene extends Phaser.Scene {
     ];
 
     this._dockSlots={};
+    const help=this.add.text(this.W/2, dockY+dockCardH+26,'?   COMMENT GAGNER DES BONUS',{
+      fontFamily:'Arial',fontStyle:'bold',fontSize:'14px',color:'#F5F5F0',padding:{x:12,y:11}
+    }).setOrigin(0.5).setDepth(16).setInteractive({useHandCursor:true});
+    help.on('pointerdown',()=>this._bonusHelp());
 
     slotDefs.forEach((def,i)=>{
       const sx=this.gridX+i*(slotW+margin);
       const sy=dockY;
       const sw=slotW, sh=dockCardH;
 
-      // Carte Neo-Brutaliste
+      // Carte de bonus
       const slotBgGfx=this.add.graphics().setDepth(13);
       this._drawDockCard(slotBgGfx,sx,sy,sw,sh,def.shadowCol);
 
       // Zone interactive
-      const hitZone=this.add.rectangle(sx,sy,sw,sh,0,0).setOrigin(0).setInteractive({useHandCursor:true}).setDepth(14);
-      hitZone.on('pointerdown',()=>this._activateBonus(def.key));
-
+      const top=this.add.rectangle(sx,sy,sw,sh-40,0,0).setOrigin(0).setInteractive().setDepth(14);
+      top.on('pointerdown',()=>this._bonusHelp(def.key));
+      const use=this.add.rectangle(sx,sy+sh-40,sw,40,0,0).setOrigin(0).setInteractive({useHandCursor:true}).setDepth(14);
+      use.on('pointerdown',()=>{
+        if(!this.bonusStacks[def.key] || this.currentSector.id<def.unlockSector) this._bonusHelp(def.key);
+        else this._activateBonus(def.key);
+      });
+      const effect={purge:'Efface la couleur\ndominante',frein:'Ralentit la montée\npendant 5 s',clean:'Efface tout sauf\nles cadenas'};
+      this.add.text(sx+sw/2,sy+37,effect[def.key],{fontFamily:'Arial',fontSize:'13px',align:'center',color:'#F5F5F0'}).setOrigin(0.5).setDepth(15);
       // Label + sub (titre carte)
-      const lbl=this.add.text(sx+sw/2,sy+14,def.label,{
+      const lbl=this.add.text(sx+sw/2,sy+3,def.label,{
         fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
-        fontSize:Math.floor(this.W*0.026)+'px', color:def.hexCol,
+        fontSize:Math.floor(this.W*0.036)+'px', color:def.hexCol,
         stroke:P.bg, strokeThickness:3
       }).setOrigin(0.5,0).setDepth(15);
 
       // ── Jauge segmentée horizontale ──
-      const gaugeX=sx+6, gaugeY=sy+sh*0.42, gaugeW=sw-12, gaugeH=10;
+      const gaugeX=sx+6, gaugeY=sy+71, gaugeW=sw-12, gaugeH=6;
       const gaugeBgGfx=this.add.graphics().setDepth(14);
       gaugeBgGfx.fillStyle(0x0A0A14,1); gaugeBgGfx.fillRoundedRect(gaugeX,gaugeY,gaugeW,gaugeH,3);
-      gaugeBgGfx.lineStyle(2,PAL.CREAM,0.50); gaugeBgGfx.strokeRoundedRect(gaugeX,gaugeY,gaugeW,gaugeH,3);
+      gaugeBgGfx.lineStyle(1,0x7986ac,0.28); gaugeBgGfx.strokeRoundedRect(gaugeX,gaugeY,gaugeW,gaugeH,3);
       const gaugeFillGfx=this.add.graphics().setDepth(15);
 
       // Mini-label charge ex: "COMBO 0/3"
       const chargeTxt=this.add.text(sx+sw/2,gaugeY-2,'',{
         fontFamily:'"Segoe UI",system-ui,sans-serif',
-        fontSize:Math.floor(this.W*0.020)+'px', color:'#7A7A86',
+        fontSize:Math.floor(this.W*0.030)+'px', color:'#D4D6E4',
         stroke:P.bg, strokeThickness:2
       }).setOrigin(0.5,1).setDepth(15);
 
@@ -1103,15 +1252,15 @@ class GameScene extends Phaser.Scene {
       const tapGfx=this.add.graphics().setDepth(15);
       const tapTxt=this.add.text(sx+sw/2,sy+sh*0.75,'',{
         fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
-        fontSize:Math.floor(this.W*0.030)+'px', color:'#7A7A86',
-        stroke:P.bg, strokeThickness:3
+        fontSize:Math.floor(this.W*0.030)+'px', color:'#D4D6E4',
+        strokeThickness:0
       }).setOrigin(0.5).setDepth(16);
 
       // SEC-02 lock label (pour CLEAN en SEC-01)
       const lockLbl=this.add.text(sx+sw/2,sy+sh*0.75,
         def.unlockSector>0 ? (CFG.hud.lockedSectorLabel||'SEC-02') : '',{
         fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
-        fontSize:Math.floor(this.W*0.022)+'px', color:'#555566',
+        fontSize:Math.floor(this.W*0.030)+'px', color:'#A8B0CC',
         stroke:P.bg, strokeThickness:2
       }).setOrigin(0.5).setDepth(16);
 
@@ -1126,15 +1275,37 @@ class GameScene extends Phaser.Scene {
   }
 
   _drawDockCard(g,x,y,w,h,shadowCol) {
-    // Shadow dure colorée
-    g.fillStyle(shadowCol,1); g.fillRoundedRect(x+CFG.visual.shadowOffset,y+CFG.visual.shadowOffset,w,h,6);
-    // Aplat sombre
-    g.fillStyle(PAL.GRID_BG,1); g.fillRoundedRect(x,y,w,h,6);
-    // Stroke cream
-    g.lineStyle(CFG.visual.strokePx,PAL.CREAM,1); g.strokeRoundedRect(x,y,w,h,6);
-    // Ligne interne sombre (simule séparateur intérieur)
-    g.lineStyle(CFG.visual.gridLinePx,PAL.GRID_LINE,0.80);
-    g.lineBetween(x+4,y+h*0.36,x+w-4,y+h*0.36);
+    g.fillStyle(0x1D2946,0.84).fillRoundedRect(x,y,w,h,13);
+    g.lineStyle(1,0x576786,0.68).strokeRoundedRect(x,y,w,h,13);
+  }
+
+  _bonusHelp(selected='purge'){
+    const d=document.getElementById('guide');
+    if(d.open||this.isGameOver||this.isDragging)return;
+    if(this.pad?.held)return;
+    for(const [key,slot] of Object.entries(this._dockSlots)){
+      document.getElementById('stock-'+key).textContent='· Stock '+this.bonusStacks[key]+' / '+slot.def.maxStacks;
+    }
+    d.querySelector('details').open=false;
+    const show=k=>{
+      for(const b of d.querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed',String(b.dataset.tab===k));
+      for(const panel of d.querySelectorAll('[data-bonus]')){
+        panel.hidden=panel.dataset.bonus!==k;
+        if(panel.hidden)continue;
+        const def=this._dockSlots[k].def,count=this.bonusStacks[k]||0;
+        const locked=this.currentSector.id<def.unlockSector,full=count>=def.maxStacks;
+        const raw=Math.min(def.maxCharge,this._getChargeRaw(k));
+        const status=locked?'Secteur 2':full?'Stock plein':({purge:'Combos',frein:'Vortex',clean:'Impacts'})[k]+' '+raw+'/'+def.maxCharge;
+        panel.querySelector('output').textContent='Stock '+count+'/'+def.maxStacks+'   •   '+status;
+        const bar=panel.querySelector('progress');bar.max=def.maxCharge;bar.value=locked?0:full?def.maxCharge:raw;
+      }
+      d.scrollTop=0;
+    };
+    for(const b of d.querySelectorAll('[data-tab]')) b.onclick=()=>show(b.dataset.tab);
+    show(selected);
+    d.onclose=()=>{this.scene.resume();};
+    this.scene.pause();
+    d.showModal();d.scrollTop=0;
   }
 
   _getChargeRaw(key) {
@@ -1158,15 +1329,15 @@ class GameScene extends Phaser.Scene {
       const isFreinOn=key==='frein'&&this.freinActive;
 
       // Charge label
-      const chargeStr=`${def.sub} ${rawCharge}/${maxCharge}`;
-      slot.chargeTxt.setText(chargeStr);
-      slot.chargeTxt.setColor(isLocked?'#333344':(prog>=1?def.hexCol:'#7A7A86'));
-
+      const unit={purge:'Combos',frein:'Vortex',clean:'Impacts'};
+      const full=count>=def.maxStacks;
+      const chargeStr=full?'Stock plein':unit[key]+' '+rawCharge+'/'+maxCharge;
+      slot.chargeTxt.setText(isLocked?'Dès le secteur 2':chargeStr).setColor('#E6E8FA');
       // Remplissage jauge
       const fg=slot.gaugeFillGfx; fg.clear();
-      if (!isLocked && prog>0) {
+      if (!isLocked && (full||prog>0)) {
         const colInt=hexToInt(def.hexCol);
-        const fillW=Math.floor(slot.gaugeW*prog);
+        const fillW=Math.floor(slot.gaugeW*(full?1:prog));
         fg.fillStyle(colInt,0.90);
         fg.fillRoundedRect(slot.gaugeX,slot.gaugeY,fillW,slot.gaugeH,3);
         fg.fillStyle(PAL.WHITE,0.18);
@@ -1179,32 +1350,17 @@ class GameScene extends Phaser.Scene {
         fg.lineBetween(sepX,slot.gaugeY,sepX,slot.gaugeY+slot.gaugeH);
       }
 
-      // TAP ×N intégré dans la carte
       const tg=slot.tapGfx; tg.clear();
-      if (isLocked) {
-        // Carte verrouillée claire
-        slot.lockLbl.setText(CFG.hud.lockedSectorLabel||'SEC-02').setAlpha(0.80);
-        slot.tapTxt.setText('').setAlpha(0);
-      } else {
-        slot.lockLbl.setText('').setAlpha(0);
-        if (count>0) {
-          // Badge TAP ×N avec fond coloré
-          const bW=slot.sw-12, bH=26;
-          const bx=slot.sx+6, by=slot.sy+slot.sh*0.63;
-          tg.fillStyle(hexToInt(def.hexCol),1);
-          tg.fillRoundedRect(bx+3,by+3,bW,bH,5);
-          tg.fillStyle(hexToInt(def.hexCol),1);
-          tg.fillRoundedRect(bx,by,bW,bH,5);
-          tg.lineStyle(2,PAL.CREAM,1); tg.strokeRoundedRect(bx,by,bW,bH,5);
-          slot.tapTxt.setText(`${CFG.hud.readyTag||'TAP'} ×${count}`);
-          slot.tapTxt.setColor(P.ctaText).setY(by+bH/2).setAlpha(1);
-        } else {
-          slot.tapTxt.setText(`${rawCharge}/${maxCharge}`).setColor('#555566').setAlpha(0.70);
-          slot.tapTxt.setY(slot.sy+slot.sh*0.75);
-        }
-      }
-
-      slot.lbl.setColor(isLocked?'#333344':(isFreinOn?'#00FFFF':def.hexCol));
+      const ready=!isLocked&&count>0&&!isFreinOn;
+      if(ready)tg.lineStyle(2,hexToInt(def.hexCol),1).strokeRoundedRect(slot.sx,slot.sy,slot.sw,slot.sh,13);
+      const by=slot.sy+slot.sh-36;
+      tg.fillStyle(ready?hexToInt(def.hexCol):0x2a3959,1);
+      tg.fillRoundedRect(slot.sx+5,by,slot.sw-10,30,9);
+      slot.lockLbl.setVisible(false);
+      slot.tapTxt.setText((ready?'UTILISER ×':'STOCK  ')+count)
+        .setFontSize('14px').setStroke('#000',0).setColor(ready?'#090910':'#F5F5F0').setY(by+15).setAlpha(1);
+      slot.lbl.setColor(def.hexCol);
+      if(isFreinOn)slot.chargeTxt.setText('Frein actif');
     }
   }
 
@@ -1251,22 +1407,17 @@ class GameScene extends Phaser.Scene {
     const slot=this._dockSlots?.[key];
     if (!slot) return;
     const dur=(CFG.visual.readyPulseMs||1200)/2;
-    // Flash texte TAP !
-    const prevTxt=slot.tapTxt.text;
-    slot.tapTxt.setText('TAP !').setColor('#FFFFFF').setAlpha(1);
-    this.time.delayedCall(dur,()=>{
-      if (slot.tapTxt) { slot.tapTxt.setText(prevTxt||''); this._updateDockHUD(); }
-    });
+    this.tweens.add({targets:slot.tapGfx,alpha:0.55,duration:dur/3,yoyo:true,repeat:1});
   }
 
   _activateBonus(key) {
-    if (this.isGameOver||this.isAnimating) return;
+    if (this.pad?.held||this.isGameOver||this.isAnimating||this.isDragging||(key==='frein'&&this.freinActive)) return;
     SFX.init();
     const slot=this._dockSlots?.[key];
     const def=slot?.def;
     const isLocked=def&&def.unlockSector>0&&(this.currentSector.id||1)<def.unlockSector;
     if (isLocked) {
-      this.spawnFloatingText(this.W/2,this.gridY+this.gridH*0.5,`🔒 ${CFG.hud.lockedSectorLabel||'SEC-02'}!`,'#555566');
+      this.spawnFloatingText(this.W/2,this.gridY+this.gridH*0.5,`🔒 ${CFG.hud.lockedSectorLabel||'SEC-02'}!`,'#A8B0CC');
       return;
     }
     if ((this.bonusStacks[key]||0)<=0) {
@@ -1299,7 +1450,7 @@ class GameScene extends Phaser.Scene {
     this.freinActive=true;
     this.freinTimer=CFG.bonuses.active.freeze.durationMs||5000;
     SFX.frein(); vibrate([20,10,30]);
-    this.showBanner(`❄ ${CFG.bonuses.active.freeze.label||'FREIN'}\nPoussée −40 % (5s)`,P.shadowUi||'#00F0FF');
+    this.showBanner(`❄ ${CFG.bonuses.active.freeze.label||'FREIN'}\nMontée ralentie 5 s`,P.shadowUi||'#00F0FF');
     this.freinTimerText.setText('❄ FREIN 5.0s').setAlpha(1);
     this._updateDockHUD();
   }
@@ -1326,10 +1477,11 @@ class GameScene extends Phaser.Scene {
 
   _tickLockHitCharge(nx,ny) {
     const thresh=CFG.bonuses.active.clean.threshold||4;
+    if(this.currentSector.id>=2 && this._locksHitForClean===0)this._offer('clean');
     this._locksHitForClean++;
     if (this._locksHitForClean>=thresh) {
       this._locksHitForClean=0;
-      this._grantBonus('clean','Verrous libérés',nx,ny);
+      this._grantBonus('clean','4 impacts',nx,ny);
     }
     this._updateDockHUD();
   }
@@ -1525,9 +1677,11 @@ class GameScene extends Phaser.Scene {
   startGhostTutorial() {
     this.ghostActive=true;
     const p1=this.cellCenter(2,4),p2=this.cellCenter(3,5),p3=this.cellCenter(2,6),p4=this.cellCenter(1,5);
+    this.ghostPath=this.add.graphics().setDepth(24);
+    this.ghostPath.lineStyle(4,0xFFFFFF,.78).strokePoints([p1,p2,p3,p4],true);
     this.ghostDot=this.add.circle(p1.x,p1.y,this.nodeR*0.60,PAL.WHITE,0.9).setDepth(26);
     this.ghostRing=this.add.circle(p1.x,p1.y,this.nodeR*1.05).setStrokeStyle(3,PAL.GOLD,0.95).setDepth(25);
-    this.ghostHint=this.add.text(this.W/2,this.gridY+this.cellSize*2.7,'DIAGONALES AUTORISÉES !\nFERME LE LOSANGE ⚡',{
+    this.ghostHint=this.add.text(this.W/2,this.gridY+this.cellSize*2.7,'RELIE LES 4 TRIANGLES ROUGES\nREVIENS AU PREMIER SANS LÂCHER',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
       fontSize:Math.floor(this.W*0.034)+'px',color:'#FFFFFF',
       align:'center',backgroundColor:'#0E0E12F0',padding:{x:10,y:6}
@@ -1546,21 +1700,52 @@ class GameScene extends Phaser.Scene {
   stopGhostTutorial() {
     if (!this.ghostActive) return;
     this.ghostActive=false;
-    localStorage.setItem('surge_v11_played','1');
+    saveData.setItem('surge_v11_played','1');
+    this.ghostPath?.destroy();
     if (this.ghostTween) this.ghostTween.stop();
     if (this.ghostDot) this.ghostDot.destroy();
     if (this.ghostRing) this.ghostRing.destroy();
     if (this.ghostHint) this.ghostHint.destroy();
   }
 
+  _offer(k){
+    if(IS_QA||this.isGameOver||this.bonusStacks[k]>=this._dockSlots[k].def.maxStacks)return;
+    if(!this.queue.includes(k)&&this.pad?.key!==k)this.queue.push(k);
+  }
+  _advancePad(delta){
+    if(this.isGameOver)return;
+    this.cooldown=Math.max(0,this.cooldown-delta);
+    if(this.pad){
+      this.pad.tick(delta);
+      if(this.pad.done && (this.afterPad-=delta)<=0){this.pad.destroy();this.pad=null;}
+      return;
+    }
+    if(this.cooldown>0||this.isAnimating||this.isDragging||this.ghostActive||!this.queue.length)return;
+    const k=this.queue.shift();
+    if(this.bonusStacks[k]>=this._dockSlots[k].def.maxStacks)return;
+    if(k==='purge')this.swipeDir*=-1;
+    this.pad=new ReflexPad(this,615,k,this.swipeDir,(ok,t)=>{
+      this.afterPad=1050;this.cooldown=10000;
+      if(t.tried)this.attempts++;
+      if(ok){
+        const full=this.bonusStacks[k]>=this._dockSlots[k].def.maxStacks;
+        this.hits++;this.gesturesWon.add(k);
+        if(!full)this._grantBonus(k,'Geste réussi',195,615);
+        else t.head.setText('RÉUSSI   •   STOCK PLEIN');
+        t.sub.setText('Stock '+title4[k]+'   ×'+this.bonusStacks[k]);
+      }
+    });
+  }
   onPointerDown(pointer) {
-    if (this.isGameOver||this.isAnimating) return;
-    SFX.init(); this.stopGhostTutorial();
+    if (this.isGameOver||this.isAnimating||this.isDragging||this.pad?.held) return;
     const cell=this.pointerToCell(pointer.x,pointer.y); if (!cell) return;
     const node=this.grid[cell.row][cell.col]; if (!node) return;
     if (node.isLocked){this._refuseLockedNode(node);return;}
     if (node.isFrozen&&CFG.malus.freezeTileBlocksSelection){this._refuseFrozenNode(node);return;}
+    SFX.init();this.stopGhostTutorial();this.dragId=pointer.id;
     this.isDragging=true;
+    this.finger={x:pointer.x,y:pointer.y};
+    node.popAt=this.time.now;
     this.chain=[node];
     this.chainColor=node.isPanic?null:(node.isBonusNode?null:node.type);
     this.isLoopClosed=false;
@@ -1582,8 +1767,23 @@ class GameScene extends Phaser.Scene {
   }
 
   onPointerMove(pointer) {
+    this.pad?.move(pointer);
+    if(pointer.id!==this.dragId||this.isLoopClosed)return;
     if (!this.isDragging||this.isGameOver||this.hitstopTimer>0||this.isAnimating) return;
-    const cell=this.pointerToCell(pointer.x,pointer.y); if (!cell) return;
+    this._traceTo(pointer);
+  }
+
+  _traceTo({x,y}){
+    const from=this.finger;
+    this.finger={x,y};
+    const dx=x-from.x,dy=y-from.y;
+    const steps=Math.max(1,Math.min(96,Math.ceil(Math.hypot(dx,dy)/(this.cellSize*.22))));
+    for(let i=1;i<=steps&&!this.isLoopClosed;i++)
+      this._sampleCell(from.x+dx*i/steps,from.y+dy*i/steps);
+  }
+
+  _sampleCell(x,y){
+    const cell=this.pointerToCell(x,y); if (!cell) return;
     const node=this.grid[cell.row][cell.col]; if (!node) return;
     const last=this.chain[this.chain.length-1];
     if (node===last) return;
@@ -1604,9 +1804,10 @@ class GameScene extends Phaser.Scene {
     if (!matches) return;
     if (this.chainColor===null&&!node.isPanic&&!node.isBonusNode) this.chainColor=node.type;
     this.chain.push(node);
+    node.popAt=this.time.now;
+    SFX.tick(this.chain.length);
     if (this.chain.length>=4&&isAdjacent8(node,this.chain[0])) SFX.loopReady();
-    else SFX.tick(this.chain.length);
-    vibrate(8);
+    vibrate(10);
   }
 
   recomputeChainColor() {
@@ -1614,11 +1815,15 @@ class GameScene extends Phaser.Scene {
     for (const n of this.chain) if (!n.isPanic&&!n.isBonusNode){this.chainColor=n.type;break;}
   }
 
-  onPointerUp() {
+  onPointerUp(pointer) {
+    if(pointer)this.pad?.up(pointer);
+    if(pointer && pointer.id!==this.dragId)return;
     if (!this.isDragging) return;
     this.isDragging=false;
+    if(pointer?.event?.type?.includes('cancel')){this.chain=[];this.isLoopClosed=false;this.chainColor=null;return;}
     if (this.isAnimating){this.chain=[];this.chainColor=null;this.isLoopClosed=false;return;}
 
+    if(pointer && !this.isLoopClosed && !this.isGameOver && this.hitstopTimer<=0)this._traceTo(pointer);
     if (this.chain.length>=3) {
       const first=this.chain[0], last=this.chain[this.chain.length-1];
       const wasClosable=this.chain.length>=4&&isAdjacent8(last,first);
@@ -1638,7 +1843,7 @@ class GameScene extends Phaser.Scene {
   }
 
   resolveChain(isLoop) {
-    this.firstSnapDone=true;
+    this.firstSnapDone=true;this.moves++;
     const chainNodes=[...this.chain];
     const toClear=new Set(chainNodes);
     let suckedCount=0;
@@ -1695,10 +1900,18 @@ class GameScene extends Phaser.Scene {
     else{this.combo=1;this.loopStreak=0;}
     this.comboTimer=3000;
     if (this.combo>this.maxComboRun) this.maxComboRun=this.combo;
-    if (isLoop){this.loopStreak++;this.loopsClosedRun++;}
+    if (isLoop){
+      this.loopStreak++;this.loopsClosedRun++;
+      if(this.loopsClosedRun%2===1)this._offer('frein');
+      if (!IS_QA) saveData.setItem('loopLearned','1');
+      this.goalDots.slice(0,this.loopsClosedRun).forEach(d=>d.setFillStyle(lime));
+      this.goalText.setText(this.loopsClosedRun>=3?'DÉFI OK  ×'+this.loopsClosedRun:'VORTEX  '+this.loopsClosedRun+'/3');
+      if(this.loopsClosedRun===3)this.showBanner('3 VORTEX  •  DÉFI RÉUSSI','#C8FF00');
+    }
     if (chainNodes.length>this.longestChain) this.longestChain=chainNodes.length;
 
     if (this.combo>=2) this._tickComboCharge();
+    if (this.combo===3||this.moves%5===0)this._offer('purge');
     if (isLoop) this._tickVortexCharge(cx,cy);
 
     const scorePerTile=CFG.bonuses.active.purge.scorePerTile||80;
@@ -1713,7 +1926,7 @@ class GameScene extends Phaser.Scene {
     if (isLoop&&toActuallyRemove.size>=6) this.bigVortexDone=true;
 
     if (isLoop) this.overdriveGauge=Math.min(CFG.overdrive.max||100,this.overdriveGauge+(CFG.overdrive.gainPerCompletedLoop||22));
-    if (this.score>this.bestScore){this.bestScore=this.score;localStorage.setItem('surge_best',String(this.bestScore));}
+    if (this.score>this.bestScore){this.bestScore=this.score;saveData.setItem('surge_best',String(this.bestScore));}
 
     // Changement de secteur
     const newSector=getSector(this.score);
@@ -1739,10 +1952,37 @@ class GameScene extends Phaser.Scene {
     if (isLoop) {
       this.isAnimating=true;
       this._clearAnimGuard();
+      let resolved=false;
+      const finishVortex=()=>{
+        if(resolved)return;
+        resolved=true;this._clearAnimGuard();this.isAnimating=false;
+        this._postChainResolve(toActuallyRemove,isLoop,cx,cy,gained,chainNodes);
+      };
       this.animGuard=this.time.delayedCall(600,()=>{
-        if (this.isAnimating){this.isAnimating=false;this._clearAnimGuard();
-          this._postChainResolve(toActuallyRemove,isLoop,cx,cy,gained,chainNodes);}
+        finishVortex();
       });
+      const swirl=this.add.graphics().setDepth(15).setBlendMode(Phaser.BlendModes.ADD);
+      this.tweens.addCounter({from:0,to:1,duration:320,onUpdate:tween=>{
+        const t=tween.getValue();
+        swirl.clear();
+        // Aspiration, flash au centre, double onde.
+        if(t<.72)for(let k=0;k<3;k++){
+          swirl.lineStyle(4,[0x57DBFF,0xC2A0FF,0xffffff][k],Math.sin(Math.PI*t/.72)).beginPath();
+          for(let j=0;j<=42;j++){
+            const a=j*.16,r=this.cellSize*1.65*Math.exp(-.4*a)*(1-t);
+            const theta=k*Math.PI*2/3+a+8*t;
+            const x=cx+r*Math.cos(theta),y=cy+r*Math.sin(theta);
+            if(j)swirl.lineTo(x,y);else swirl.moveTo(x,y);
+          }
+          swirl.strokePath();
+        }
+        const burst=Math.max(0,1-Math.abs(t-.60)*7);
+        if(burst)swirl.fillStyle(0xffffff,burst).fillCircle(cx,cy,20*burst);
+        for(const start of [.52,.68]){
+          const u=(t-start)/(1-start);
+          if(u>0)swirl.lineStyle(4-3*u,0x90eeff,1-u).strokeCircle(cx,cy,this.cellSize*1.8*Math.sqrt(u));
+        }
+      },onComplete:()=>swirl.destroy()});
       const total=toActuallyRemove.size;
       if (total===0){this.isAnimating=false;this._clearAnimGuard();
         this._postChainResolve(toActuallyRemove,isLoop,cx,cy,gained,chainNodes);return;}
@@ -1753,8 +1993,7 @@ class GameScene extends Phaser.Scene {
         this.grid[n.row][n.col]=null;
         const tc=this.add.circle(n.x,n.y,this.nodeR*0.52,col,0.9).setDepth(16);
         this.tweens.add({targets:tc,x:cx,y:cy,scaleX:0,scaleY:0,angle:360,duration:220,ease:'Cubic.easeIn',
-          onComplete:()=>{tc.destroy();done++;if(done===total){this._clearAnimGuard();this.isAnimating=false;
-            this._postChainResolve(toActuallyRemove,isLoop,cx,cy,gained,chainNodes);}}});
+          onComplete:()=>{tc.destroy();done++;if(done===total)finishVortex();}});
       });
     } else {
       toActuallyRemove.forEach(n=>{
@@ -1791,7 +2030,7 @@ class GameScene extends Phaser.Scene {
       this.cameras.main.shake(240,0.015);
       this.spawnElectricRing(cx,cy,PAL.SHADOW_ACC);
       this._triggerGridPulse();
-      this.showBanner(`⚡ VORTEX ×${toActuallyRemove.size}!\n+${gained}`,'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'));
+      this.showBanner(`${toActuallyRemove.size} JETONS ASPIRÉS\n+${gained}`,'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'));
     } else {
       SFX.snap(toActuallyRemove.size,this.combo); vibrate(15);
       this.cameras.main.shake(90,toActuallyRemove.size>=5?0.007:0.003);
@@ -1902,7 +2141,7 @@ class GameScene extends Phaser.Scene {
     this.cameras.main.shake(160,0.010);
     this.showBanner(`🎨 PURGE ×${toPurge.length}\n+${pts}`,'#'+col.toString(16).padStart(6,'0'));
     this.applyGravity();this.updateHUD();
-    if (this.score>this.bestScore){this.bestScore=this.score;localStorage.setItem('surge_best',String(this.bestScore));}
+    if (this.score>this.bestScore){this.bestScore=this.score;saveData.setItem('surge_best',String(this.bestScore));}
   }
 
   triggerCleanAll() {
@@ -1926,7 +2165,7 @@ class GameScene extends Phaser.Scene {
     this._triggerGridPulse();
     this._showSectorBanner(`✨ CLEAN\n+${pts}`,'#'+PAL.SHADOW_ACC.toString(16).padStart(6,'0'));
     this.pushElapsed=0;this.applyGravity();this.updateHUD();this.inDanger=false;
-    if (this.score>this.bestScore){this.bestScore=this.score;localStorage.setItem('surge_best',String(this.bestScore));}
+    if (this.score>this.bestScore){this.bestScore=this.score;saveData.setItem('surge_best',String(this.bestScore));}
     this._updateDockHUD();
   }
 
@@ -2034,6 +2273,8 @@ class GameScene extends Phaser.Scene {
   }
 
   triggerGameOver() {
+    if(this.isGameOver)return;
+    this.pad?.destroy();this.pad=null;
     this.isGameOver=true;this.isDragging=false;this.chain=[];
     SFX.gameOver();vibrate(200);
     this.cameras.main.shake(320,0.018);
@@ -2063,14 +2304,14 @@ class GameScene extends Phaser.Scene {
       stroke:P.bg,strokeThickness:4
     }).setOrigin(0.5).setDepth(52);
 
-    const subLbl=this.add.text(W/2,H*0.46,`RECORD : ${this.bestScore}  •  BOUCLES : ${this.loopsClosedRun}`,{
+    const subLbl=this.add.text(W/2,H*0.46,`RECORD ${this.bestScore}  •  VORTEX ${this.loopsClosedRun}/3  •  COMBO ×${this.maxComboRun}`,{
       fontFamily:'"Segoe UI",system-ui,sans-serif',
-      fontSize:Math.floor(W*0.032)+'px',color:'#8899BB'
+      fontSize:Math.floor(W*0.032)+'px',color:'#D4D6E4'
     }).setOrigin(0.5).setDepth(52);
 
     this.overlayGroup.add([bg,goGfx,title,scoreLbl,subLbl]);
 
-    if (!this.continueUsed) {
+    if (!this.continueUsed && IS_QA) {
       const adY=H*0.60;const adBW=Math.floor(W*0.76),adBH=58;const adBX=(W-adBW)/2;
       const adGfx=this.add.graphics().setDepth(51);
       adGfx.fillStyle(PAL.SHADOW_ACC,1);adGfx.fillRoundedRect(adBX+5,adY-adBH/2+5,adBW,adBH,8);
@@ -2085,19 +2326,26 @@ class GameScene extends Phaser.Scene {
       this.overlayGroup.add([adGfx,adHit,adTxt]);
     }
 
-    const replayY=this.continueUsed?H*0.63:H*0.74;
+    const replayY=H*(IS_QA?0.74:0.67);
+    const goal=this.add.text(W/2,H*0.54,this.loopsClosedRun>=3?'DÉFI RÉUSSI !':'ENCORE '+(3-this.loopsClosedRun)+' VORTEX POUR LE DÉFI',{fontFamily:'Arial',fontStyle:'bold',fontSize:'18px',color:'#C8FF00'}).setOrigin(0.5).setDepth(53);
+    this.overlayGroup.add(goal);
     const rpBW=Math.floor(W*0.76),rpBH=62;const rpBX=(W-rpBW)/2;
     const rpGfx=this.add.graphics().setDepth(51);
     rpGfx.fillStyle(PAL.SHADOW_UI,1);rpGfx.fillRoundedRect(rpBX+5,replayY-rpBH/2+5,rpBW,rpBH,10);
     rpGfx.fillStyle(PAL.SHADOW_ACC,1);rpGfx.fillRoundedRect(rpBX,replayY-rpBH/2,rpBW,rpBH,10);
     rpGfx.lineStyle(3,PAL.CREAM,1);rpGfx.strokeRoundedRect(rpBX,replayY-rpBH/2,rpBW,rpBH,10);
     const rpHit=this.add.rectangle(rpBX,replayY-rpBH/2,rpBW,rpBH,0,0).setOrigin(0).setInteractive({useHandCursor:true}).setDepth(53);
-    const rpTxt=this.add.text(W/2,replayY,'↩ REJOUER',{
+    const rpTxt=this.add.text(W/2,replayY,'REJOUER',{
       fontFamily:'"Segoe UI",system-ui,sans-serif',fontStyle:'bold',
       fontSize:Math.floor(W*0.052)+'px',color:P.ctaText
     }).setOrigin(0.5).setDepth(53);
     rpHit.on('pointerdown',()=>{_qaSceneStarted=false;this.scene.restart();});
     this.overlayGroup.add([rpGfx,rpHit,rpTxt]);
+    if(!IS_QA){
+      txt4(this,195,493,'GESTES RÉUSSIS   '+this.hits+' / '+this.attempts+' TENTÉS',15,'#4EEAFF',55);
+      const leave=txt4(this,195,658,'RETOUR AU MENU',17,'#F5F5F0',55).setPadding(18).setInteractive();
+      leave.on('pointerup',()=>this.scene.start('BootScene'));
+    }
   }
 
   playSimulatedAd() {
@@ -2169,10 +2417,13 @@ class GameScene extends Phaser.Scene {
   }
 
   updateHUD() {
+    if(!IS_QA)this.activeColorCount=this.score>=(CFG.game.color4UnlockScore||1500)?4:3;
     this.bestText.setText(`BEST ${this.bestScore}`);
-    const sec=getSector(this.score);
+    // QA fixtures may intentionally use a boundary score.
+    const sec=IS_QA&&!this.firstSnapDone ? this.currentSector : getSector(this.score);
     if (sec.id!==this.currentSector.id){ this.currentSector=sec; this._drawSectorBadge(); }
     this.sectorText.setText(this.currentSector.code||'SEC-?');
+    this._updateDockHUD();
 
     if (this.combo>1){
       this.comboText.setText(`COMBO ×${this.combo}`);
@@ -2187,6 +2438,7 @@ class GameScene extends Phaser.Scene {
 
   // ── BOUCLE PRINCIPALE ────────────────────────────────────
   update(time,delta) {
+    this._advancePad(delta);
     if (this.hitstopTimer>0){this.hitstopTimer-=delta;return;}
     const dt=delta/1000;
 
@@ -2244,6 +2496,12 @@ class GameScene extends Phaser.Scene {
       this.autoBonusLabel.setAlpha(0);
     }
 
+    // Keep the QA board stable until the first move.
+    if (IS_QA && !this.firstSnapDone) {
+      this.renderGrid(time);
+      this.renderChain();
+      return;
+    }
     // Rush timer
     if (this.rushActive) {
       this.rushTimer-=delta;
@@ -2288,11 +2546,11 @@ class GameScene extends Phaser.Scene {
       let interval=this.rushActive
         ? Math.floor((sec.pushIntervalMinMs||3200)/((CFG.malus.rushSpeedMult||1.75)))
         : (sec.pushIntervalBaseMs||4800);
-      if (this.freinActive) interval=Math.floor(interval/(CFG.bonuses.active.freeze.slowFactor||0.6)*1.6);
+  
       if (this.overdrivePenaltyMs>0) interval=Math.max(interval-1200,sec.pushIntervalMinMs||3200);
       interval=Math.max(interval,sec.pushIntervalMinMs||3200);
 
-      this.pushElapsed+=delta;
+      this.pushElapsed+=delta*(this.freinActive?(CFG.bonuses.active.freeze.slowFactor||0.6):1);
       const ratio=Math.min(this.pushElapsed/interval,1);
       this.pushBarFill.width=this.gridW*ratio;
       this.pushBarFill.fillColor=this.rushActive?PAL.RUSH:(this.freinActive?PAL.OVERDRIVE:(this.inDanger?PAL.DANGER:0x2D7BFF));
@@ -2303,7 +2561,11 @@ class GameScene extends Phaser.Scene {
     }
 
     // Jauge Overdrive
-    this.odBarFill.width=Math.max(2,(this.overdriveGauge/(CFG.overdrive.max||100))*this.gridW);
+    const rate=Math.min(1,this.overdriveGauge/(CFG.overdrive.max||100));
+    this.odBarFill.width=Math.max(2,rate*189);
+    this.odPct.setText(Math.floor(rate*100)+' %');
+    this.odBtnTxt.setAlpha(rate>=1?1:.9).setText(this.overdriveActive?'ACTIF':rate>=1?'ACTIVER':'PAUSE 3,5 s');
+    this.odBtn.setStrokeStyle(2,rate>=1?0x4EEAFF:0x45495B);
 
     // Combo decay
     if (this.comboTimer>0&&!this.isGameOver) {
@@ -2387,11 +2649,12 @@ class GameScene extends Phaser.Scene {
   // ── RENDU GRILLE ─────────────────────────────────────────
   renderGrid(time) {
     const g=this.nodeGfx; g.clear();
+    let used=0;
 
     // Ligne danger
     const dangerY=this.gridY+this.cellSize;
     const dangerAlpha=this.inDanger?(0.5+0.5*Math.abs(Math.sin(this.dangerPulse))):0.70;
-    g.lineStyle(this.inDanger?5:3,PAL.DANGER,dangerAlpha);
+    g.lineStyle(this.inDanger?4:1,PAL.DANGER,dangerAlpha);
     g.lineBetween(this.gridX,dangerY,this.gridX+this.gridW,dangerY);
     this.dangerLabel.setAlpha(this.inDanger?dangerAlpha:0.40);
 
@@ -2411,12 +2674,9 @@ class GameScene extends Phaser.Scene {
       if (this.lockedShakeNode===node&&this.lockedShakeTimer>0)
         shakeOffsetX=Math.sin(this.lockedShakePhase*1.8)*5*(this.lockedShakeTimer/320);
 
-      let radius=this.nodeR*(selected?1.12:1.0);
-      if (!selected&&!node.isPanic&&!node.isBonusNode) {
-        const phase=node.col*1.3+node.row*0.7;
-        radius*=0.97+0.03*Math.sin(this.time.now*0.0018+phase);
-      }
-
+      const t=Phaser.Math.Clamp((this.time.now-(node.popAt??-1000))/175,0,1);
+      const pop=selected?(t<.4?1+.14*Math.sin(t*3.927):1.05+.09*((1-t)/.6)**2):1;
+      const radius=this.nodeR*pop;
       const nx=node.x+shakeOffsetX, ny=node.y;
 
       if (isStartHint) {
@@ -2437,10 +2697,15 @@ class GameScene extends Phaser.Scene {
       } else if (node.isOvercharge) {
         this.drawOvercharge(g,node,nx,ny,radius,selected,time);
       } else {
-        this.drawTile(g,NODE_SHAPES[node.type]||'circle',nx,ny,radius,NODE_COLORS[node.type]||PAL.WHITE,selected);
+        const key='cap'+node.type;
+        const cap=this.caps[used]??=this.add.image(nx,ny,key).setDepth(10.1);
+        used++;
+        if(cap.texture.key!==key)cap.setTexture(key);
+        cap.setVisible(true).setPosition(nx,ny).setScale(this.cellSize*pop/120);
       }
     }
 
+    for(let i=used;i<this.caps.length;i++)this.caps[i].setVisible(false);
     for (const [node,txt] of this._overchargeTexts)
       txt.setPosition(node.x+this.nodeR*0.70,node.y-this.nodeR*0.70);
 
@@ -2593,22 +2858,15 @@ class GameScene extends Phaser.Scene {
   // ── CHAÎNE ───────────────────────────────────────────────
   renderChain() {
     const g=this.lineGfx; g.clear();
-    if (this.chain.length<2) return;
-    const col=this.isLoopClosed?PAL.SHADOW_ACC:(this.chainColor!==null?NODE_COLORS[this.chainColor]:PAL.GOLD);
-    g.lineStyle(this.isLoopClosed?18:14,PAL.SHADOW,0.55); this.strokeChainPath(g,this.isLoopClosed,3,3);
-    g.lineStyle(this.isLoopClosed?14:10,col,0.55); this.strokeChainPath(g,this.isLoopClosed,0,0);
-    g.lineStyle(this.isLoopClosed?5.5:4,PAL.WHITE,1.0); this.strokeChainPath(g,this.isLoopClosed,0,0);
-  }
-  strokeChainPath(g,closeLoop,ox,oy) {
-    g.beginPath(); g.moveTo(this.chain[0].x+ox,this.chain[0].y+oy);
-    for (let i=1;i<this.chain.length;i++) {
-      const prev=this.chain[i-1],cur=this.chain[i];
-      const mx=(prev.x+cur.x)/2+(Math.random()-0.5)*4+ox;
-      const my=(prev.y+cur.y)/2+(Math.random()-0.5)*4+oy;
-      g.lineTo(mx,my); g.lineTo(cur.x+ox,cur.y+oy);
+    if(!this.isDragging||!this.chain.length)return;
+    const col=this.isLoopClosed?PAL.SHADOW_ACC:(NODE_COLORS[this.chainColor]??PAL.GOLD);
+    const tip=this.isLoopClosed?this.chain[0]:this.finger;
+    for(const [width,color,alpha] of [[15,col,.38],[8,col,.95],[3,PAL.WHITE,1]]){
+      g.lineStyle(width,color,alpha).beginPath().moveTo(this.chain[0].x,this.chain[0].y);
+      for(let i=1;i<this.chain.length;i++)g.lineTo(this.chain[i].x,this.chain[i].y);
+      g.lineTo(tip.x,tip.y).strokePath();
     }
-    if (closeLoop) g.lineTo(this.chain[0].x+ox,this.chain[0].y+oy);
-    g.strokePath();
+    g.fillStyle(PAL.WHITE,1).fillCircle(tip.x,tip.y,5);
   }
 
   // ── FX ───────────────────────────────────────────────────
@@ -2651,7 +2909,7 @@ class GameScene extends Phaser.Scene {
 }
 
 // ── INIT PHASER ──────────────────────────────────────────────
-new Phaser.Game({
+const surgeGame=new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game-container',
   backgroundColor: '#0E0E12',
@@ -2661,8 +2919,13 @@ new Phaser.Game({
     width: CFG.game.canvasWidth||390,
     height: CFG.game.canvasHeight||844
   },
-  scene: [BootScene, GameScene]
+  scene: [BootScene, GameScene, Lab]
 });
+// Chrome mobile modifie la hauteur disponible lorsque la barre se rétracte.
+const container=document.getElementById('game-container');
+if(window.ResizeObserver)new ResizeObserver(()=>{
+  if(surgeGame.isBooted)surgeGame.scale.refresh();
+}).observe(container);
 </script>
 </body>
 </html>
