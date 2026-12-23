@@ -10,21 +10,23 @@ from pathlib import Path
 from studio_budget import (PARIS, day_at, now_paris, reserve_pair, reconcile,
                            require, PROVIDERS, totals)
 from studio_live import preflight, resume_once, call, review_status, trace, event
-from studio_pilot import estimate_plan, RATES
+from studio_pilot import estimate_plan, RATES, BONUS_STEPS
+from functools import partial
 
 BASE = "e6b92309c836a7b61cbd3cde376a5f8550dc8a24"
-PINNED = "282792897d9b04f51992416fb282bf8c82b842a1"
-RUN = "v4.2.bonus.1"
+PINNED = "be6551c06a40d126a9baae7d946e9e270d9020c9"
+RUN = "v4.2.bonus.2"
 KEYS = ("purge", "frein", "clean")
 OUT = Path("pilot-output")
-TASK = """SURGE 04.2, puzzle mobile en français, 390x700. Conçois les trois fiches tactiles
-d'aide en pause. Le joueur doit savoir en 3 s ce que fait un bonus et comment le gagner.
-Le haut de la carte ouvre la fiche. Le bas dépense une utilisation si disponible.
-Stock, charge / seuil et verrou du secteur 2 sont affichés dynamiquement.
-Les gestes sont facultatifs (+1), espacés de 10 s minimum et limités par le stock.
-Respecte les règles ci-dessous. Pas de nouveau bonus, aucun chiffre inventé.
-Chaque fiche donne effet, charge normale, geste et conseil de timing expert concret.
-"""
+TASK = """SURGE mobile : aide en pause, une fiche par bonus. Stock, charge et verrou affichés.
+Geste facultatif = +1 si place, délai 10 s entre événements. Respecte les règles.
+PURGE : efface la couleur dominante. 3 combos (coups espacés de moins de 3 s).
+À combo ×3 ou tous les 5 coups, glisser dans le sens de la flèche rose.
+FREIN : ralentit la montée 5 s. 2 Vortex ou apparition étoile Panic. Cible bleue
+au 1er Vortex puis tous les 2 : exactement 3 touches en 3 s, la 4e annule.
+CLEAN : secteur 2, vide tout sauf les cadenas, même fissurés. 4 impacts (chaîne
+près du cadenas ou Vortex autour). Au premier impact de la jauge, maintenir
+la bande citron et relâcher dans le vert. Pas de règle inventée."""
 
 
 def parse(answer):
@@ -92,13 +94,12 @@ def render(source, cards):
     d.onclose=()=>{this.scene.resume();};""")
 
 
-def cycle(store, source, fx, tax, clock=now_paris, invoke=call):
+def cycle(store, source, fx, tax, clock=now_paris, invoke=partial(call, steps=BONUS_STEPS)):
     day = day_at(clock)
-    plan, held = estimate_plan(day, fx, tax)
+    plan, held = estimate_plan(day, fx, tax, BONUS_STEPS)
     blank = {k:["x"]*4 for k in KEYS}
     render(source,blank)
-    rules = re.sub("<[^>]+>","",source[source.index("<p>Les gestes"):source.index("<h3>SURGE")])
-    context = TASK+rules
+    context = TASK
     OUT.mkdir(exist_ok=True)
     require(reserve_pair(store,RUN,list(plan.values()),clock)==held)
     report = dict(status="incomplete",usage=[])
@@ -118,9 +119,10 @@ def cycle(store, source, fx, tax, clock=now_paris, invoke=call):
                                       inputs=i,outputs=o,estimated_micro_eur=cost))
             save()
             return result
-    design = run("design",context+"\nChallenge la compréhension et le jeu expert. Donne un brief précis en 1000 caractères.")
+    design = run("design",context+"\nPour chaque bonus, donne une astuce de pro en une phrase de 100 caractères max, terminée par un point. Trois lignes, rien de plus.")
     report["design"] = design
-    proposal = run("patch",context+"\nBrief à challenger : "+design[:2000]+
+    save()
+    proposal = run("patch",context+"\nBrief à challenger : "+design[:550]+
         '\nLivre uniquement un objet JSON avec les clés purge, frein, clean. Chaque valeur est un tableau de 4 chaînes françaises : effet (65 caractères), charge (105), geste facultatif (130), astuce (95). Ni HTML ni Markdown. Respecte les exceptions, les seuils et le sens des gestes.')
     cards = parse(proposal)
     candidate = render(source,cards)
@@ -131,7 +133,7 @@ def cycle(store, source, fx, tax, clock=now_paris, invoke=call):
     save()
     verdict = run("review",context+"\nFiches proposées, dans l’ordre effet, charge, geste, conseil : "+
                   json.dumps(cards,ensure_ascii=False)+
-                  "\nRevue indépendante. Refuse toute erreur de règle, contresens ou conseil trompeur. Première ligne exactement APPROUVE ou REFUSE. Justifie ensuite sans répéter le verdict.")
+                  "\nRevue indépendante. Refuse toute erreur de règle, contresens ou conseil trompeur. Première ligne exactement APPROUVE ou REFUSE. Puis une phrase de 120 caractères maximum. Ne répète pas le verdict.")
     report.update(review=verdict,status=review_status(verdict))
     save()
     for provider in PROVIDERS:

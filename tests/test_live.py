@@ -54,11 +54,11 @@ class PilotContract(unittest.TestCase):
 
     def test_only_known_history(self):
         rows = [dict(id=i, status="completed", run_attempt=1, path=".github/workflows/"+path)
-                for i,path in [(51269949166,"studio.yml"),(51319568111,"surge-pilot.yml"),(51320529748,"surge-pilot.yml"),(51321602143,"surge-pilot.yml"),(51322711211,"surge-pilot.yml")]]
-        live.check_history(dict(total_count=5, workflow_runs=rows), 9)
+                for i,path in [(51269949166,"studio.yml"),(51319568111,"surge-pilot.yml"),(51320529748,"surge-pilot.yml"),(51321602143,"surge-pilot.yml"),(51322711211,"surge-pilot.yml"),(51325952261,"surge-pilot.yml")]]
+        live.check_history(dict(total_count=6, workflow_runs=rows), 9)
         rows[0]["run_attempt"] = 2
         with self.assertRaises(Blocked):
-            live.check_history(dict(total_count=5, workflow_runs=rows), 9)
+            live.check_history(dict(total_count=6, workflow_runs=rows), 9)
 
     def test_retry_preserves_first_holds_and_refuses_replay(self):
         plan, held = live.estimate_plan(fixture.DAY, 1000000, 2000)
@@ -194,3 +194,30 @@ class SingleCall(unittest.TestCase):
         self.assertEqual(calls,["patch"])
         self.assertTrue((self.root/"candidate.diff").exists())
         self.assertTrue(json.loads((self.root/"review.json").read_text())["settled"])
+
+
+class IncompleteClaude(unittest.TestCase):
+    def respond(self, stage, stop, text):
+        from studio_pilot import BONUS_STEPS
+        def send(host,path,headers,body):
+            return dict(model=live.RATES["claude"][0], id="unit", stop_reason=stop,
+                        usage=dict(input_tokens=42,output_tokens=10),
+                        content=[dict(type="text",text=text)])
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY":"fixture"}, clear=True):
+            return live.call(stage, "test", send, steps=BONUS_STEPS)
+
+    def test_only_complete_advice(self):
+        self.assertEqual(self.respond("design","max_tokens","Conseil complet.\nSuite coupée"),
+                         ("Conseil complet.",42,10))
+
+    def test_unsafe_stops(self):
+        for stage,stop,text in [("review","max_tokens","APPROUVE\nOui."),
+                                ("design","max_tokens","Phrase coupée"),
+                                ("design","refusal","Non.")]:
+            with self.assertRaises(Blocked):
+                self.respond(stage,stop,text)
+
+    def test_bounded_retry(self):
+        from studio_pilot import BONUS_STEPS, estimate_plan
+        plan, amounts = estimate_plan(fixture.DAY,1000000,2000,BONUS_STEPS)
+        self.assertEqual(amounts, {"claude":64170, "openai":42504})

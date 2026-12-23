@@ -86,7 +86,7 @@ def check_history(payload, current):
             require(r["status"] == "completed" and r["run_attempt"] == 1)
             seen.add(r["id"])
     # Known cycle, preflight failure and both attempts with unresolved holds.
-    require(seen == {51269949166, 51319568111, 51320529748, 51321602143, 51322711211})
+    require(seen == {51269949166, 51319568111, 51320529748, 51321602143, 51322711211, 51325952261})
 
 
 def preflight():
@@ -102,8 +102,8 @@ def preflight():
     return day
 
 
-def call(stage, prompt, send=request):
-    _, provider, inputs, outputs = next(t for t in STEPS if t[0] == stage)
+def call(stage, prompt, send=request, *, steps=STEPS):
+    _, provider, inputs, outputs = next(t for t in steps if t[0] == stage)
     model, ri, ro = RATES[provider]
     headers = {"Content-Type":"application/json"}
     if provider == "claude":
@@ -125,13 +125,23 @@ def call(stage, prompt, send=request):
     check(response.get("id"), "missing_receipt")
     check(0 < i <= inputs and 0 < o <= outputs, "usage_out_of_range")
     if provider == "claude":
-        check(response.get("stop_reason") == "end_turn", "claude_incomplete")
+        stop = response.get("stop_reason")
+        safe_stop = stop if stop in ("end_turn","max_tokens","refusal","pause_turn","stop_sequence","tool_use","model_context_window_exceeded") else "other"
+        event(stage, provider, "receipt", stop=safe_stop, inputs=i, outputs=o)
+        check(stop == "end_turn" or (stage == "design" and stop == "max_tokens"),
+              "claude_incomplete")
         check(not u.get("cache_creation_input_tokens") and not u.get("cache_read_input_tokens"), "unexpected_cache")
         parts = response["content"]
     else:
         check(response.get("status") == "completed", "openai_incomplete")
         parts = [p for item in response["output"] if item["type"]=="message" for p in item["content"]]
     result = "".join(p["text"] for p in parts if p["type"] in ("text","output_text")).strip()
+    if provider == "claude" and stop == "max_tokens":
+        # Advice only. Never pass a cut-off sentence or accept a partial review.
+        lines = [line.strip() for line in result.splitlines()
+                 if line.strip().endswith((".", "!", "?"))]
+        check(lines, "no_complete_design_advice")
+        result = "\n".join(lines)
     check(result, "empty_text")
     return result, i, o
 

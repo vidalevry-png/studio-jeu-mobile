@@ -18,11 +18,16 @@ STEPS = (("design", "claude", 8000, 1500),
          ("review", "claude", 12000, 1500))
 
 
-def estimate_plan(day, eur_per_usd_ppm, tax_bps):
+BONUS_STEPS = (("design", "claude", 2700, 1000),
+               ("patch", "openai", 4300, 1850),
+               ("review", "claude", 3900, 780))
+
+
+def estimate_plan(day, eur_per_usd_ppm, tax_bps, steps=STEPS):
     require(day == RATES_DAY)
     plan = {}
     held = dict.fromkeys(PROVIDERS, 0)
-    for stage, provider, inputs, outputs in STEPS:
+    for stage, provider, inputs, outputs in steps:
         model, fresh, generated = RATES[provider]
         # Add 15% to each stage before conversion, rounding up in micro-USD.
         margin = ((inputs*fresh + outputs*generated)*15 + 99)//100
