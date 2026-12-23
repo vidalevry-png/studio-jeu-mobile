@@ -66,6 +66,10 @@
 <script id="surge-config">
 window.SURGE_CONFIG = {
   "version": "v3.0-streetpop",
+  "game": {
+    "columns": 6,
+    "rows": 8
+  },
   "palette": {
     "bg": "#101522",
     "panel": "#171F33",
@@ -240,7 +244,7 @@ window.SURGE_CONFIG = {
       "lockChance": 0.18,
       "overchargeChance": 0.14,
       "autoBonusChance": 0.1,
-      "rushIntervalMs": 18000,
+      "rushIntervalMs": 22000,
       "reshuffleIntervalMs": 0,
       "freezeChance": 0,
       "waveIntervalMs": 0,
@@ -793,7 +797,8 @@ class BootScene extends Phaser.Scene{
   window.__SURGE_SCENE__='BootScene';
   // 'sprites' uniquement si les 16 textures sont réellement disponibles
   window.__SURGE_RENDER_MODE__=SPRITES.every(k=>this.textures.exists(k))?'sprites':'procedural';
-  if(IS_QA&&!_qaSceneStarted){_qaSceneStarted=true;this.scene.start(IS_SLAM?'SlamScene':'GameScene');return;}
+  // QA et liens directs ?mode=classic|horizon|ricochet : une seule fois, puis accueil normal
+  if((IS_QA||ABC[MODE_PARAM])&&!_qaSceneStarted){_qaSceneStarted=true;this.scene.start(IS_SLAM?'SlamScene':'GameScene');return;}
   backdrop(this);
   bakeCaps.call(this);
   const title=(x,y,c)=>txt4(this,x,y,'SURGE',88,c).setFontStyle('bold italic').setScale(.99,1.08);
@@ -3644,19 +3649,19 @@ class RunScene extends GameScene {
   // ── FIN DE RUN ───────────────────────────────────────────
   showGameOverOverlay() {
     const W=this.W, H=this.H, o=this.overlayGroup=this.add.container(0,0).setDepth(50);
-    const put=(y,t,size,color='#F5F5F0')=>{ const e=txt4(this,W/2,y,t,size,color,51); o.add(e); return e; };
-    const button=(y,t,color,cb)=>{
-      const g=this.add.graphics();
-      g.fillStyle(0x0D0D12,1).fillRoundedRect(34,y-26,330,62,12);
-      g.fillStyle(color,1).fillRoundedRect(30,y-31,330,62,12);
-      g.lineStyle(3,0x0D0D12,1).strokeRoundedRect(30,y-31,330,62,12);
-      const hit=this.add.rectangle(W/2,y,330,62,0,0).setInteractive({useHandCursor:true}).on('pointerdown',cb);
+    const put=(y,t,size,color='#F5F5F0',x=W/2)=>{ const e=txt4(this,x,y,t,size,color,51); o.add(e); return e; };
+    const button=(y,t,color,cb,x=W/2,w=330)=>{
+      const g=this.add.graphics(), left=x-w/2;
+      g.fillStyle(0x0D0D12,1).fillRoundedRect(left+4,y-26,w,62,12);
+      g.fillStyle(color,1).fillRoundedRect(left,y-31,w,62,12);
+      g.lineStyle(3,0x0D0D12,1).strokeRoundedRect(left,y-31,w,62,12);
+      const hit=this.add.rectangle(x,y,w,62,0,0).setInteractive({useHandCursor:true}).on('pointerdown',cb);
       o.add([g,hit]);
-      put(y,t,19,'#0D0D12');
+      put(y,t,19,'#0D0D12',x);
     };
     o.add(this.add.rectangle(0,0,W,H,PAL.BG,0.95).setOrigin(0).setInteractive());
 
-    const gridKey=this.slam?'slamGrid':'v3Grid';
+    const gridKey=this.slam?'slamGrid_'+this.variant:'v3Grid';
     const past=this.registry.get(gridKey), prev=past?.seed===this.seed?past.best:null;
     this.registry.set(gridKey,{seed:this.seed,best:Math.max(prev??0,this.score)});
     const first=this.firstVortexMs===null?'—':(this.firstVortexMs/1000).toFixed(1).replace('.',',')+' s';
@@ -3672,8 +3677,14 @@ class RunScene extends GameScene {
 
     if (IS_QA&&!this.slam&&!this.won&&!this.continueUsed)
       button(440,'📺 +1 CHANCE (−3 LIGNES)',PAL.GOLD,()=>this.playSimulatedAd());
-    button(530,'REJOUER CETTE GRILLE',lime,()=>this.scene.restart({seed:this.seed}));
-    button(612,'NOUVELLE GRILLE',0x4EEAFF,()=>this.scene.restart({seed:randomSeed()}));
+    if (this.abc) {
+      put(80,this.abc.label,18,'#4EEAFF');
+      put(394,'MÊME GRILLE, AUTRE MODE',13,'#B8C4DF');
+      Object.keys(ABC).filter(k=>k!==this.variant).forEach((variant,i)=>
+        button(440,ABC[variant].label,PAL.GOLD,()=>this.scene.restart({seed:this.seed,variant}),W/2+(i?84:-84),162));
+    }
+    button(530,'REJOUER CETTE GRILLE',lime,()=>this.scene.restart({seed:this.seed,variant:this.variant}));
+    button(612,'NOUVELLE GRILLE',0x4EEAFF,()=>this.scene.restart({seed:randomSeed(),variant:this.variant}));
     put(702,'RETOUR AU MENU',17).setPadding(18).setInteractive({useHandCursor:true})
       .on('pointerup',()=>this.scene.start('BootScene'));
   }
@@ -3710,7 +3721,33 @@ class RunScene extends GameScene {
 }
 
 // ── SLAM : NEXT rotatif, poussée au relâchement, cascades orthogonales ──
-const SLAM={autoMs:3500,riseMs:150,hitMs:100,fallMs:80,points:10,maxMult:4};
+const SLAM={autoMs:3500,riseMs:150,hitMs:100,bounceMs:180,fallMs:80,points:10,maxMult:4};
+// Comparatif A/B/C ; toute autre valeur de mode = SLAM historique
+const ABC={
+  classic:{label:'A · CLASSIQUE',sub:'NEXT seul'},
+  horizon:{label:'B · HORIZON',sub:'Voir une rangée de plus',ahead:true},
+  ricochet:{label:'C · RICOCHET',sub:'Rebond latéral après impact',bounce:true}
+};
+const slamRow=s=>[...s].map(k=>({type:'RBV'.indexOf(k),kind:null}));
+
+// RICOCHET : seules les cases détruites reçoivent leur voisin survivant côté source, bords fermés
+function slamBounce(rows,hit,dir) {
+  const cols=rows[0].length, cap=rows.length-1, moved=[];
+  const holes=new Set(hit.map(n=>cellKey(n.col,n.row+1)));
+  const load=rows[0].map((_,c)=>rows.filter(row=>row[c]).length);
+  // Depuis le bord d'arrivée : les départs d'une colonne sont déduits avant ses arrivées
+  for (let i=0;i<cols-1;i++) {
+    const c=dir<0?i:cols-1-i, from=c-dir;
+    for (let r=cap;r>=0&&load[c]<cap;r--) { // priorité aux transferts les plus bas
+      const n=rows[r][from];
+      if (!n||!holes.has(cellKey(c,r))) continue;
+      rows[r][c]=n; rows[r][from]=null; n.col=c;
+      load[c]++; load[from]--;
+      moved.push(n);
+    }
+  }
+  return moved;
+}
 
 // Pièces des composantes orthogonales de 3+ contenant au moins une pièce de hot
 function slamGroups(rows,hot) {
@@ -3745,6 +3782,17 @@ function slamHome(s) {
     {x:0,duration:300}
   ]});
   txt4(s,195,488,'Glisse NEXT, lâche : SLAM !\n3 identiques côte à côte explosent.',17);
+  if (MODE_PARAM!=='slam') {
+    Object.entries(ABC).forEach(([variant,v],i)=>{
+      const y=570+i*74;
+      choice(s,y,'',lime,()=>{SFX.init();s.scene.start('SlamScene',{variant})});
+      txt4(s,195,y-11,v.label,19,'#101015');
+      txt4(s,195,y+13,v.sub+'  ·  RECORD '+(saveData.getItem('slam_best_'+variant)||0),13,'#101015');
+    });
+    txt4(s,195,795,'JOUER V3  ·  TRACÉ ET VORTEX',14,'#B3BACF').setPadding(14).setInteractive({useHandCursor:true})
+      .on('pointerup',()=>{SFX.init();s.scene.start('GameScene')});
+    return;
+  }
   txt4(s,195,548,'RECORD    '+(saveData.getItem('slam_best')||0)+'  PTS',14,'#B3BACF');
   choice(s,609,'JOUER SLAM   →',lime,()=>{SFX.init();s.scene.start('SlamScene')});
   choice(s,695,'JOUER V3  ·  TRACÉ ET VORTEX',0x22232F,()=>{SFX.init();s.scene.start('GameScene')});
@@ -3755,7 +3803,18 @@ class SlamScene extends RunScene {
   constructor() { super('SlamScene'); }
 
   init(data) {
+    this.variant=data?.variant||(ABC[MODE_PARAM]?MODE_PARAM:'slam');
+    this.abc=ABC[this.variant]||null; // null = SLAM historique
+    if (this.abc) {
+      // Graine commune aux trois modes jusqu'à « Nouvelle grille »
+      const q=parseInt(new URLSearchParams(QA_PARAM).get('seed'),10);
+      data={seed:data?.seed??this.registry.get('abcSeed')??(Number.isFinite(q)?q:V3.qaSeed)};
+    }
     super.init(data);
+    if (this.abc) this.registry.set('abcSeed',this.seed);
+    this.bestKey=this.abc?'slam_best_'+this.variant:'slam_best';
+    this.demo=false; this.demoTaken=false;
+    this.dir=-1; this._tickAt=performance.now();
     this.slam=true;
     for (const row of this.rows) for (const spec of row) spec.kind=null; // ni verrou ni surcharge
     this.intervalMs=SLAM.autoMs;
@@ -3768,16 +3827,28 @@ class SlamScene extends RunScene {
   createHUD() {
     super.createHUD();
     this.overCaps=[];
-    this.bestScore=parseInt(saveData.getItem('slam_best')||'0',10);
+    this.bestScore=parseInt(saveData.getItem(this.bestKey)||'0',10);
+    if (this.abc) txt4(this,this.W/2,66,this.abc.label,13,'#4EEAFF',12);
   }
 
   createBonusDock() {
     const x=this.gridX, y=this.dockY, w=this.gridW, cx=this.W/2;
+    const strip=this.abc?.ahead||this.abc?.bounce, h=strip?54:100, top=y+100-h;
     const g=this.add.graphics().setDepth(13);
-    g.fillStyle(0x0D0D12,1).fillRoundedRect(x,y,w,100,16);
-    g.fillStyle(PAL.GOLD,1).fillRoundedRect(x+4,y+4,w-8,90,12);
-    txt4(this,cx,y+34,'←  GLISSE NEXT  →',27,'#0D0D12',15);
-    txt4(this,cx,y+70,'LÂCHE = SLAM !',20,'#0D0D12',15);
+    g.fillStyle(0x0D0D12,1).fillRoundedRect(x,top,w,h,16);
+    g.fillStyle(PAL.GOLD,1).fillRoundedRect(x+4,top+4,w-8,h-10,12);
+    if (strip) {
+      txt4(this,cx,top+26,'←  GLISSE, LÂCHE = SLAM !  →',18,'#0D0D12',15);
+      // Bande passive sous NEXT : aperçu HORIZON ou chevrons RICOCHET
+      this.stripBg=this.add.graphics().setDepth(9);
+      this.stripBg.fillStyle(0x0D0D12,0.75).fillRoundedRect(x,y-8,w,49,10);
+      this.stripLabel=txt4(this,x+8,y-1,this.abc.ahead?'APRÈS NEXT':'REBOND',11,'#B8C4DF',12).setOrigin(0,0.5);
+      this.stripGfx=this.add.graphics().setDepth(12);
+      this.stripCaps=[];
+    } else {
+      txt4(this,cx,y+34,'←  GLISSE NEXT  →',27,'#0D0D12',15);
+      txt4(this,cx,y+70,'LÂCHE = SLAM !',20,'#0D0D12',15);
+    }
     txt4(this,cx,y+122,'3+ identiques côte à côte explosent',14,'#C9D4F0',13);
     this.hint=this.add.circle(cx-this.cellSize,this.nextY+26,11,0xFFFFFF).setStrokeStyle(3,0x0D0D12).setDepth(16);
     this.tweens.add({targets:this.hint,x:cx+this.cellSize,duration:750,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
@@ -3788,9 +3859,36 @@ class SlamScene extends RunScene {
   _renderLoopPreview() {}
   updateHUD() { super.updateHUD(); this.noMove=false; }
 
+  _drawStrip() {
+    const y=this.nextY+66;
+    if (this.abc?.ahead) {
+      const board=this.caps;
+      let used=0;
+      this.caps=this.stripCaps;
+      (this.rows[this.introduced+1]||[]).forEach((spec,c)=>{
+        const n=this._nodeFrom(spec,c,0);
+        used=this._drawNode(this.nextGfx,n,n.x,y,32,0,used);
+      });
+      this.caps=board;
+      this.stripCaps.forEach((img,i)=>img.setAlpha(0.75).setVisible(i<used));
+      this.stripBg.setVisible(used>0);
+      this.stripLabel.setVisible(used>0&&!this.demo);
+    }
+    // Pendant la résolution, les chevrons gardent le sens en cours
+    if (this.abc?.bounce&&!this.isAnimating) {
+      const d=this.dir=this.introduced%2?1:-1, g=this.stripGfx.clear();
+      g.lineStyle(5,PAL.CTA_BG,1);
+      for (let c=0;c<this.COLS;c++) for (const k of [-7,7]) {
+        const x=this.cellCenter(c,0).x+k;
+        g.strokePoints([{x:x-5*d,y:y-9},{x:x+5*d,y},{x:x-5*d,y:y+9}]);
+      }
+    }
+  }
+
   // Bande NEXT + aperçu du premier impact, sans toucher à la grille
   _drawNext() {
     super._drawNext();
+    this._drawStrip();
     this._prey=[];
     if (!this.nextRow||this.isAnimating) return;
     const next=this.nextRow.map((spec,c)=>{
@@ -3823,10 +3921,16 @@ class SlamScene extends RunScene {
     SFX.init();
     this.hint.setVisible(false);
     this.drag={id:p.id,x:p.x};
-    this.clock=0;
+    if (!this.abc) this.clock=0; // A/B/C : chrono commun, jamais relancé par le geste
+    if (this.demo) { // le joueur prend la main sur la démo
+      this.demoTaken=true;
+      this.ghost.stop(); this.demoEnd.remove(false);
+      this._turn(0);
+    }
   }
 
   onPointerDown(p) {
+    if (this.demo&&p.y<this.gridY+this.gridH) { this._endDemo(); return; } // passer la démo
     if (this.isGameOver||this.drag||p.y<this.gridY+this.gridH) return;
     if (this.isAnimating) { this._heldDown=p; return; } // repris à la fin de la résolution
     this._grab(p);
@@ -3834,24 +3938,73 @@ class SlamScene extends RunScene {
 
   onPointerMove(p) {
     if (!this.drag||p.id!==this.drag.id) return;
+    if (this._due()) { this._slam(); return; } // échéance prioritaire sur un geste tardif
     const n=this.COLS, step=Math.round((p.x-this.drag.x)/this.cellSize);
     const shift=((step%n)+n)%n;
     if (shift===this.shift) return;
-    this.clock=0;
+    if (!this.abc) this.clock=0;
     this._turn(shift);
     SFX.tick(1); vibrate(8);
   }
 
   onPointerUp(p) {
     if (!this.drag||p.id!==this.drag.id) return;
-    if (p.event?.type?.includes('cancel')) { this.drag=null; this._turn(0); return; }
+    if (p.event?.type?.includes('cancel')) {
+      this.drag=null; this._turn(0);
+      if (this.demo) this._endDemo();
+      return;
+    }
     this.onPointerMove(p);
     this._slam();
   }
 
+  // ── DÉMO A/B/C : vrai moteur sur un plateau pédagogique, puis restart à graine identique ──
+  create() {
+    super.create();
+    if (!this.abc) return;
+    window.__SURGE_SCENE__='SlamScene';
+    if (!IS_QA&&!this.registry.get('demo_'+this.variant)) this._startDemo();
+  }
+
+  _startDemo() {
+    const x=this.cellCenter(2,0).x, W=this.W;
+    this.demo=true;
+    this.rows=['RBVRBB','VRBBRV','BVRRVB'].map(slamRow);
+    this._qaBoard(['BRRVBR'],'RBVRBB'); // +1 à droite : 30, ou 90 avec rebond gauche
+    for (const o of this.children.list) if (o.type==='Text') o.setVisible(false);
+    // Icône « passer » ; toute la zone au-dessus de NEXT est active
+    const g=this.add.graphics().setDepth(30);
+    g.fillStyle(0x263855,1).fillRoundedRect(W-68,22,58,44,12).fillStyle(PAL.WHITE,0.95);
+    for (const k of [0,17]) g.fillTriangle(W-57+k,33,W-57+k,55,W-40+k,44);
+    // Doigt fantôme : appui, un cran à droite, lâcher
+    this.tweens.killTweensOf(this.hint);
+    this.hint.setPosition(x,this.nextY).setScale(2).setAlpha(0);
+    this.ghost=this.tweens.chain({targets:this.hint,tweens:[
+      {alpha:0.95,scale:1.2,duration:300,delay:300},
+      {x:x+this.cellSize,duration:450,delay:100,ease:'Sine.easeInOut',onUpdate:()=>{
+        if (!this.shift&&this.hint.x>x+this.cellSize/2) this._turn(1);
+      }},
+      {alpha:0,scale:2,duration:150,delay:150,onComplete:()=>this._slam()}
+    ]});
+    this.demoEnd=this.time.delayedCall(3000,()=>this._endDemo());
+  }
+
+  _endDemo() {
+    if (this.demo==='end') return;
+    this.demo='end';
+    this.registry.set('demo_'+this.variant,true);
+    this.scene.restart({seed:this.seed,variant:this.variant});
+  }
+
+  // Échéance A/B/C déjà atteinte en temps réel, avant la prochaine image
+  _due() {
+    return !!this.abc&&this.clock+Math.min(performance.now()-this._tickAt,100)>=this.intervalMs;
+  }
+
   // ── INJECTION : seul point d'entrée, relâchement ou échéance ──
   _tickClock(ms) {
-    if (this.isGameOver||this.isAnimating||(IS_QA&&!this.firstSnapDone)) return;
+    this._tickAt=performance.now();
+    if (this.isGameOver||this.isAnimating||this.demo||(IS_QA&&!this.firstSnapDone)) return;
     this.clock+=ms;
     if (this.clock>=this.intervalMs) this._slam();
   }
@@ -3892,16 +4045,16 @@ class SlamScene extends RunScene {
     const rows=[this.over,...this.grid], hit=slamGroups(rows,hot);
     if (!hit.length) { this._settled(); return; }
     const mult=Math.min(wave,SLAM.maxMult), gained=hit.length*SLAM.points*mult;
-    this.score+=gained;
+    if (!this.demo) this.score+=gained;
     this.cleared+=hit.length;
     this.bestWave=Math.max(this.bestWave,wave);
     if (this.score>this.bestScore) {
       this.bestScore=this.score;
-      if (!IS_QA) saveData.setItem('slam_best',String(this.bestScore));
+      if (!IS_QA) saveData.setItem(this.bestKey,String(this.bestScore));
     }
     this._prey=hit;
     const cx=hit.reduce((a,n)=>a+n.x,0)/hit.length, cy=hit.reduce((a,n)=>a+n.y,0)/hit.length;
-    this._callout(cx,cy,(mult>1?'×'+mult+'  ':'')+'+'+gained,mult>1?'#FFD600':'#FFFFFF');
+    if (!this.demo) this._callout(cx,cy,(mult>1?'×'+mult+'  ':'')+'+'+gained,mult>1?'#FFD600':'#FFFFFF');
     SFX.snap(hit.length,wave); vibrate(15*mult);
     this.cameras.main.shake(90,0.003*mult);
     this.updateHUD();
@@ -3911,22 +4064,39 @@ class SlamScene extends RunScene {
         rows[n.row+1][n.col]=null;
       }
       this._prey=[];
-      const fallen=new Set();
-      for (let c=0;c<this.COLS;c++) {
-        let w=this.ROWS;
-        for (let r=this.ROWS;r>=0;r--) {
-          const n=rows[r][c];
-          if (!n) continue;
-          if (r!==w) { rows[w][c]=n; rows[r][c]=null; fallen.add(n); }
-          w--;
-        }
-      }
-      this._place(SLAM.fallMs,'Quad.easeIn');
-      this.time.delayedCall(SLAM.fallMs,()=>this._wave(fallen,wave+1));
+      // RICOCHET : une seule impulsion, après la première destruction
+      const moved=new Set(this.abc?.bounce&&wave===1?slamBounce(rows,hit,this.dir):[]);
+      if (!moved.size) { this._fall(rows,moved,wave); return; }
+      SFX.tick(6); vibrate(10);
+      for (const n of moved) this.tweens.add({targets:n,x:this.cellCenter(n.col,0).x,
+        duration:SLAM.bounceMs-40,ease:'Cubic.easeOut'});
+      this.time.delayedCall(SLAM.bounceMs,()=>{
+        for (const n of moved) { this.tweens.killTweensOf(n); n.x=this.cellCenter(n.col,0).x; }
+        this._fall(rows,moved,wave);
+      });
     });
   }
 
+  // Chute verticale ; moved cumule les pièces réellement déplacées
+  _fall(rows,moved,wave) {
+    for (let c=0;c<this.COLS;c++) {
+      let w=this.ROWS;
+      for (let r=this.ROWS;r>=0;r--) {
+        const n=rows[r][c];
+        if (!n) continue;
+        if (r!==w) { rows[w][c]=n; rows[r][c]=null; moved.add(n); }
+        w--;
+      }
+    }
+    this._place(SLAM.fallMs,'Quad.easeIn');
+    this.time.delayedCall(SLAM.fallMs,()=>this._wave(moved,wave+1));
+  }
+
   _settled() {
+    if (this.demo) { // plateau figé jusqu'au restart
+      if (this.demoTaken) this.time.delayedCall(700,()=>this._endDemo());
+      return;
+    }
     this.isAnimating=false; this.clock=0;
     this.updateHUD();
     const lost=this.over.filter(Boolean);
@@ -3940,14 +4110,18 @@ class SlamScene extends RunScene {
 
   // ── QA (?mode=slam&qa=1 / ?mode=slam&qa=malus) ──
   _qaBoard(board,next) {
-    const parse=s=>[...s].map(k=>({type:'RBV'.indexOf(k),kind:null}));
+    const parse=slamRow;
     this.grid=this.grid.map((_,r)=>parse(board[r-this.ROWS+board.length]||'......')
       .map((spec,c)=>spec.type<0?null:this._nodeFrom(spec,c,r)));
     this.rows[this.introduced]=parse(next);
     this._turn(0); this.updateHUD();
   }
   // Référence : 0 cran = 30, 1 à droite = 110, 2 à gauche = 0
-  _applyQA1() { this._qaBoard(['VBVRVR','BRBVBR'],'RBRVBR'); }
+  // A/B/C : 0 cran = 30 / 30 / 110, 3 à droite = 30 partout
+  _applyQA1() {
+    if (this.abc) this._qaBoard(['BRRBVR'],'BRBVRV');
+    else this._qaBoard(['VBVRVR','BRBVBR'],'RBRVBR');
+  }
   // Plafond : 0 cran = débordement, 1 à droite = sauvé avec 60
   _applyQAMalus() {
     this._qaBoard(['V.....','B.....','V.....','B.....','V.....','B.....','V.....','RRBVBV'],'BBVBVR');

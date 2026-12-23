@@ -1,5 +1,9 @@
 {
   "version": "v3.0-streetpop",
+  "game": {
+    "columns": 6,
+    "rows": 8
+  },
   "palette": {
     "bg": "#101522",
     "panel": "#171F33",
@@ -174,7 +178,7 @@
       "lockChance": 0.18,
       "overchargeChance": 0.14,
       "autoBonusChance": 0.1,
-      "rushIntervalMs": 18000,
+      "rushIntervalMs": 22000,
       "reshuffleIntervalMs": 0,
       "freezeChance": 0,
       "waveIntervalMs": 0,

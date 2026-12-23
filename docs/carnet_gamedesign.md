@@ -6329,3 +6329,27 @@ En 390×844, la grille finit à y=591, NEXT est centré à 648 et le panneau dor
 L'occultation réelle reste à vérifier sur téléphone.
 
 **Pour l'arbitrage :** tester d'abord RICOCHET local contre le classique. Si les joueurs n'annoncent pas la deuxième vague avant le lâcher, RICOCHET n'est que du spectacle et HORIZON repasse devant.
+
+
+---
+## Cycle #42 [DEV] (2026-12-23 20:55)
+✅ `index.html` mis à jour (`patch (24 bloc(s))`, syntaxe OK).
+
+*(Modèle GD exécuté : `gpt-6.3-astra` | effort=`high`)*
+*(Config JSON : OK (docs/game_config.json mis à jour))*
+*(Top modèles détectés : `gpt-6.3-astra, gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gpt-6.1-sol, gpt-6-sol, gpt-6-luna, gpt-6-astra`)*
+
+### Spec
+1. Patch ciblé `index.html` : mutualiser `SlamScene`, accueil A/B/C équivalent, routes `classic`, `horizon`, `ricochet` ; préserver `slam` historique, `v3`, Phaser, sprites, injection, docs et hooks QA.
+2. Partager terrain et séquence immuable de 30 arrivées ; restaurer graine, index, score et orientation au rejeu ou changement de variante, sans modifier le générateur historique.
+3. A/B/C uniquement : chrono commun 3 500 ms après démo, sans reset au glissé ; verrou atomique par arrivée, échéance prioritaire sur lâcher tardif, suspension complète pendant résolution.
+4. A témoin inchangé ; B ajoute NEXT+1 passif non rotatif jusqu’à l’avant-dernière arrivée ; C affiche les chevrons alternés avant contact sans aperçu HORIZON.
+5. C : après première destruction, snapshot des trous, transferts simultanés d’un voisin source survivant, bords fermés, capacité après départs, priorité basse ; animer décalage puis chute.
+6. Mutualiser les vagues par identités réellement déplacées, impulsion C unique, cascades verticales ×4 maximum, excédents conservés jusqu’au contrôle final, victoire à 30 sans arrivée supplémentaire.
+7. Démo interactive passable 3 s hors RNG et score : fantôme sur NEXT, cran droit, lâcher, impact ; C utilise `BRRVBR / RBVRBB` +1, rebond gauche validé théoriquement à 90 points.
+8. Tester explicitement `?qa=1&mode=classic`, `horizon` et `ricochet` dans `SlamScene` aux deux formats : sélecteur, HUD, gestes, références, bords, dépassement, fin, rejeu, console/404 et FPS ; rapport court exécuté/restant.
+
+### Claude (patch (24 bloc(s)))
+Patch ciblé : `SlamScene` sert A/B/C et `?mode=slam` / `?mode=v3` restent inchangés. Les liens A/B/C partagent la grille #37 par défaut (`?seed=` ou « Nouvelle grille » la change). La démo est jouée une fois par mode et par session, jamais en QA.
+Vérifié à la main, sans exécution : `qa=1` donne 0 cran = 30/30/110 (A/B/C) et +3 à droite = 30 partout ; démo C = 90 ; `qa=malus` +1 à droite = 60 en A et C.
+Restant, aucun test navigateur exécuté : 390×700 et 390×844, sélecteur, HUD, gestes, échéance pendant le glissé, bords, dépassement, fin, rejeu, console/404, FPS (`__SURGE_SCENE__` vaut `SlamSce
