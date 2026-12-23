@@ -46,11 +46,11 @@ jobs:
           STUDIO_MODE: ${{ github.event.inputs.mode || 'dev' }}
           QA_PUBLISH_MODE: "test"
           CLAUDE_MAX_TOKENS: "64000"
-          CLAUDE_MODEL: "claude-sonnet-4-6"
-          CLAUDE_THINKING_DEV: "4000"
-          OPENAI_LAUNCH_MODEL: "gpt-5.6-terra"
-          OPENAI_DESIGN_MODEL: "gpt-5.6-terra"
-          OPENAI_VISION_MODEL: "gpt-5.6-terra"
+          CLAUDE_MODEL: "claude-opus-5-6"
+          CLAUDE_EFFORT: "high"
+          OPENAI_LAUNCH_MODEL: "gpt-6.3-astra"
+          OPENAI_DESIGN_MODEL: "gpt-6.3-astra"
+          OPENAI_VISION_MODEL: "gpt-6.3-astra"
           OPENAI_REASONING_EFFORT: "high"
         run: python studio.py
 
