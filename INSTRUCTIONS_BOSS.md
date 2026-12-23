@@ -1,17 +1,16 @@
-# Mission Cycle #32 — Zéro 404, Lisibilité Malus & Verrous/Bonus Auto-explicatifs (DA FIGÉE)
+# Mission Cycle #33 — Alignement Règles/UI ("Vérité des règles") & Finitions Dock
 
 ## Garde-fou anti-max_tokens (OBLIGATOIRE)
-- **Ne PAS refaire les keycaps, le plateau indigo, l'écran titre, la géométrie du dock ni l'équilibrage.**
-- **Ne PAS encore ajouter les gros VFX Lot C** (éclairs Purge, vague Frein, laser Clean, rubans tilePosition, chevrons Tassement) sur ce cycle.
-- **OpenAI (`SPEC_CLAUDE`) :** MAX **6 points courts** (1 ligne chacun), aucune exigence hors des 4 tâches ci-dessous, sans gonfler `docs/game_config.json`.
-- **Claude :** uniquement des blocs `<<<SEARCH / === / >>>REPLACE` courts (max ~10 blocs, jamais de HTML complet, résumé ≤ 3 lignes).
+- **Ne PAS toucher à la DA, aux keycaps, à l'écran titre (hors libellé dev), aux gros VFX Lot C ni au profil responsive `390×700`.**
+- **OpenAI (`SPEC_CLAUDE`) :** MAX **5 points courts** (1 ligne chacun), sans ajouter de chantier hors des 4 tâches ci-dessous ni gonfler `docs/game_config.json`.
+- **Claude :** uniquement des blocs `<<<SEARCH / === / >>>REPLACE` courts (max ~8 blocs, jamais de HTML complet, résumé ≤ 3 lignes).
 
 ## Invariants (NE PAS CASSER)
-- `index.html` autonome (Phaser 3.60 CDN), `<script id="surge-config">` intact.
-- Grille **6×8**, 8 directions, ray-casting (`py + 1e-9`), poussée, gravité quadratique + squash, Vortex 320 ms, reprise `-3 lignes`, `isAnimating` sécurisé, hooks `?qa=1` et `?qa=malus` (`window.__SURGE_SCENE__`).
+- `index.html` autonome (Phaser 3.60 CDN), `useExternalSprites: false`, `<script id="surge-config">` intact.
+- Grille **6×8**, 8 directions, ray-casting (`py + 1e-9`), gravité quadratique + squash, Vortex 320 ms, reprise `-3 lignes`, `isAnimating` sécurisé, `error_count: 0`, hooks `?qa=1` et `?qa=malus`.
 
 ## Les 4 seules tâches de ce cycle
-1. **Éliminer les 48 erreurs 404 sans masquer la console :** conditionner le chargement des fichiers `assets/sprites/` dans `BootScene.preload()` à `Boolean(CFG.visual?.useExternalSprites === true)` (par défaut `false` → utilise directement le fallback keycap procédural existant noté 8,8/10, 0 requête 404). Exposer `window.__SURGE_RENDER_MODE__ = useExternalSprites ? 'sprites' : 'procedural'`. *(OpenAI : ajouter `"useExternalSprites": false` dans `visual` si utile, sans toucher aux autres clés.)*
-2. **Malus & zone de danger lisibles en 1 seconde :** remplacer le texte `SURTENSION 4s` rouge sombre au centre par un **bandeau compact à fort contraste** en haut du plateau (fond `#39152B` opaque, contour `#FF4F6D`, texte `#FFF4F6` 16–18 px + compteur gras) affichant **nom + effet + durée** (`⚡ SURTENSION · POUSSÉE ×1,75 · 4s`, et même gabarit pour `SURCHARGE · N`, `↓ TASSEMENT IMMINENT`, `❄ TUILE GELÉE`, `↑↑ DOUBLE POUSSÉE`). Éclaircir la ligne/mention permanente **`ZONE DANGER`** et ajouter un mini-libellé discret (ex. `↑ POUSSÉE`) sur la fine barre sous la grille.
-3. **Crans de résistance sur les verrous :** afficher clairement **2 petites capsules bleues** sur le verrou intact et **1 capsule orange** sur le verrou fissuré (en plus du cadenas/fissure), sur une fine assise sombre, sans masquer le symbole couleur ni la fissure.
-4. **Clarté bonus sans changer la taille du dock :** renommer **`Impacts 0/4`** en **`Crans 0/4`** sur `CLEAN` ; afficher une **micro-bannière contextuelle non bloquante** (~2,2 s) à la première disponibilité de chaque bonus (`PURGE prête · Efface une couleur`, `FREIN prêt · Poussée −40% · 5s`, `CLEAN prêt · −1 cran par verrou`) ; clarifier la cohérence du bouton **`ACTIVER`** de `SURGE` avec sa règle réelle (`Pause poussée 3,5s`).
+1. **`CLEAN` applique réellement ce qu'il affiche :** dans `triggerCleanAll()`, retirer **1 cran à chaque verrou** (intact → fissuré → libéré, synchro visuelle des capsules/cadenas et bonus de points si prévu dans `CFG`), en conservant son effet existant et la pause de respiration.
+2. **`SURTENSION` accélère réellement :** appliquer `rushSpeedMult` (`×1.75`) **après** le clamp de `pushIntervalMinMs` (avec un plancher technique de sécurité ~`1 600 ms` pour éviter tout excès), afin que l'accélération ressentie corresponde au bandeau `×1,75`.
+3. **Cohérence score / secteur :** utiliser une borne inférieure inclusive (`>=`) dans la fonction unique de calcul du secteur (utilisée à la fois par le HUD et le gameplay) et recalculer le secteur depuis le score dans `?qa=1` (ajuster `qa1.score` à `1500` si le showcase doit montrer `SEC-02`, ou afficher `SEC-03` à `2000`).
+4. **Détails mineurs UI :** afficher le plafond des stocks sur le dock (`STOCK 0/3`, `0/3`, `0/2` et `TAP · 1/3` / `1/2`), et vérifier/retirer le texte dev `29 / ARCADE` sur l'écran titre s'il correspond à un ancien numéro de cycle.
