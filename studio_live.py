@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 from studio_budget import (REF, day_at, now_paris, number, GitLedger, PIN,
@@ -153,7 +154,36 @@ def make_patch(source, answer):
                                        "a/index.html","b/index.html",n=1))
 
 
-def pilot(store, source, fx, tax, clock=now_paris, invoke=call):
+def review_status(text):
+    """Only a standalone, unambiguous first line can express a verdict."""
+    normalized = unicodedata.normalize("NFC", text.strip().lstrip("﻿")).upper()
+    lines = normalized.splitlines()
+    if not lines:
+        return "manual_review"
+    if ("❌" in lines[0] and "APPROUV" in lines[0]) or ("✅" in lines[0] and "REFUS" in lines[0]):
+        return "manual_review"
+    first = lines[0].strip().lstrip("#> ✅❌️").strip()
+    first = first.replace("**", "").replace("__", "").strip(" `*_.!")
+    match = re.fullmatch(r"(?:VERDICT\s*:\s*)?(APPROUV[ÉE]|REFUS[ÉE])", first)
+    if not match:
+        return "manual_review"
+    if re.search(r"\b(?:APPROUV[ÉE]|REFUS[ÉE])\b", "\n".join(lines[1:])):
+        return "manual_review"
+    return "director_review" if match[1].startswith("APPROUV") else "revise"
+
+
+def save_candidate(directory, patch, report):
+    if directory is not None:
+        with trace("artifacts"):
+            directory.mkdir(exist_ok=True)
+            if report["status"] == "review_pending":
+                (directory / "candidate.diff").write_text(patch, encoding="utf-8")
+            tmp = directory / "review.json.tmp"
+            tmp.write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+            tmp.replace(directory / "review.json")
+
+
+def pilot(store, source, fx, tax, clock=now_paris, invoke=call, *, directory=None):
     day = day_at(clock)
     plan, held = estimate_plan(day, fx, tax)
     with trace("reserve"):
@@ -189,14 +219,21 @@ def pilot(store, source, fx, tax, clock=now_paris, invoke=call):
                  ". Premier libellé avec 3 et FREIN. Caractères permis : lettres, chiffres, espaces et ! + . , : … ’ - . Aucun code.")
     with trace("validate_patch", "openai"):
         patch = make_patch(source, answer)
+    report = dict(design=design, review=None, status="review_pending", usage=usage,
+                  estimated_micro_eur=spent, settled=False)
+    save_candidate(directory, patch, report)
     verdict = run("review", context+" Candidat "+answer+
-                  " Évalue la clarté pour débutants et experts. Commence par APPROUVE ou REFUSE.")
-    with trace("validate_review", "claude"):
-        check(verdict.startswith(("APPROUVE","REFUSE")), "invalid_verdict")
+                  " Évalue la clarté pour débutants et experts. Première ligne uniquement "
+                  "APPROUVE ou REFUSE, sans Markdown. Justifie à partir de la deuxième ligne.")
+    report.update(review=verdict, status=review_status(verdict))
+    event("validate_review", "claude", report["status"])
+    save_candidate(directory, patch, report)
     for p in PROVIDERS:
         with trace("settle", p):
             reconcile(store, PILOT_ID+":"+p, lambda key,row: spent[row["provider"]], clock)
-    return patch, dict(design=design, review=verdict, usage=usage, estimated_micro_eur=spent)
+    report["settled"] = True
+    save_candidate(directory, patch, report)
+    return patch, report
 
 
 if __name__ == "__main__":
@@ -213,10 +250,8 @@ if __name__ == "__main__":
             require(hashlib.sha256(raw).hexdigest() == V4)
         with trace("ledger"):
             store = resume_once(".", day)
-        patch, report = pilot(store, raw.decode(), int(os.environ["FX_PPM"]), int(os.environ["TAX_BPS"]))
-        with trace("artifacts"):
-            Path("candidate.diff").write_text(patch)
-            Path("review.json").write_text(json.dumps(report,ensure_ascii=False))
+        pilot(store, raw.decode(), int(os.environ["FX_PPM"]), int(os.environ["TAX_BPS"]),
+              directory=Path("pilot-output"))
     except Exception as exc:
         event("pilot", "studio", "aborted", error=type(exc).__name__)
         sys.exit("See SURGE_PILOT events. No automatic retry.")

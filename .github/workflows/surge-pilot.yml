@@ -2,7 +2,7 @@ name: SURGE V4 paid pilot
 on:
   push:
     branches: ['surge/budget/offline-ledger']
-    paths: ['.github/workflows/surge-pilot.yml']
+    paths: ['.github/surge-pilot-request.txt']
 permissions:
   contents: write
   actions: read
@@ -36,9 +36,10 @@ jobs:
           git config user.email "pilot@users.noreply.github.com"
           python3 studio_live.py --pilot
       - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('pilot-output/candidate.diff') != ''
         with:
-          name: surge-v4-review-2
+          name: surge-v4-review-${{ github.run_id }}
           retention-days: 3
           path: |
-            candidate.diff
-            review.json
+            pilot-output/candidate.diff
+            pilot-output/review.json

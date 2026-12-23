@@ -123,3 +123,53 @@ class DiagnosticTests(unittest.TestCase):
         self.assertIn("'3 FREIN', 'Tape dans cette zone', 'OK', 'Tape ici'",diff)
         with self.assertRaises(json.JSONDecodeError):
             live.make_patch(repr(live.LABELS), data + " extra")
+
+
+class ReviewRecovery(unittest.TestCase):
+    setUp = fixture.Budget.setUp
+    writer = fixture.Budget.writer
+
+    def test_exact_verdict_and_formatting(self):
+        for label in ["APPROUVE", "✅ **Approuvé**\nLisible", "## Verdict : APPROUVE",
+                      "  approuve\u0301  "]:
+            self.assertEqual(live.review_status(label), "director_review")
+        for label in ["**REFUSE**", "❌ Refusé\nTrop long."]:
+            self.assertEqual(live.review_status(label), "revise")
+
+    def test_no_guessing(self):
+        for label in ["", "APPROUVE ou REFUSE", "APPROUVE PAS", "NON APPROUVÉ",
+                      "APPROUVE\nVerdict : REFUSE", "APPROUVER", "Sans avis", "❌ APPROUVE", "✅ REFUSE"]:
+            self.assertEqual(live.review_status(label), "manual_review")
+
+    def run_review(self, verdict):
+        def invoke(stage, prompt):
+            if stage == "patch":
+                return json.dumps(["3 FOIS +1 FREIN","STOP","Attends","Tape ici"]), 200, 50
+            if stage == "design":
+                return "Conseil", 100, 50
+            self.assertTrue((self.root / "candidate.diff").exists())
+            if verdict is None:
+                raise TimeoutError()
+            return verdict, 100, 50
+        return live.pilot(self.store, repr(live.LABELS), 1000000, 2000, fixture.today,
+                          invoke, directory=self.root)
+
+    def test_unknown_verdict_keeps_work_and_accounts_usage(self):
+        diff, report = self.run_review("À discuter")
+        self.assertEqual(report["status"], "manual_review")
+        self.assertEqual(report["review"], "À discuter")
+        self.assertEqual(len(report["usage"]), 3)
+        self.assertEqual((self.root / "candidate.diff").read_text(), diff)
+        self.assertEqual(json.loads((self.root / "review.json").read_text()), report)
+        self.assertEqual(totals(self.store.read()[1]["entries"], fixture.DAY),
+                         report["estimated_micro_eur"])
+
+    def test_review_timeout_keeps_patch_and_holds(self):
+        with self.assertRaises(TimeoutError):
+            self.run_review(None)
+        report = json.loads((self.root / "review.json").read_text())
+        self.assertEqual(report["status"], "review_pending")
+        self.assertFalse(report["settled"])
+        self.assertEqual(len(report["usage"]), 2)
+        self.assertIn("3 FOIS", (self.root / "candidate.diff").read_text())
+        self.assertTrue(all(r["actual"] is None for r in self.store.read()[1]["entries"].values()))
